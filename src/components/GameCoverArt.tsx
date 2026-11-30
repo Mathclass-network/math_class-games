@@ -151,29 +151,58 @@ export function GameCoverArt({
   eager?: boolean;
   sizes?: string;
 }) {
-  const [coverFailed, setCoverFailed] = React.useState(false);
+  // Both states are keyed by the source they belong to, so switching from a
+  // cover to a screenshot (or to the next screenshot) starts from a clean
+  // slate without an effect that could clobber a cache-fast image.
+  const [loadedSource, setLoadedSource] = React.useState("");
+  const [failedCover, setFailedCover] = React.useState("");
   const [shotIndex, setShotIndex] = React.useState(0);
-  const [loaded, setLoaded] = React.useState(false);
+  const imageRef = React.useRef<HTMLImageElement | null>(null);
   const meta = React.useMemo(() => gameCoverMeta(game.id), [game.id]);
   const screenshotUrls = React.useMemo(() => gameScreenshotUrls(game.url), [game.url]);
   const screenshotUrl = screenshotUrls[shotIndex] ?? "";
   const coverUrl = meta?.src || gameCoverUrl(game.id) || LOCAL_GAME_COVERS[game.id] || "";
   const srcSet = meta?.srcset || undefined;
   const lqip = meta?.lqip;
-  const showCover = !!coverUrl && !coverFailed;
+  const showCover = !!coverUrl && failedCover !== coverUrl;
   const showShot = !showCover && !!screenshotUrl;
-
-  React.useEffect(() => {
-    setCoverFailed(false);
-    setLoaded(false);
-  }, [coverUrl]);
+  const activeSource = showCover ? coverUrl : screenshotUrl;
+  const loaded = !!activeSource && loadedSource === activeSource;
 
   React.useEffect(() => {
     setShotIndex(0);
   }, [game.url]);
 
+  // A cover can arrive before React's load handler is attached (memory cache,
+  // bfcache, a restored tab), so the element itself is checked a couple of
+  // times instead of being polled forever: the live home page has hundreds of
+  // lazy covers and none of them should keep a timer alive all visit.
+  React.useEffect(() => {
+    if (!activeSource || loaded) return;
+    let cancelled = false;
+    const check = () => {
+      if (cancelled) return;
+      const image = imageRef.current;
+      if (image && image.complete && image.naturalWidth > 0) setLoadedSource(activeSource);
+    };
+    const timers = [150, 900].map((delay) => window.setTimeout(check, delay));
+    return () => {
+      cancelled = true;
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, [activeSource, loaded]);
+
+  const registerImage = React.useCallback(
+    (image: HTMLImageElement | null) => {
+      imageRef.current = image;
+      // Already decoded from cache when this card mounted.
+      if (image && image.complete && image.naturalWidth > 0) setLoadedSource(activeSource);
+    },
+    [activeSource]
+  );
+
   const imageClass =
-    "absolute inset-0 h-full w-full object-cover object-center transition-[opacity,filter] duration-300 ease-out";
+    "absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-200 ease-out";
 
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#141416]">
@@ -190,30 +219,36 @@ export function GameCoverArt({
           alt=""
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full scale-110 object-cover object-center blur-xl"
+          className={`pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center blur-xl transition-opacity duration-200 ease-out ${
+            loaded ? "opacity-0" : "opacity-100"
+          }`}
         />
       )}
       {showCover ? (
         <img
+          ref={registerImage}
           src={coverUrl}
           srcSet={srcSet}
           sizes={srcSet ? sizes : undefined}
           alt=""
           loading={eager ? "eager" : "lazy"}
           decoding="async"
-          onLoad={() => setLoaded(true)}
-          onError={() => setCoverFailed(true)}
-          className={`${imageClass} ${loaded ? "opacity-100 blur-0" : "opacity-0 blur-md"}`}
+          fetchPriority={eager ? "high" : "auto"}
+          onLoad={() => setLoadedSource(activeSource)}
+          onError={() => setFailedCover(coverUrl)}
+          className={`${imageClass} ${loaded ? "opacity-100" : "opacity-0"}`}
         />
       ) : showShot ? (
         <img
+          ref={registerImage}
           src={screenshotUrl}
           alt=""
           loading={eager ? "eager" : "lazy"}
           decoding="async"
-          onLoad={() => setLoaded(true)}
+          fetchPriority={eager ? "high" : "auto"}
+          onLoad={() => setLoadedSource(activeSource)}
           onError={() => setShotIndex((index) => index + 1)}
-          className={`${imageClass} ${loaded ? "opacity-100 blur-0" : "opacity-0 blur-md"}`}
+          className={`${imageClass} ${loaded ? "opacity-100" : "opacity-0"}`}
         />
       ) : (
         <GeneratedCover name={game.name} accent={accent} icon={icon} compact={compact} />

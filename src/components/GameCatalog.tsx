@@ -20,7 +20,7 @@ import { loadGameCardLayout, onGameCardLayoutChange, type GameCardLayout } from 
 import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { loadEditorPicks, onEditorPicksChange, fetchEditorPicks } from "@/lib/editorPicks";
 import { GameCoverArt } from "./GameCoverArt";
-import { BidvertiserAd } from "./BidvertiserAd";
+import { AdRow, BidvertiserAd } from "./BidvertiserAd";
 import { GameLaunchAd } from "./GameLaunchAd";
 import { PanicButton } from "./PanicButton";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
@@ -95,16 +95,17 @@ export const CATEGORY_FILTERS = [
   { id: "tools", label: "Tools" },
 ] as const;
 
-// The home catalog is a stack of genre shelves. Most show one row; the biggest
-// categories get a second row on wide screens, and both rows scroll sideways
-// together so the shelf stays one horizontal gesture.
+// The home catalog is a stack of genre shelves. Every category is two rows
+// thick, and both rows scroll sideways together so the shelf stays one
+// horizontal gesture.
 const SHELF_GAME_LIMIT = 24;
 // Load more appends this many cards to a shelf, and this many to the full grid.
 const SHELF_LOAD_MORE_STEP = 24;
 const ALL_GAMES_PAGE_SIZE = 60;
 // Three BidVertiser fills share the one ad line at the top of the catalog.
-const CATALOG_AD_SLOTS = ["catalog-bar-1", "catalog-bar-2", "catalog-bar-3"];
-const TWO_ROW_SHELVES = new Set<string>(["arcade", "action", "driving"]);
+// They are laid out as three equal columns so every visit shows three ads in a
+// row instead of a scroller that can clip the later ones.
+const CATALOG_AD_SLOTS = ["catalog-bar-1", "catalog-bar-2", "catalog-bar-3"] as const;
 // A shelf rests a few pixels right of zero because of its own px-1 padding and
 // scroll snapping, so the left arrow waits until the row is really scrolled.
 const SHELF_EDGE_SLACK_PX = 16;
@@ -269,7 +270,6 @@ function GameRail({
   icon,
   total,
   games,
-  twoRows = false,
   onSeeAll,
   renderGame,
 }: {
@@ -278,8 +278,7 @@ function GameRail({
   icon?: React.ComponentType<{ className?: string }>;
   total: number;
   games: GameItem[];
-  /** Big categories stack two rows on wide screens and still scroll sideways. */
-  twoRows?: boolean;
+  /** Every category is two rows thick and still scrolls sideways. */
   onSeeAll: () => void;
   renderGame: (game: GameItem) => React.ReactNode;
 }) {
@@ -381,21 +380,10 @@ function GameRail({
           aria-label={`${title} games`}
           tabIndex={0}
           onScroll={handleScroll}
-          className={`-mx-1 snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [&::-webkit-scrollbar]:hidden ${
-            twoRows
-              ? "grid grid-flow-col grid-rows-1 [grid-auto-columns:9.5rem] sm:grid-rows-2 sm:[grid-auto-columns:11.5rem] lg:[grid-auto-columns:13rem] xl:[grid-auto-columns:13.5rem]"
-              : "flex"
-          }`}
+          className="-mx-1 grid snap-x snap-mandatory grid-flow-col grid-rows-2 gap-3 overflow-x-auto px-1 pb-2 [grid-auto-columns:8.5rem] [scrollbar-width:none] [-ms-overflow-style:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:[grid-auto-columns:11.5rem] lg:[grid-auto-columns:13rem] xl:[grid-auto-columns:13.5rem] [&::-webkit-scrollbar]:hidden"
         >
           {visibleGames.map((game) => (
-            <div
-              key={game.id}
-              className={
-                twoRows
-                  ? "w-full min-w-0 snap-start"
-                  : "w-[9.5rem] shrink-0 snap-start sm:w-[11.5rem] lg:w-[13rem] xl:w-[13.5rem]"
-              }
-            >
+            <div key={game.id} className="w-full min-w-0 snap-start">
               {renderGame(game)}
             </div>
           ))}
@@ -2669,41 +2657,29 @@ export function GameCatalog({
                 background: "rgba(255, 255, 255, 0.015)",
                 boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.03)",
               }}
-              className={`items-center gap-x-2 px-3 py-1.5 ${adSpotHidden ? "hidden" : "flex"}`}
+              className={`flex-col gap-1.5 px-2.5 py-2 ${adSpotHidden ? "hidden" : "flex"}`}
             >
-              <span className="shrink-0 text-[11px] font-medium text-zinc-400">Ad</span>
-              {/* One ad line, several fills side by side; on phones it scrolls
-                  instead of stacking into a tall block. */}
-              <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {CATALOG_AD_SLOTS.map((slot) => (
-                  <div
-                    key={slot}
-                    className="flex min-w-[9rem] flex-1 items-center justify-center overflow-hidden px-1"
-                  >
-                    <BidvertiserAd
-                      slot={slot}
-                      showClose={false}
-                      feedMax={2}
-                      className="flex items-center justify-center"
-                    />
-                  </div>
-                ))}
+              <div className="flex items-center gap-2">
+                <span className="shrink-0 text-[11px] font-medium text-zinc-400">Ad</span>
+                <span aria-hidden="true" className="h-px flex-1 bg-white/[0.06]" />
+                <a
+                  href="mailto:hello@base31.org?subject=Ad%20space%20on%20math_games"
+                  className="shrink-0 text-[11px] text-zinc-400 underline decoration-white/10 underline-offset-2 transition-colors hover:text-zinc-300"
+                >
+                  Advertise
+                </a>
+                <button
+                  type="button"
+                  onClick={dismissAdSpot}
+                  aria-label="Close ad"
+                  title="Close ad (comes back in 30s)"
+                  className="-mr-1 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/10 hover:text-zinc-200"
+                >
+                  <X aria-hidden="true" className="h-3 w-3" />
+                </button>
               </div>
-              <a
-                href="mailto:hello@base31.org?subject=Ad%20space%20on%20math_games"
-                className="shrink-0 text-[11px] text-zinc-400 underline decoration-white/10 underline-offset-2 transition-colors hover:text-zinc-300"
-              >
-                Advertise
-              </a>
-              <button
-                type="button"
-                onClick={dismissAdSpot}
-                aria-label="Close ad"
-                title="Close ad (comes back in 30s)"
-                className="-mr-1 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/10 hover:text-zinc-200"
-              >
-                <X aria-hidden="true" className="h-3 w-3" />
-              </button>
+              {/* Three ads, three equal columns, on every screen size. */}
+              <AdRow slots={CATALOG_AD_SLOTS} />
             </div>
           )}
 
@@ -2725,7 +2701,6 @@ export function GameCatalog({
                     icon={shelf.icon}
                     total={shelf.total}
                     games={shelf.games}
-                    twoRows={TWO_ROW_SHELVES.has(shelf.id)}
                     onSeeAll={() => seeAllCategory(shelf.id)}
                     renderGame={(game) => renderGameCard(game)}
                   />

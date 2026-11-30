@@ -30,6 +30,42 @@ const WIDGET_GRACE_MS = 7_000;
 
 const FEED_MIN_WIDTH_CHARS = 12;
 
+/**
+ * One ad line: three equal columns, each with a single fill, at every width.
+ * Every row on the hub uses this so the "three ads in a row" layout can never
+ * drift between the catalog, the chat and anything added later. Under 380px
+ * the slots zoom down with the page so three complete creatives still fit.
+ */
+export function AdRow({
+  slots,
+  className = "",
+  imageWidth = 100,
+}: {
+  slots: readonly [string, string, string];
+  className?: string;
+  imageWidth?: number;
+}) {
+  return (
+    <div className={`grid grid-cols-3 gap-2 ${className}`}>
+      {slots.map((slot, index) => (
+        <div
+          key={slot}
+          className="flex min-w-0 items-center justify-center overflow-hidden max-[380px]:[zoom:0.76]"
+        >
+          <BidvertiserAd
+            slot={slot}
+            showClose={false}
+            feedMax={1}
+            feedIndex={index}
+            imageWidth={imageWidth}
+            className="flex min-w-0 max-w-full items-center justify-center [&_img]:!h-auto [&_img]:!max-w-full"
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 let instanceCount = 0;
 
 type Attempt = "direct" | "proxy";
@@ -72,6 +108,8 @@ export function BidvertiserAd({
   rows = 1,
   cols = 1,
   feedMax = 1,
+  feedIndex = 0,
+  imageWidth = 120,
 }: {
   slot: string;
   className?: string;
@@ -85,6 +123,11 @@ export function BidvertiserAd({
   cols?: number;
   // How many text ads the feed stand-in may show when the widget is empty.
   feedMax?: number;
+  // Which feed ad this slot takes, so a row of slots shows distinct ads
+  // instead of the same first fill repeated.
+  feedIndex?: number;
+  // Creative width for narrow slots; the default suits a roomy card.
+  imageWidth?: number;
 }) {
   const hostRef = React.useRef<HTMLDivElement>(null);
   const loadedAttemptRef = React.useRef<Attempt | null>(null);
@@ -111,7 +154,7 @@ export function BidvertiserAd({
       rows: Math.min(Math.max(Math.round(rows), 1), 4),
       cols: Math.min(Math.max(Math.round(cols), 1), 4),
       textpos: "below",
-      imagewidth: 120,
+      imagewidth: Math.min(Math.max(Math.round(imageWidth), 60), 160),
       mobilecols: 1,
       cb: Date.now(),
     };
@@ -166,7 +209,7 @@ export function BidvertiserAd({
       settle();
       script.remove();
     };
-  }, [widgetId, attempt, ownerId, rows, cols]);
+  }, [widgetId, attempt, ownerId, rows, cols, imageWidth]);
 
   // Watch the widget's host: if the network answers, its ad wins and the
   // stand-in is dropped. If nothing arrives, the slot still shows something.
@@ -185,13 +228,18 @@ export function BidvertiserAd({
     const fillSlot = async () => {
       try {
         const want = Math.min(Math.max(Math.round(feedMax), 1), 5);
-        const query = new URLSearchParams({ max: String(want), q: slot, ref: location.href });
+        const from = Math.max(Math.round(feedIndex), 0);
+        const query = new URLSearchParams({
+          max: String(Math.min(from + want, 10)),
+          q: slot,
+          ref: location.href,
+        });
         const response = await fetch(`/api/bidvertiser?${query.toString()}`);
         const data = await response.json();
         const ads = (Array.isArray(data?.ads) ? data.ads : [])
           .map(readFeedAd)
           .filter((ad: FeedAd | null): ad is FeedAd => ad !== null)
-          .slice(0, want);
+          .slice(from, from + want);
         if (cancelled) return;
         if (ads.length) {
           setFeedAds(ads);
@@ -219,7 +267,7 @@ export function BidvertiserAd({
       stopTimer();
       observer.disconnect();
     };
-  }, [slot, attempt, feedMax]);
+  }, [slot, attempt, feedMax, feedIndex]);
 
   React.useEffect(() => {
     return () => {
