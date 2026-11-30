@@ -3,19 +3,48 @@ import { loadBlockedGameIds } from "./blockedGames";
 
 const HUB_API = "/api/hub";
 const WORKER_ORIGIN = "https://polytrack-hub-api.sawyerbobk563.workers.dev";
+// Matches both the Worker's own path and the same path already routed through
+// this site's /api/hub proxy, so a normalized message can still fall back to
+// the Worker when the proxy is missing on a mirror.
+const CHAT_IMAGE_PATH = /^\/api\/(?:hub\/)?chat\/images\/([a-zA-Z0-9-]{8,64})$/;
 
-// The Worker historically returned a path relative to itself. That path works
-// on the direct Worker mirror, but the main Vercel site exposes the Worker
-// through /api/hub, so a bare /api/chat/images/... URL 404s there. Resolve
-// stored paths to the Worker origin so old and new photo messages work on every
-// supported mirror without changing the database rows.
+function chatImageId(image: unknown): string | null {
+  if (typeof image !== "string" || !image) return null;
+  let path = image;
+  if (/^https?:\/\//i.test(image)) {
+    try {
+      path = new URL(image).pathname;
+    } catch {
+      return null;
+    }
+  }
+  return path.match(CHAT_IMAGE_PATH)?.[1] ?? null;
+}
+
+/**
+ * Chat photos live on the Cloudflare Worker, whose host is blocked on filtered
+ * school networks. Serve them from this origin through the same /api/hub proxy
+ * the messages already use, so a blocked Worker host does not turn every photo
+ * in the chat into a broken image.
+ */
+export function proxiedChatImageUrl(image: unknown): string | undefined {
+  if (typeof image !== "string" || !image) return undefined;
+  const id = chatImageId(image);
+  if (!id) return /^https?:\/\//i.test(image) ? image : undefined;
+  return `${HUB_API}/chat/images/${id}`;
+}
+
+/** The Worker's own URL for a photo, retried when the site proxy is missing. */
+export function directChatImageUrl(image: unknown): string | undefined {
+  const id = chatImageId(image);
+  return id ? `${WORKER_ORIGIN}/api/chat/images/${id}` : undefined;
+}
+
+// Stored rows can hold a bare path or a full Worker URL; both render through
+// the proxy, with the direct URL kept as the fallback in the chat component.
 function resolveChatImage(image: unknown): string | undefined {
   if (typeof image !== "string" || !image) return undefined;
-  if (/^https?:\/\//i.test(image)) return image;
-  if (/^\/api\/chat\/images\/[a-zA-Z0-9-]{8,64}$/.test(image)) {
-    return `${WORKER_ORIGIN}${image}`;
-  }
-  return image;
+  return proxiedChatImageUrl(image) || image;
 }
 
 function normalizeMessage(message: any): HubMessage {

@@ -1,11 +1,20 @@
 import * as React from "react";
 import { Send, Radio, RefreshCw, AlertTriangle, ArrowDown, SmilePlus, Sparkles, X, ImagePlus, Loader2 } from "lucide-react";
-import { HubMessage, loadMessages, loadReactions, sendMessage, sendReaction, uploadChatImage } from "@/lib/hubApi";
+import {
+  HubMessage,
+  directChatImageUrl,
+  loadMessages,
+  loadReactions,
+  proxiedChatImageUrl,
+  sendMessage,
+  sendReaction,
+  uploadChatImage,
+} from "@/lib/hubApi";
 import { CHAT_IMAGE_ACCEPT, prepareChatImage } from "@/lib/chatImages";
 import { notifyNewChatMessage } from "@/lib/chatNotifications";
 import { isChatVerified } from "@/lib/turnstile";
 import { TurnstileGate } from "./TurnstileGate";
-import { BidvertiserAd } from "./BidvertiserAd";
+import { AdRow } from "./BidvertiserAd";
 import { formatChatText } from "@/lib/chatFormat";
 import { useOnlineCount } from "@/lib/presence";
 import { posthog } from "@/lib/posthog";
@@ -25,6 +34,31 @@ function toChatMessage(message: HubMessage, from: ChatMessage["from"] = "racer")
     badge: from === "user" ? "PILOT" : "RACER",
     color: from === "user" ? "cyan" : "blue",
   };
+}
+
+/**
+ * A chat photo goes through this site's /api/hub proxy first. Mirrors without
+ * that proxy fall back to the Worker's own URL, so a blocked Cloudflare host
+ * still gets a chance to load the picture directly where that host works.
+ */
+function ChatPhoto({ message }: { message: ChatMessage }) {
+  const proxied = proxiedChatImageUrl(message.image) || message.image || "";
+  const direct = directChatImageUrl(message.image);
+  const [src, setSrc] = React.useState(proxied);
+
+  return (
+    <a href={src} target="_blank" rel="noopener noreferrer" title="Open photo" className="block">
+      <img
+        src={src}
+        alt={`Photo from ${message.author}`}
+        loading="lazy"
+        onError={() => {
+          if (direct && src !== direct) setSrc(direct);
+        }}
+        className={`max-h-52 w-auto max-w-full rounded-xl object-cover ${message.text ? "mb-1.5" : ""}`}
+      />
+    </a>
+  );
 }
 
 const LOCAL_SENT_MESSAGES_KEY = "polytrack_sent_messages";
@@ -114,6 +148,9 @@ const CHIP_STYLE: React.CSSProperties = {
 
 // Chat paints a page of messages instead of the whole backlog, grows a page on
 // request, and polls only the newest slice on each refresh.
+// Three fills share the chat's ad line, matching the other ad rows.
+const CHAT_AD_SLOTS = ["chat-bar-1", "chat-bar-2", "chat-bar-3"] as const;
+
 const INITIAL_VISIBLE_MESSAGES = 25;
 const OLDER_PAGE_SIZE = 25;
 const FETCH_LIMIT = 50;
@@ -676,22 +713,7 @@ export function LiveMessageBoard({
                           }
                   }
                 >
-                  {message.image && (
-                    <a
-                      href={message.image}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Open photo"
-                      className="block"
-                    >
-                      <img
-                        src={message.image}
-                        alt={`Photo from ${message.author}`}
-                        loading="lazy"
-                        className={`max-h-52 w-auto max-w-full rounded-xl object-cover ${message.text ? "mb-1.5" : ""}`}
-                      />
-                    </a>
-                  )}
+                  {message.image && <ChatPhoto message={message} />}
                   {message.text ? formatChatText(message.text) : null}
                 </div>
 
@@ -809,13 +831,13 @@ export function LiveMessageBoard({
       {showAds && adMounted && (
         <div
           aria-label="Sponsored"
-          className={`shrink-0 border-t border-white/[0.04] px-3 py-1 ${adVisible ? "" : "hidden"}`}
+          className={`shrink-0 border-t border-white/[0.04] px-3 py-1.5 ${adVisible ? "" : "hidden"}`}
         >
-          <div className="flex items-center justify-center gap-2 overflow-hidden">
+          <div className="flex items-center gap-2">
             <span className="shrink-0 text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-400">
               Ad
             </span>
-            <BidvertiserAd slot="chat" showClose={false} className="flex items-center justify-center" />
+            <span aria-hidden="true" className="h-px flex-1 bg-white/[0.06]" />
             <button
               type="button"
               onClick={dismissAd}
@@ -826,6 +848,7 @@ export function LiveMessageBoard({
               <X aria-hidden="true" className="h-3 w-3" />
             </button>
           </div>
+          <AdRow slots={CHAT_AD_SLOTS} className="mt-1" />
         </div>
       )}
 

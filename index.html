@@ -68,12 +68,16 @@
               if (!d || !d.ads || !d.ads.length) return;
               var bar = document.createElement('div');
               bar.id = 'bv-xml-ads';
-              bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;display:flex;gap:8px;overflow-x:auto;padding:8px;background:rgba(15,15,20,.92);font:13px system-ui,sans-serif';
-              bar.innerHTML = d.ads.map(function (a) {
-                return '<a href="' + esc(a.redirect) + '" target="_blank" rel="noopener sponsored" style="flex:1 0 220px;color:#fff;text-decoration:none;display:flex;gap:8px;align-items:center">' +
-                  (a.image ? '<img src="' + esc(a.image) + '" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:6px">' : '') +
-                  '<span><b>' + esc(a.title) + '</b><br><span style="opacity:.75">' + esc(a.description) + '</span><br><span style="color:#7dd3fc">' + esc(a.displayURL) + '</span></span></a>';
-              }).join('') + '<button aria-label="Close ads" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer">&times;</button>';
+              // Three ads, three equal columns at every width; the text lines
+              // truncate instead of pushing the bar into a sideways scroller.
+              bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 30px 6px 8px;background:rgba(15,15,20,.92);font:12px system-ui,sans-serif';
+              bar.innerHTML = d.ads.slice(0, 3).map(function (a) {
+                return '<a href="' + esc(a.redirect) + '" target="_blank" rel="noopener sponsored" style="min-width:0;color:#fff;text-decoration:none;display:flex;gap:6px;align-items:center;overflow:hidden">' +
+                  (a.image ? '<img src="' + esc(a.image) + '" alt="" style="width:32px;height:32px;object-fit:cover;border-radius:6px;flex:none">' : '') +
+                  '<span style="min-width:0;overflow:hidden"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.title) + '</b>' +
+                  '<span style="display:block;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.description) + '</span>' +
+                  '<span style="display:block;color:#7dd3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.displayURL) + '</span></span></a>';
+              }).join('') + '<button aria-label="Close ads" style="position:absolute;top:2px;right:2px;background:none;border:0;color:#fff;font-size:16px;line-height:1;cursor:pointer">&times;</button>';
               bar.querySelector('button').onclick = function () { bar.remove(); };
               document.body.appendChild(bar);
             })
