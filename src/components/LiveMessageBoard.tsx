@@ -211,6 +211,11 @@ export function LiveMessageBoard({
   const [unreadCount, setUnreadCount] = React.useState(0);
   const [quickReactions] = React.useState(pickQuickReactions);
   const [reactions, setReactions] = React.useState<ReactionsByMessage>(readStoredReactions);
+  // A poll can finish after a click and replace newer optimistic state with an
+  // older server snapshot. Revisions invalidate those snapshots; writes are
+  // serialized per message so rapid taps reach the hub in the same order.
+  const reactionRevisionRef = React.useRef<Record<string, number>>({});
+  const reactionWritesRef = React.useRef<Map<string, Promise<void>>>(new Map());
   const [reactionPickerFor, setReactionPickerFor] = React.useState<string | null>(null);
   const [visibleCount, setVisibleCount] = React.useState(INITIAL_VISIBLE_MESSAGES);
   const [chatVerified, setChatVerified] = React.useState(isChatVerified);
@@ -328,13 +333,21 @@ export function LiveMessageBoard({
       // device. A hub without the endpoint leaves the local copy alone.
       const reactionIds = loaded.map((message) => message.id);
       if (reactionIds.length > 0) {
+        const requestedRevisions = new Map(
+          reactionIds.map((id) => [id, reactionRevisionRef.current[id] || 0])
+        );
         void loadReactions(reactionIds)
           .then((serverReactions) => {
             setReactions((previous) => {
               const next = { ...previous };
-              for (const id of reactionIds) delete next[id];
-              for (const [id, perEmoji] of Object.entries(serverReactions)) {
-                next[id] = perEmoji;
+              for (const id of reactionIds) {
+                if (
+                  (reactionRevisionRef.current[id] || 0) !== requestedRevisions.get(id) ||
+                  reactionWritesRef.current.has(id)
+                ) continue;
+                const perEmoji = serverReactions[id];
+                if (perEmoji && Object.keys(perEmoji).length > 0) next[id] = perEmoji;
+                else delete next[id];
               }
               return next;
             });
@@ -506,13 +519,34 @@ export function LiveMessageBoard({
         else next[messageId] = perEmoji;
         return next;
       });
-      void sendReaction(messageId, emoji, name)
-        .then((shared) => {
-          setReactions((current) => ({ ...current, [messageId]: shared }));
-        })
-        .catch(() => {
+      const revision = (reactionRevisionRef.current[messageId] || 0) + 1;
+      reactionRevisionRef.current[messageId] = revision;
+      const previousWrite = reactionWritesRef.current.get(messageId) || Promise.resolve();
+      const write = previousWrite.catch(() => {}).then(async () => {
+        try {
+          const shared = await sendReaction(messageId, emoji, name);
+          if (reactionRevisionRef.current[messageId] !== revision) return;
+          setReactions((current) => {
+            const next = { ...current };
+            if (Object.keys(shared).length > 0) next[messageId] = shared;
+            else delete next[messageId];
+            return next;
+          });
+          // Also invalidate a poll that began while this write was in flight.
+          reactionRevisionRef.current[messageId] = revision + 1;
+        } catch {
+          if (reactionRevisionRef.current[messageId] === revision) {
+            reactionRevisionRef.current[messageId] = revision + 1;
+          }
           setError("Reactions are saved on this device until chat sync comes back.");
-        });
+        }
+      });
+      reactionWritesRef.current.set(messageId, write);
+      void write.finally(() => {
+        if (reactionWritesRef.current.get(messageId) === write) {
+          reactionWritesRef.current.delete(messageId);
+        }
+      });
     },
     [nickname]
   );
