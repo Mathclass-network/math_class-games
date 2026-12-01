@@ -372,6 +372,85 @@ async function adminCheckoutOrders(r, e) {
   });
 }
 
+
+async function handleSubscribe(r, e) {
+  if (r.method === "OPTIONS") return corsResponse(r);
+  if (r.method !== "POST") return fail(r, "Use POST to subscribe", 405);
+  await schema(e);
+  const ipHash = await digest(ip(r));
+  const b = await read(r);
+  const email = typeof b?.email === "string" ? b.email.trim().toLowerCase() : "";
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return fail(r, "Please enter a valid email address.", 400);
+  }
+  const source = typeof b?.source === "string" ? b.source.slice(0, 50) : "popup";
+
+  const limit = await checkRateLimit(e.DB, "subscribe:" + ipHash, 10, 3600);
+  if (!limit.allowed) {
+    return fail(r, "Too many subscription attempts. Please try again later.", 429);
+  }
+
+  try {
+    await e.DB.prepare(
+      "INSERT INTO newsletter_subscribers(created_at, email, source, ip_hash) VALUES(datetime('now'), ?, ?, ?) ON CONFLICT(email) DO NOTHING"
+    ).bind(email, source, ipHash).run();
+    return json(r, { ok: true, message: "Subscribed successfully" }, 200);
+  } catch (err) {
+    return fail(r, "Could not save subscriber.", 500);
+  }
+}
+
+async function adminSubscribers(r, e) {
+  if (r.method === "OPTIONS") return corsResponse(r);
+  if (r.method !== "POST") return fail(r, "Use POST for admin", 405);
+  await schema(e);
+  const ipHash = await digest(ip(r));
+  const b = await read(r);
+  const given = r.headers.get("x-admin-password") || b?.password || "";
+
+  let authorized = false;
+  if (isTrustedProxy(r, e)) {
+    authorized = true;
+  } else if (e.ADMIN_PASSWORD && equal(given, e.ADMIN_PASSWORD)) {
+    authorized = true;
+  }
+
+  if (!authorized) {
+    const limit = await checkRateLimit(e.DB, "admin_subs_fail:" + ipHash, 5, 600);
+    if (!limit.allowed) {
+      return fail(
+        r,
+        `Too many admin attempts. Try again in ${Math.ceil(limit.resetIn / 60)} minute(s).`,
+        429
+      );
+    }
+    return fail(r, "Unauthorized. Incorrect admin password.", 401);
+  }
+
+  if (b?.action === "delete" || b?.action === "delete_subscriber") {
+    const id = Number(b?.id);
+    if (!Number.isFinite(id)) return fail(r, "Invalid subscriber id", 400);
+    await e.DB.prepare("DELETE FROM newsletter_subscribers WHERE id = ?").bind(id).run();
+    return json(r, { ok: true, deleted: id }, 200);
+  }
+
+  const q = await e.DB.prepare(
+    "SELECT id, created_at, email, source FROM newsletter_subscribers ORDER BY id DESC LIMIT 500"
+  ).all();
+  const total = await e.DB.prepare("SELECT COUNT(*) AS n FROM newsletter_subscribers").first();
+
+  return json(r, {
+    ok: true,
+    total: Number(total?.n || 0),
+    items: (q.results || []).map((row) => ({
+      id: Number(row.id),
+      createdAt: row.created_at,
+      email: row.email,
+      source: row.source,
+    })),
+  });
+}
+
 function schema(e) {
   if (!ready) {
     ready = e.DB.batch([
@@ -438,6 +517,12 @@ function schema(e) {
       ),
       e.DB.prepare(
         "CREATE INDEX IF NOT EXISTS idx_checkout_orders_user ON checkout_orders(user_id)"
+      ),
+      e.DB.prepare(
+        "CREATE TABLE IF NOT EXISTS newsletter_subscribers(id INTEGER PRIMARY KEY AUTOINCREMENT,created_at TEXT NOT NULL,email TEXT NOT NULL UNIQUE,source TEXT NOT NULL DEFAULT '',ip_hash TEXT NOT NULL DEFAULT '')"
+      ),
+      e.DB.prepare(
+        "CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_email ON newsletter_subscribers(email)"
       ),
     ])
       // Deployments created before the "not mobile optimized" tag have a game_flags
@@ -1142,6 +1227,8 @@ export default {
       if (p === "/api/checkout/stats") return checkoutStats(r, e);
       if (p === "/api/checkout/orders") return checkoutOrders(r, e);
       if (p === "/api/admin/checkout-orders") return adminCheckoutOrders(r, e);
+      if (p === "/api/newsletter/subscribe" || p === "/api/subscribe") return handleSubscribe(r, e);
+      if (p === "/api/admin/subscribers") return adminSubscribers(r, e);
       return fail(r, "No such endpoint.", 404);
     } catch {
       return fail(r, "The hub API is unavailable right now.", 500);
