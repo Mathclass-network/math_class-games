@@ -270,6 +270,19 @@ async function admin(request, env) {
   if (auth.error) return auth.error;
 
   const action = typeof payload.action === "string" ? payload.action : "";
+  const isSubscribers =
+    payload.target === "subscribers" ||
+    action.includes("subscriber");
+
+  if (isSubscribers) {
+    return toHub(
+      request,
+      "/api/admin/subscribers",
+      { "content-type": "application/json", "x-admin-password": auth.given, "x-vercel-admin-verified": "1" },
+      text,
+    );
+  }
+
   const isFlags =
     payload.target === "flags" ||
     action.includes("flag") ||
@@ -384,6 +397,11 @@ export async function handleSiteApi(request, url, env) {
     case "/api/turnstile":
       return turnstile(request, env);
     case "/api/admin":
+      return admin(request, env);
+    case "/api/newsletter/subscribe":
+    case "/api/subscribe":
+      return toHub(request, "/api/newsletter/subscribe", { "content-type": "application/json" });
+    case "/api/admin/subscribers":
       return admin(request, env);
     case "/api/submissions":
     case "/api/hub/submit-game":
