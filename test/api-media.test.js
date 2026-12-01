@@ -1,6 +1,6 @@
-const assert = require("node:assert/strict");
-const test = require("node:test");
-const handler = require("../api/media/[type].js");
+import assert from "node:assert/strict";
+import test from "node:test";
+import handler from "../api/media/[type].js";
 
 function mockResponse() {
   return {
