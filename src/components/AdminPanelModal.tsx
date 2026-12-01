@@ -25,6 +25,9 @@ import {
   Globe,
   MonitorSmartphone,
   CreditCard,
+  Mail,
+  Copy,
+  Download,
 } from "lucide-react";
 import type { GameItem } from "@/data/gameItem";
 import { loadCatalog } from "@/lib/catalog";
@@ -160,6 +163,121 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
   const [submissions, setSubmissions] = React.useState<GameSubmission[]>([]);
   const [checkoutOrders, setCheckoutOrders] = React.useState<CheckoutOrderRecord[]>([]);
   const [checkoutOrdersTotal, setCheckoutOrdersTotal] = React.useState(0);
+
+  // Newsletter subscribers state
+  interface SubscriberRecord {
+    id: number;
+    createdAt: string;
+    email: string;
+    source: string;
+  }
+  const [subscribers, setSubscribers] = React.useState<SubscriberRecord[]>([]);
+  const [subscribersTotal, setSubscribersTotal] = React.useState(0);
+  const [subscribersLoading, setSubscribersLoading] = React.useState(false);
+  const [subscribersError, setSubscribersError] = React.useState<string | null>(null);
+  const [subscribersSearch, setSubscribersSearch] = React.useState("");
+  const [copiedEmailsNotice, setCopiedEmailsNotice] = React.useState(false);
+  const [deletingSubscriberId, setDeletingSubscriberId] = React.useState<number | null>(null);
+
+  const loadSubscribers = React.useCallback(async (pwd: string) => {
+    setSubscribersLoading(true);
+    setSubscribersError(null);
+    try {
+      let res = await fetch("/api/admin", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Password": pwd,
+        },
+        body: JSON.stringify({ action: "list_subscribers", target: "subscribers", password: pwd }),
+      });
+
+      if (!res.ok && (res.status === 404 || res.status === 502)) {
+        res = await fetch("https://polytrack-hub-api.sawyerbobk563.workers.dev/api/admin/subscribers", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Password": pwd,
+          },
+          body: JSON.stringify({ password: pwd }),
+        });
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || "Failed to load subscribers.");
+      }
+      setSubscribers(data.items || []);
+      setSubscribersTotal(Number(data.total || (data.items?.length ?? 0)));
+    } catch (err) {
+      setSubscribersError(err instanceof Error ? err.message : "Error loading subscribers");
+    } finally {
+      setSubscribersLoading(false);
+    }
+  }, []);
+
+  const handleDeleteSubscriber = async (id: number) => {
+    if (!window.confirm("Remove this subscriber?")) return;
+    const pwd = password.trim() || sessionStorage.getItem("polytrack_admin_session_pwd") || "";
+    setDeletingSubscriberId(id);
+    try {
+      let res = await fetch("/api/admin", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Password": pwd,
+        },
+        body: JSON.stringify({ action: "delete_subscriber", target: "subscribers", id, password: pwd }),
+      });
+      if (!res.ok && (res.status === 404 || res.status === 502)) {
+        res = await fetch("https://polytrack-hub-api.sawyerbobk563.workers.dev/api/admin/subscribers", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Password": pwd,
+          },
+          body: JSON.stringify({ action: "delete", id, password: pwd }),
+        });
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || "Failed to delete subscriber.");
+      }
+      setSubscribers((prev) => prev.filter((s) => s.id !== id));
+      setSubscribersTotal((prev) => Math.max(0, prev - 1));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Failed to delete subscriber.");
+    } finally {
+      setDeletingSubscriberId(null);
+    }
+  };
+
+  const handleCopyEmails = () => {
+    const list = subscribers.map((s) => s.email).filter(Boolean).join(", ");
+    if (!list) return;
+    navigator.clipboard?.writeText(list).then(() => {
+      setCopiedEmailsNotice(true);
+      setTimeout(() => setCopiedEmailsNotice(false), 2000);
+    });
+  };
+
+  const handleExportCsv = () => {
+    if (!subscribers.length) return;
+    const rows = [
+      "id,created_at,email,source",
+      ...subscribers.map((s) => `${s.id},"${s.createdAt}","${s.email}","${s.source}"`)
+    ];
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `subscribers-${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const [checkoutAccounts, setCheckoutAccounts] = React.useState(0);
   const [checkoutOrdersLoading, setCheckoutOrdersLoading] = React.useState(false);
   const [checkoutOrdersError, setCheckoutOrdersError] = React.useState("");
@@ -168,7 +286,7 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
   const [rateLimitSeconds, setRateLimitSeconds] = React.useState<number | null>(null);
 
   // Admin tabs: "verified", "tags" (error:bug), "mobile" (not mobile optimized), or "bugs" (reports)
-  const [adminTab, setAdminTab] = React.useState<"verified" | "daily" | "editors" | "tags" | "mobile" | "blocked" | "bugs" | "submissions" | "orders">("verified");
+  const [adminTab, setAdminTab] = React.useState<"verified" | "daily" | "editors" | "tags" | "mobile" | "blocked" | "bugs" | "submissions" | "orders" | "subscribers">("verified");
   const [dailyId, setDailyId] = React.useState<string>(() => loadGameOfTheDay()?.gameId || "");
   const [dailySearch, setDailySearch] = React.useState("");
   // null means the catalog's own editorsPick fields are still the source.
@@ -325,7 +443,7 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
 
       if (res.status === 503 && data.needsSetup) {
         setErrorMessage(
-          "ADMIN_PASSWORD is not set in Vercel environment variables yet. Add ADMIN_PASSWORD in your Vercel Project Settings > Environment Variables."
+          "ADMIN_PASSWORD is not configured on your Cloudflare Worker yet. In Cloudflare Dashboard, go to Workers & Pages > mathclassgames (and polytrack-hub-api) > Settings > Variables and Secrets and add ADMIN_PASSWORD (or run `wrangler secret put ADMIN_PASSWORD`). If accessing through Vercel, redeploy your Vercel project so new env vars take effect."
         );
         return false;
       }
@@ -393,6 +511,7 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
     const pwd =
       password.trim() || sessionStorage.getItem("polytrack_admin_session_pwd") || "";
     if (pwd) loadCheckoutOrders(pwd);
+      loadSubscribers(pwd);
   }, [isOpen, isAuthenticated, adminTab, password, loadCheckoutOrders]);
 
   // Check saved session password on open
@@ -922,7 +1041,7 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
             <div className="flex flex-col gap-1">
               <p className="text-sm font-medium text-zinc-200">Enter Admin Password</p>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Protected by your Vercel <code className="text-amber-300">ADMIN_PASSWORD</code> secret with rate limiting.
+                Protected by your <code className="text-amber-300">ADMIN_PASSWORD</code> secret (Cloudflare Worker & Vercel) with rate limiting.
               </p>
             </div>
 
@@ -1155,6 +1274,28 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
                 {checkoutOrdersTotal > 0 && (
                   <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/30 text-amber-200">
                     {checkoutOrdersTotal}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminTab("subscribers");
+                  const pwd = password.trim() || sessionStorage.getItem("polytrack_admin_session_pwd") || "";
+                  if (pwd) loadSubscribers(pwd);
+                }}
+                style={CHIP_STYLE}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  adminTab === "subscribers"
+                    ? "bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                <Mail className="w-3.5 h-3.5 text-amber-300" />
+                <span>Subscribers</span>
+                {subscribersTotal > 0 && (
+                  <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/30 text-amber-200">
+                    {subscribersTotal}
                   </span>
                 )}
               </button>
@@ -2331,6 +2472,7 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
                             sessionStorage.getItem("polytrack_admin_session_pwd") ||
                             "";
                           if (pwd) loadCheckoutOrders(pwd);
+      loadSubscribers(pwd);
                         }}
                         className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-zinc-300 transition-colors hover:bg-white/[0.05]"
                       >
