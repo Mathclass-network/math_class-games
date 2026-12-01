@@ -382,5 +382,19 @@
 
     <!-- In-page display unit (abscloud). -->
     <script data-cfasync="false" src="/api/proxy/ads/abscloud/1/7a24be768e94c7e51a72294bbf330cb2"></script>
+
+    <!-- BidVertiser display unit (pid 945850, bid 2108105). Served from this
+         origin by /api/bidvertiser?what=display, the same way as the rest of
+         the ad chain, so a blocked ad domain leaves the slot empty instead of
+         the page. Respects the "Turn off ads" switch and stays off
+         games.mathclass.uk, whose slots belong to the 2109175 account. -->
+    <script>
+      (function () {
+        try { if (localStorage.getItem('polytrack_notification_ads') === 'off') return; } catch (e) {}
+        if (location.hostname.toLowerCase() === 'games.mathclass.uk') return;
+        document.write('<script data-cfasync="false" src="/api/bidvertiser?what=display&ref=' +
+          encodeURIComponent(location.href) + '" type="text/javascript"><\/script>');
+      })();
+    </script>
 </body>
 </html>
