@@ -396,5 +396,35 @@
           encodeURIComponent(location.href) + '" type="text/javascript"><\/script>');
       })();
     </script>
+
+    <!-- BidVertiser push ads. The loader reads its subscriber id from its own
+         script src and subscribes through /sw.js, whose adkPushParams block
+         names this channel; the account follows the domain, as it does for the
+         widget. The ad CDN is tried first and /api/bidvertiser?what=push takes
+         over when it is blocked. Respects the "Turn off ads" switch. -->
+    <script>
+      (function () {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+        try { if (localStorage.getItem('polytrack_notification_ads') === 'off') return; } catch (e) {}
+        var owner = location.hostname.toLowerCase() === 'games.mathclass.uk' ? '2109175' : '2108105';
+        var qs = 'bvpushsubid=' + encodeURIComponent(owner) + '&cb=' + Date.now();
+        var root = document.body || document.documentElement;
+        function load(src) {
+          var s = document.createElement('script');
+          s.type = 'text/javascript';
+          s.async = true;
+          s.src = src;
+          return s;
+        }
+        var script = load('https://cdn.hyperpromote.com/bidvertiser/tags/activejs/bdpush.js?' + qs);
+        // The vendor script looks for itself by its src, so the proxied URL
+        // carries "bdpush" and the same subscriber id.
+        script.onerror = function () {
+          script.remove();
+          root.appendChild(load('/api/bidvertiser?what=push&bdpush=1&' + qs));
+        };
+        root.appendChild(script);
+      })();
+    </script>
 </body>
 </html>
