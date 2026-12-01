@@ -51,14 +51,14 @@ for (const file of testFiles) {
     .relative(root, file)
     .replace(/\.(ts|tsx|mts|js|mjs)$/, "")
     .replace(/[\\/]/g, "--");
-  const outfile = path.join(outDir, `${name}.mjs`);
+  const outfile = path.join(outDir, `${name}.cjs`);
   try {
     await build({
       entryPoints: [file],
       outfile,
       bundle: true,
       platform: "node",
-      format: "esm",
+      format: "cjs",
       target: "node18",
       jsx: "automatic",
       alias: { "@": path.join(root, "src") },
