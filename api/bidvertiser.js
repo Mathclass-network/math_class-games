@@ -15,6 +15,7 @@
 //   ?what=markup    the native ad markup
 //   ?what=asset     a creative image (allowlisted hosts only)
 //   ?what=display   the plain display tag (pid 945850, bid 2108105)
+//   ?what=push      the push-ads loader (account 2108105, channel 128)
 //
 // Nothing the widget needs leaves the visitor's browser for an ad domain.
 const FEED = "http://2108662.bdv-w.bidvertiser.com/BidVertiser.dbm";
@@ -38,6 +39,12 @@ const DISPLAY_URLS = [
 ];
 const DISPLAY_PID = "945850";
 const DISPLAY_BID = "2108105";
+
+// The push-ads loader reads its subscriber id from its own script src and
+// subscribes through /sw.js, which already carries this channel's push keys
+// (see the adkPushParams block at the top of sw.js). Served from this origin
+// only when the ad CDN cannot be reached.
+const PUSH_JS = "https://cdn.hyperpromote.com/bidvertiser/tags/activejs/bdpush.js";
 
 // ?what=asset only fetches these, so the endpoint is not an open proxy.
 const ASSET_HOSTS = ["bidvertiser.com", "hyperpromote.com", "cloudfront.net", "amazonaws.com"];
@@ -228,6 +235,19 @@ async function serveDisplay(req, res) {
   return res.status(200).send(body);
 }
 
+async function servePush(res) {
+  try {
+    const upstream = await fetch(PUSH_JS, { headers: { "User-Agent": BROWSER_UA } });
+    if (!upstream.ok) throw new Error("BidVertiser push loader returned " + upstream.status);
+    const body = await upstream.text();
+    res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=3600");
+    return res.status(200).send(body);
+  } catch {
+    return res.status(502).send("/* BidVertiser push loader unavailable */");
+  }
+}
+
 async function serveMarkup(req, res) {
   const url = new URL(req.url || "/api/bidvertiser", "https://local");
   const cb = (url.searchParams.get("cb") || "").replace(/\D/g, "").slice(0, 20) || String(Date.now());
@@ -326,6 +346,8 @@ module.exports = async function handler(req, res) {
       return serveAsset(req, res);
     case "display":
       return serveDisplay(req, res);
+    case "push":
+      return servePush(res);
     default:
       return serveFeed(req, res);
   }
