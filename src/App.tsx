@@ -101,6 +101,9 @@ if (typeof window !== "undefined") {
 const AdminPanelModal = React.lazy(() =>
   import("./components/AdminPanelModal").then((module) => ({ default: module.AdminPanelModal }))
 );
+const NewsletterPopup = React.lazy(() =>
+  import("./components/NewsletterPopup").then((module) => ({ default: module.NewsletterPopup }))
+);
 const ChangelogModal = React.lazy(() =>
   import("./components/ChangelogModal").then((module) => ({ default: module.ChangelogModal }))
 );
@@ -281,6 +284,7 @@ export function App() {
     }
   });
   const [adminModalOpen, setAdminModalOpen] = React.useState(false);
+  const [newsletterPopupOpen, setNewsletterPopupOpen] = React.useState(false);
   // A new worker taking over means this tab is still running the previous
   // bundle; offer the reload instead of letting it sit on old features.
   const [updateReady, setUpdateReady] = React.useState(false);
@@ -420,6 +424,17 @@ export function App() {
       const previousVisits = Number.parseInt(localStorage.getItem(SITE_VISITS_KEY) || "0", 10);
       const visits = Number.isFinite(previousVisits) && previousVisits > 0 ? previousVisits + 1 : 1;
       localStorage.setItem(SITE_VISITS_KEY, String(visits));
+
+      // Trigger newsletter popup on 5th visit
+      if (visits === 5) {
+        try {
+          const alreadySubscribed = localStorage.getItem("polytrack_newsletter_subscribed") === "true";
+          const dismissedSession = sessionStorage.getItem("polytrack_newsletter_dismissed") === "true";
+          if (!alreadySubscribed && !dismissedSession) {
+            setTimeout(() => setNewsletterPopupOpen(true), 1200);
+          }
+        } catch {}
+      }
 
       const dueEveryFewVisits =
         visits >= ULTRA_NUDGE_FIRST_VISIT &&
@@ -1585,6 +1600,15 @@ export function App() {
           <AdminPanelModal
             isOpen={adminModalOpen}
             onClose={() => setAdminModalOpen(false)}
+          />
+        </React.Suspense>
+      )}
+
+      {newsletterPopupOpen && (
+        <React.Suspense fallback={null}>
+          <NewsletterPopup
+            isOpen={newsletterPopupOpen}
+            onClose={() => setNewsletterPopupOpen(false)}
           />
         </React.Suspense>
       )}
