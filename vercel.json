@@ -101,9 +101,18 @@
     }
   ],
   "rewrites": [
-    { "source": "/games", "destination": "/index.html" },
-    { "source": "/games/", "destination": "/index.html" },
-    { "source": "/game/:path*", "destination": "/index.html" },
+    {
+      "source": "/games",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/games/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/game/:path*",
+      "destination": "/index.html"
+    },
     {
       "source": "/bug",
       "destination": "/index.html"
@@ -219,6 +228,10 @@
     {
       "source": "/api/hub/submit-game/",
       "destination": "/api/submissions"
+    },
+    {
+      "source": "/api/newsletter/subscribe",
+      "destination": "/api/subscribe"
     },
     {
       "source": "/api/hub/:path*",
