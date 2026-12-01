@@ -151,11 +151,15 @@
     },
     {
       "source": "/api/avatar",
-      "destination": "/api/avatar"
+      "destination": "/api/media/avatar"
     },
     {
       "source": "/api/avatar/:path*",
-      "destination": "/api/avatar"
+      "destination": "/api/media/avatar"
+    },
+    {
+      "source": "/api/cover",
+      "destination": "/api/media/cover"
     },
     {
       "source": "/api/version",
