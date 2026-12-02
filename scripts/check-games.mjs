@@ -20,6 +20,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { catalogSourceCode } from "./catalog-sources.mjs";
+
 const root = path.resolve(import.meta.dirname, "..");
 
 const args = new Map(
@@ -52,17 +54,12 @@ try {
 // drift from what visitors actually see.
 async function collectCatalog() {
   const outfile = path.join(os.tmpdir(), `polytrack-check-catalog-${Date.now()}.mjs`);
+  const catalogSources = catalogSourceCode();
   const result = await build({
     stdin: {
       contents: [
-        'import { DEFAULT_GAMES } from "@/data/defaultGames";',
-        'import { ONLINE_GAMES } from "@/data/onlineGames";',
-        'import { HFMANOR_GAMES } from "@/data/hfmanorGames";',
-        'import { CDN_GAMES } from "@/data/cdnGames";',
-        'import { GAMEFLARE_GAMES } from "@/data/gameflareGames";',
-        'import { GAMEMONETIZE_GAMES } from "@/data/gamemonetizeGames";',
-        'import { FREETOGAME_GAMES } from "@/data/freetogameGames";',
-        "process.stdout.write(JSON.stringify([...DEFAULT_GAMES, ...ONLINE_GAMES, ...HFMANOR_GAMES, ...CDN_GAMES, ...GAMEFLARE_GAMES, ...GAMEMONETIZE_GAMES, ...FREETOGAME_GAMES]));",
+        ...catalogSources.imports,
+        `process.stdout.write(JSON.stringify(${catalogSources.spread}));`,
       ].join("\n"),
       resolveDir: root,
       loader: "tsx",

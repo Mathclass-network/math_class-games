@@ -6,13 +6,35 @@ import type { GameItem } from "./gameItem";
 // feed lists as Web Browser are imported: the rest of that catalog is Windows
 // downloads, and every card here opens in a browser tab. Each game's launch link
 // was followed before it was added, so entries that no longer open a page (dead
-// host, redirect loop, disabled offer) or that land on the Steam store were left
-// out. Every entry keeps the feed's own freetogame.com/open player link, so the
-// games run on their publishers' sites instead of being copied into this repo,
-// and their thumbnails are saved under ./covers so the cards survive the image
-// host being blocked. FreeToGame asks for attribution with an active link, which
-// the Settings > Proxies & source credits carry. Re-run
-// scripts/import-freetogame.mjs to refresh the list.
+// host, redirect loop, disabled offer), that land on the Steam store, or whose
+// page is about a different game were left out. Every entry keeps the feed's own
+// freetogame.com/open player link, so the games run on their publishers' sites
+// instead of being copied into this repo, and their thumbnails are saved under
+// ./covers so the cards survive the image host being blocked. FreeToGame asks
+// for attribution with an active link, which the Settings > Proxies & source
+// credits carry. Re-run scripts/import-freetogame.mjs to refresh the list.
+//
+// Skipped on 2026-12-02, because the launch link no longer reaches the game:
+//   - Game Of Thrones Winter Is Coming: landed on “Redirecting…”, not the game
+//   - Hero Wars: Dominion Era: the offer page is disabled
+//   - Titan Revenge: landed on “Play Free Online Games, MMORPG, Browser Games - R2Games”, not the game
+//   - Tales Of Yore: the launch link opens the Steam store
+//   - Armor Valor: landed on “Play Free Online Games, MMORPG, Browser Games - R2Games”, not the game
+//   - Survivor Legacy: landed on “Play Free Online Games, MMORPG, Browser Games - R2Games”, not the game
+//   - Vampire Empire: landed on “Play Free Online Games, MMORPG, Browser Games - R2Games”, not the game
+//   - Eternal Fury: redirects in a loop
+//   - Gods Origin Online: could not connect (UNABLE_TO_GET_ISSUER_CERT_LOCALLY)
+//   - Chronicles of Eidola: could not connect (UND_ERR_CONNECT_TIMEOUT)
+//   - Therian Saga: redirects in a loop
+//   - Clash of Avatars: could not connect (UND_ERR_CONNECT_TIMEOUT)
+//   - Felspire: could not connect (UND_ERR_CONNECT_TIMEOUT)
+//   - Card Hunter: the launch link opens the Steam store
+//   - Lord’s Road: could not connect (UND_ERR_CONNECT_TIMEOUT)
+//   - StarColony: landed on “My Lands is a military-economic strategy game”, not the game
+//   - Siegelord: could not connect (UND_ERR_CONNECT_TIMEOUT)
+//   - Tribal Wars 2: landed on “InnoGames: Worlds worth coming back to!”, not the game
+//   - Wartune: the launch link opens the Steam store
+//   - Ikariam: landed on “Redirecting…”, not the game
 export const FREETOGAME_GAMES: GameItem[] = [
   {
     "id": "ftg-elvenar",
@@ -281,6 +303,7 @@ export const FREETOGAME_GAMES: GameItem[] = [
     "description": "A cute little free-to-play MMO platformer.",
     "tags": [
       "Fantasy",
+      "Adventure",
       "Browser"
     ]
   },

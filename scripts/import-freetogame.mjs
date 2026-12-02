@@ -132,6 +132,7 @@ function tagsFor(entry) {
   }
   if (/card/i.test(genre)) add("Card");
   if (/social/i.test(genre)) add("Multiplayer");
+  if (/fantasy/i.test(genre)) add("Adventure");
   add("Browser");
   return tags;
 }
@@ -175,6 +176,13 @@ function unplayableReason(url) {
   return "";
 }
 
+/** Drops a response body nobody needs, without failing the run when it is gone. */
+async function discardBody(response) {
+  try {
+    await response.body?.cancel();
+  } catch {}
+}
+
 /**
  * Follows a game's launch link the way a visitor's browser would and reports
  * whether it reaches a page. Redirects are followed by hand so a loop, a dead
@@ -211,9 +219,7 @@ async function checkLaunch(game) {
 
     if (REDIRECT_STATUS.has(response.status)) {
       const location = response.headers.get("location");
-      try {
-        await response.body?.cancel();
-      } catch {}
+      await discardBody(response);
       if (!location) return { ok: false, reason: `HTTP ${response.status} without a Location` };
       try {
         current = new URL(location, current);
@@ -224,15 +230,11 @@ async function checkLaunch(game) {
     }
 
     if (BOT_WALL_STATUS.has(response.status)) {
-      try {
-        await response.body?.cancel();
-      } catch {}
+      await discardBody(response);
       return { ok: true };
     }
     if (response.status >= 400) {
-      try {
-        await response.body?.cancel();
-      } catch {}
+      await discardBody(response);
       return { ok: false, reason: `HTTP ${response.status}` };
     }
 
@@ -389,12 +391,14 @@ async function main() {
 
   console.log(`Checking the launch link for ${fresh.length} new game(s)…`);
   const imported = [];
+  const skipped = [];
   for (let index = 0; index < fresh.length; index += LAUNCH_CONCURRENCY) {
     const batch = fresh.slice(index, index + LAUNCH_CONCURRENCY);
           const checked = await Promise.all(batch.map(async (entry) => ({ entry, launch: await checkLaunch(entry) })));
     for (const { entry, launch } of checked) {
       if (!launch.ok) {
         console.log(`  - skipped ${entry.name}: ${launch.reason}`);
+        skipped.push({ name: entry.name, reason: launch.reason });
         continue;
       }
       let id = `${ID_PREFIX}${slugFor(entry.name)}`;
@@ -426,6 +430,15 @@ async function main() {
 
   const combined = [...existing, ...games];
   const date = new Date().toISOString().slice(0, 10);
+  // The skip reasons live in the generated file so a maintainer can see which
+  // feed entries are missing without re-running the import.
+  const skippedComment = skipped.length
+    ? [
+        "//",
+        `// Skipped on ${date}, because the launch link no longer reaches the game:`,
+        ...skipped.map((item) => `//   - ${item.name}: ${item.reason}`),
+      ]
+    : [];
   const source = `import type { GameItem } from "./gameItem";
 
 // Browser games from the FreeToGame database
@@ -434,13 +447,14 @@ async function main() {
 // feed lists as Web Browser are imported: the rest of that catalog is Windows
 // downloads, and every card here opens in a browser tab. Each game's launch link
 // was followed before it was added, so entries that no longer open a page (dead
-// host, redirect loop, disabled offer) or that land on the Steam store were left
-// out. Every entry keeps the feed's own freetogame.com/open player link, so the
-// games run on their publishers' sites instead of being copied into this repo,
-// and their thumbnails are saved under ./covers so the cards survive the image
-// host being blocked. FreeToGame asks for attribution with an active link, which
-// the Settings > Proxies & source credits carry. Re-run
-// scripts/import-freetogame.mjs to refresh the list.
+// host, redirect loop, disabled offer), that land on the Steam store, or whose
+// page is about a different game were left out. Every entry keeps the feed's own
+// freetogame.com/open player link, so the games run on their publishers' sites
+// instead of being copied into this repo, and their thumbnails are saved under
+// ./covers so the cards survive the image host being blocked. FreeToGame asks
+// for attribution with an active link, which the Settings > Proxies & source
+// credits carry. Re-run scripts/import-freetogame.mjs to refresh the list.
+${skippedComment.join("\n")}
 export const FREETOGAME_GAMES: GameItem[] = ${JSON.stringify(combined, null, 2)};
 `;
 
