@@ -8,19 +8,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { catalogSourceCode } from "./catalog-sources.mjs";
+import { catalogStdinCode } from "./catalog-sources.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const outfile = path.join(os.tmpdir(), `polytrack-catalog-${Date.now()}.mjs`);
 
-const catalogSources = catalogSourceCode();
-
 const result = await build({
   stdin: {
-    contents: [
-      ...catalogSources.imports,
-      `process.stdout.write(JSON.stringify(${catalogSources.spread}));`,
-    ].join("\n"),
+    contents: catalogStdinCode(),
     resolveDir: root,
     loader: "tsx",
     sourcefile: "catalog-entry.tsx",

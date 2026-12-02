@@ -15,13 +15,9 @@ export const CATALOG_SOURCES = [
   { name: "FREETOGAME_GAMES", path: "@/data/freetogameGames" },
 ];
 
-/**
- * The import lines and array spread an esbuild stdin entry needs to build the
- * catalog. Each list item is one entry, so the spread reads [...A, ...B].
- */
-export function catalogSourceCode() {
-  return {
-    imports: CATALOG_SOURCES.map((source) => `import { ${source.name} } from "${source.path}";`),
-    spread: `[${CATALOG_SOURCES.map((source) => `...${source.name}`).join(", ")}]`,
-  };
+/** The esbuild stdin entry that prints every source as one JSON catalog. */
+export function catalogStdinCode() {
+  const imports = CATALOG_SOURCES.map(({ name, path }) => `import { ${name} } from "${path}";`);
+  const spread = CATALOG_SOURCES.map(({ name }) => `...${name}`).join(", ");
+  return [...imports, `process.stdout.write(JSON.stringify([${spread}]));`].join("\n");
 }
