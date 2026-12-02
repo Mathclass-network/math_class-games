@@ -5,7 +5,7 @@ export const CHAT_IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
 
 const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 // Must match the worker's upload limit.
-const MAX_UPLOAD_BYTES = 500 * 1024;
+export const CHAT_IMAGE_MAX_BYTES = 500 * 1024;
 const MAX_EDGE = 1080;
 
 function loadImageElement(file: File): Promise<HTMLImageElement> {
@@ -44,7 +44,7 @@ export async function prepareChatImage(file: File): Promise<Blob> {
     throw new Error("Pick a PNG, JPG, WebP or GIF photo.");
   }
   // Small files go up untouched, which keeps transparent PNGs and GIFs intact.
-  if (file.size <= MAX_UPLOAD_BYTES) return file;
+  if (file.size <= CHAT_IMAGE_MAX_BYTES) return file;
   if (file.type === "image/gif") {
     throw new Error("That GIF is too large — keep it under 500 KB.");
   }
@@ -63,7 +63,7 @@ export async function prepareChatImage(file: File): Promise<Blob> {
 
   for (const quality of [0.82, 0.7, 0.58, 0.45]) {
     const blob = await encode(canvas, quality);
-    if (blob && blob.size <= MAX_UPLOAD_BYTES) return blob;
+    if (blob && blob.size <= CHAT_IMAGE_MAX_BYTES) return blob;
   }
   throw new Error("That photo is still too large — try a smaller one.");
 }

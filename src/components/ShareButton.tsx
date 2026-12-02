@@ -1,13 +1,13 @@
 import * as React from "react";
-import { AlertCircle, Check, Copy, Loader2, Mail, QrCode, Send, Share2, X } from "lucide-react";
+import { Check, Copy, QrCode, Share2, X } from "lucide-react";
 import qrcode from "qrcode-generator";
 import { useDialogFocus } from "@/lib/dialogFocus";
 import { posthog } from "@/lib/posthog";
 
 type ShareState = "idle" | "copied" | "error";
-type EmailStatus = "idle" | "sending" | "sent" | "error";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** The phone header hides the share button behind More; that item fires this. */
+export const SHARE_EVENT = "polytrack:share";
 
 function pageUrl() {
   const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -73,9 +73,6 @@ export function ShareButton() {
   const [isOpen, setIsOpen] = React.useState(false);
   const [state, setState] = React.useState<ShareState>("idle");
   const [qrOpen, setQrOpen] = React.useState(false);
-  const [email, setEmail] = React.useState("");
-  const [emailStatus, setEmailStatus] = React.useState<EmailStatus>("idle");
-  const [emailMessage, setEmailMessage] = React.useState("");
   const copyButtonRef = React.useRef<HTMLButtonElement>(null);
   const panelRef = React.useRef<HTMLElement>(null);
   const canUseNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
@@ -88,13 +85,17 @@ export function ShareButton() {
     initialFocusRef: copyButtonRef,
   });
 
-  const openDialog = () => {
+  const openDialog = React.useCallback(() => {
     setState("idle");
     setQrOpen(false);
-    setEmailStatus("idle");
-    setEmailMessage("");
     setIsOpen(true);
-  };
+  }, []);
+
+  // The header's More menu opens this on phones, where the icon is hidden.
+  React.useEffect(() => {
+    window.addEventListener(SHARE_EVENT, openDialog);
+    return () => window.removeEventListener(SHARE_EVENT, openDialog);
+  }, [openDialog]);
 
   const handleCopy = async () => {
     try {
@@ -114,44 +115,6 @@ export function ShareButton() {
       setIsOpen(false);
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) setState("error");
-    }
-  };
-
-  const handleEmailShare = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (emailStatus === "sending") return;
-
-    const target = email.trim();
-    if (!EMAIL_PATTERN.test(target)) {
-      setEmailStatus("error");
-      setEmailMessage("Enter a valid email address.");
-      return;
-    }
-
-    setEmailStatus("sending");
-    setEmailMessage("");
-
-    try {
-      const response = await fetch("/api/share-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: target, url, title: document.title }),
-      });
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok || !data?.ok) {
-        setEmailStatus("error");
-        setEmailMessage(data?.error || "Could not send the email right now. Please try again.");
-        return;
-      }
-
-      posthog.capture("share_completed", { method: "email" });
-      setEmail("");
-      setEmailStatus("sent");
-      setEmailMessage(`Link sent to ${target}.`);
-    } catch {
-      setEmailStatus("error");
-      setEmailMessage("Network error. Check your connection and try again.");
     }
   };
 
@@ -246,69 +209,6 @@ export function ShareButton() {
                   </p>
                 </div>
               )}
-
-              <form
-                onSubmit={handleEmailShare}
-                className="rounded-xl border border-white/[0.08] bg-white/[0.04] p-3"
-              >
-                <label htmlFor="share-email" className="flex items-center gap-2 text-sm text-zinc-200">
-                  <Mail aria-hidden="true" className="h-4 w-4 text-zinc-400" />
-                  Send by email
-                </label>
-                <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
-                  We’ll email the link for you — no mail app needed.
-                </p>
-                <div className="mt-2 flex gap-2">
-                  <input
-                    id="share-email"
-                    name="email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    required
-                    maxLength={254}
-                    value={email}
-                    onChange={(event) => {
-                      setEmail(event.target.value);
-                      if (emailStatus !== "sending") {
-                        setEmailStatus("idle");
-                        setEmailMessage("");
-                      }
-                    }}
-                    placeholder="friend@example.com"
-                    aria-invalid={emailStatus === "error" ? true : undefined}
-                    className="h-10 min-w-0 flex-1 rounded-lg border border-white/[0.08] bg-black/20 px-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    disabled={emailStatus === "sending" || !email.trim()}
-                    className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {emailStatus === "sending" ? (
-                      <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Send aria-hidden="true" className="h-4 w-4" />
-                    )}
-                    {emailStatus === "sending" ? "Sending" : "Send"}
-                  </button>
-                </div>
-                {emailMessage && (
-                  <p
-                    role={emailStatus === "error" ? "alert" : "status"}
-                    className={`mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed ${
-                      emailStatus === "error" ? "text-red-400" : "text-amber-300"
-                    }`}
-                  >
-                    {emailStatus === "error" ? (
-                      <AlertCircle aria-hidden="true" className="mt-px h-3.5 w-3.5 shrink-0" />
-                    ) : (
-                      <Check aria-hidden="true" className="mt-px h-3.5 w-3.5 shrink-0" />
-                    )}
-                    <span>{emailMessage}</span>
-                  </p>
-                )}
-                <p className="mt-2 text-[11px] text-zinc-500">Limited to a few sends per person per hour.</p>
-              </form>
             </div>
 
             <p className="sr-only" role="status" aria-live="polite">

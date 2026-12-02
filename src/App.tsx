@@ -7,7 +7,7 @@ import { PanicButton } from "./components/PanicButton";
 import { LiveMessageBoard } from "./components/LiveMessageBoard";
 import { VisitorCounter } from "./components/VisitorCounter";
 import { usePresenceHeartbeat } from "./lib/presence";
-import { ShareButton } from "./components/ShareButton";
+import { ShareButton, SHARE_EVENT } from "./components/ShareButton";
 import { RANDOM_GAME_EVENT } from "./components/RandomGameButton";
 import { NotificationsButton } from "./components/NotificationsButton";
 import { CommandPalette, type CommandPaletteItem } from "./components/CommandPalette";
@@ -51,6 +51,7 @@ import {
   Search,
   Send,
   Settings,
+  Share2,
   Shield,
   Shuffle,
   Sparkles,
@@ -71,7 +72,7 @@ import {
 } from "./lib/backgroundTheme";
 import { LAST_UPDATED_ISO } from "./lib/lastUpdated";
 import { loadSiteMeta, type SiteMeta } from "./lib/siteMeta";
-import { maybeNotifyNewGames } from "./lib/gameNotifications";
+import { maybeNotifyNewGames, notifySiteUpdate } from "./lib/gameNotifications";
 import { initOfflineMode } from "./lib/offlineCache";
 import { canInstall, isInstalled, onInstallAvailabilityChange, promptInstall } from "./lib/pwaInstall";
 import { finalizePlaySession, startPlayStatsClock } from "./lib/playStats";
@@ -372,6 +373,8 @@ export function App() {
         const res = await checkForUpdate();
         if (isMounted && res.hasUpdate) {
           setUpdateReady(true);
+          // Reach the OS too, even when this tab is the one on screen.
+          void notifySiteUpdate(res.latestVersion, res.latestBuildIso);
         }
       } catch {}
     };
@@ -1068,7 +1071,7 @@ export function App() {
                   }}
                   className="flex items-center gap-1 whitespace-nowrap px-2 py-1 font-mono text-[11px] font-semibold tracking-tight text-zinc-100 transition-colors group-hover:text-white sm:px-3 sm:text-xs"
                 >
-                  math_class:network
+                  math_class<span className="hidden sm:inline">:network</span>
                   <ChevronDown
                     aria-hidden="true"
                     className={`h-3 w-3 shrink-0 text-zinc-400 transition-transform group-hover:text-zinc-200 ${
@@ -1205,7 +1208,10 @@ export function App() {
                 onOpenChangelog={() => setChangelogOpen(true)}
                 onOpenChat={openChatFromNotification}
               />
-              <ShareButton />
+              {/* Phones put Share in the More menu to keep the bar uncluttered. */}
+              <div className="hidden sm:contents">
+                <ShareButton />
+              </div>
               <button
                 type="button"
                 data-tour-target="settings"
@@ -1264,6 +1270,18 @@ export function App() {
                     >
                       <Shuffle aria-hidden="true" className="h-3.5 w-3.5 text-zinc-400" />
                       Random game
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setHeaderMenuOpen(false);
+                        window.dispatchEvent(new CustomEvent(SHARE_EVENT));
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition-colors hover:bg-white/[0.06] sm:hidden"
+                    >
+                      <Share2 aria-hidden="true" className="h-3.5 w-3.5 text-zinc-400" />
+                      Share this page
                     </button>
                     <button
                       type="button"

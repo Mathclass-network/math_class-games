@@ -20,9 +20,8 @@ export function notifyNewChatMessage(author: string, text: string): void {
   if (!isChatNotificationsEnabled()) return;
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
 
-  // Don't disturb if user is active in this tab
-  if (!document.hidden && document.hasFocus()) return;
-
+  // Delivered even while this tab is focused: the point is to hear about chat
+  // while browsing the hub, not only when the tab is hidden.
   void deliverNotification(
     `New chat message from ${author}`,
     text.length > 120 ? text.slice(0, 117) + "…" : text,

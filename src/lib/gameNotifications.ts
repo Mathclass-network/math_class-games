@@ -1,8 +1,10 @@
-// Browser notifications for new games.
+// Browser notifications for new games, site updates and chat.
 // The permission prompt must come from a user gesture, so it is driven by the
 // Settings toggle. Delivery goes through a small service worker so the browser
 // (not the page) shows the notification, and it only fires when the catalog has
 // actually gained a game since this device last looked.
+
+import { SITE_VERSION } from "./changelog";
 
 export const NOTIFICATIONS_KEY = "polytrack_notifications";
 export const LAST_NOTIFIED_VERSION_KEY = "polytrack_notified_version";
@@ -114,6 +116,36 @@ export async function showNewGameNotification(body: string = NEW_GAME_BODY): Pro
     } catch {
       // Not fatal: the alert was already shown.
     }
+  }
+  return shown;
+}
+
+/**
+ * Tells the visitor a newer build or version is live. Delivery happens even
+ * when the hub is the focused tab, so nobody has to notice the small banner.
+ * One alert per version/build, remembered on this device.
+ */
+export async function notifySiteUpdate(version: string, buildIso?: string): Promise<boolean> {
+  if (!isNotificationsEnabled()) return false;
+  if (!notificationsSupported() || Notification.permission !== "granted") return false;
+
+  const key = `${version || SITE_VERSION}|${buildIso || ""}`;
+  try {
+    if (localStorage.getItem(LAST_NOTIFIED_VERSION_KEY) === key) return false;
+  } catch {}
+
+  const newerVersion = version && version !== SITE_VERSION;
+  const shown = await deliverNotification(
+    "Update ready 🚀",
+    newerVersion
+      ? `Version ${version} is live. Reload to get the new games and fixes.`
+      : "A fresh build is live. Reload to pick up the latest fixes.",
+    `polytrack-update-${version || "build"}`
+  );
+  if (shown) {
+    try {
+      localStorage.setItem(LAST_NOTIFIED_VERSION_KEY, key);
+    } catch {}
   }
   return shown;
 }
