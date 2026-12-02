@@ -12,9 +12,12 @@
 //   /api/submissions, /api/hub/submit-game
 //   /api/turnstile                      Cloudflare Turnstile siteverify
 //   /api/avatar                         DiceBear proxy with an SVG fallback
-//   /api/editor-picks, /api/share-email, /api/uptime, /api/bidvertiser,
-//   /api/gifs                           proxied to the Vercel deployment, which
+//   /api/editor-picks, /api/share-email, /api/uptime, /api/gifs,
+//   /api/media/gifs                     proxied to the Vercel deployment, which
 //                                       owns those integrations' keys
+//   /api/bidvertiser, /adserv/*,
+//   /imasdk/*                           served here, so the ad chain stays
+//                                       same-origin without VERCEL_ORIGIN
 //
 // Secrets and vars this expects on the Worker:
 //   ADMIN_PASSWORD             gates /api/admin and badge writes
@@ -30,7 +33,6 @@ const VERCEL_ROUTES = new Set([
   "/api/editor-picks",
   "/api/share-email",
   "/api/uptime",
-  "/api/bidvertiser",
   "/api/gifs",
   "/api/media/gifs",
   "/api/media/gif",
@@ -374,6 +376,360 @@ async function submit(request, env) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Ads.
+//
+// Vercel served these from vercel.json rewrites and api/bidvertiser.js, neither
+// of which Cloudflare applies. A filtered network blocks the ad domains, so the
+// browser can only reach ad content through this origin; while /api/bidvertiser
+// answered 503 the ad slots were guaranteed to stay empty. The code below is the
+// Worker equivalent of api/bidvertiser.js and the /adserv and /imasdk rewrites,
+// so ads no longer depend on VERCEL_ORIGIN.
+
+const BIDVERTISER_FEED = "http://2108662.bdv-w.bidvertiser.com/BidVertiser.dbm";
+const BIDVERTISER_WIDGET = "https://cdn.hyperpromote.com/bidvertiser/tags/active/bdvws.js";
+// bidvjs.bidvertiser.com serves an incomplete TLS chain, so plain HTTP is the
+// fallback; nothing sensitive is sent.
+const BIDVERTISER_DATA = [
+  "https://bdvjs.bidvertiser.com/bidvertiser.dbm",
+  "http://bdvjs.bidvertiser.com/bidvertiser.dbm",
+];
+const BIDVERTISER_MARKUP = "https://d2b9l3u54v5v39.cloudfront.net/active/bdvw.html";
+const BIDVERTISER_DISPLAY = [
+  "https://bdv.bidvertiser.com/BidVertiser.dbm",
+  "http://bdv.bidvertiser.com/BidVertiser.dbm",
+];
+const BIDVERTISER_DISPLAY_PID = "945850";
+const BIDVERTISER_DISPLAY_BID = "2108105";
+const BIDVERTISER_PUSH = "https://cdn.hyperpromote.com/bidvertiser/tags/activejs/bdpush.js";
+const BIDVERTISER_ASSET_HOSTS = ["bidvertiser.com", "hyperpromote.com", "cloudfront.net", "amazonaws.com"];
+const BIDVERTISER_ASSET_MAX = 1.5 * 1024 * 1024;
+const BIDVERTISER_WIDGET_TTL = 6 * 60 * 60 * 1000;
+const BIDVERTISER_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+
+let bidvertiserWidgetCache = null;
+
+function visitorIp(request) {
+  return (request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "")
+    .split(",")[0]
+    .trim();
+}
+
+// Only what describes the visitor upstream, not Cloudflare's request markers.
+function adHeaders(request) {
+  const headers = {
+    "user-agent": request.headers.get("user-agent") || BIDVERTISER_UA,
+    accept: "*/*",
+  };
+  for (const name of [
+    "referer",
+    "accept-language",
+    "sec-ch-ua",
+    "sec-ch-ua-mobile",
+    "sec-ch-ua-platform",
+    "sec-ch-ua-platform-version",
+    "sec-ch-ua-full-version-list",
+  ]) {
+    const value = request.headers.get(name);
+    if (value) headers[name] = value;
+  }
+  return headers;
+}
+
+function jsResponse(body, status = 200, cacheControl = "no-store") {
+  return new Response(body, {
+    status,
+    headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": cacheControl },
+  });
+}
+
+// Injected at the top of the loader. Creatives live on the ad CDNs, so the img
+// src is pointed back at ?what=asset whenever the proxy can reach that host.
+const BIDVERTISER_PROXY_HELPER = [
+  "",
+  "// Added by the hub's proxy: keep creatives on this origin when their host is",
+  "// one the proxy can fetch, so a blocked CDN shows the ad, not a broken image.",
+  "function bvProxyUrl(u) {",
+  "  if (typeof u !== 'string' || !/^https?:\\/\\//i.test(u)) return u;",
+  "  var host = u.replace(/^https?:\\/\\//i, '').split('/')[0].toLowerCase();",
+  "  var hosts = " + JSON.stringify(BIDVERTISER_ASSET_HOSTS) + ";",
+  "  for (var i = 0; i < hosts.length; i += 1) {",
+  "    var h = hosts[i];",
+  "    if (host === h || host.slice(-(h.length + 1)) === '.' + h) {",
+  "      return '/api/bidvertiser?what=asset&u=' + encodeURIComponent(u);",
+  "    }",
+  "  }",
+  "  return u;",
+  "}",
+  "",
+].join("\n");
+
+function rewriteBidvertiserWidget(js) {
+  return js
+    // Ad data, loaded as JSONP. The loader finds the widget by looking for a
+    // script whose src holds "bidvertiser" and "bvwidgetid", and this URL still
+    // carries both, so the lookup keeps working.
+    .replace(
+      /\/\/bdvjs\.bidvertiser\.com\/bidvertiser\.dbm\?pid=/i,
+      "/api/bidvertiser?what=data&pid=",
+    )
+    // The native markup, fetched with XHR from the ad CDN.
+    .replace(
+      /pcol\s*\+\s*':\/\/d2b9l3u54v5v39\.cloudfront\.net\/active\/bdvw\.html\?cb='/i,
+      "location.origin + '/api/bidvertiser?what=markup&cb='",
+    )
+    // The creative image, plus the placeholder used when an ad has no image.
+    .replace(/imageElement\.src\s*=\s*bv_ad_adsource;/i, "imageElement.src = bvProxyUrl(bv_ad_adsource);")
+    .replace(
+      /"https:\/\/d2b9l3u54v5v39\.cloudfront\.net\/images\/get50\.png"/i,
+      "bvProxyUrl('https://d2b9l3u54v5v39.cloudfront.net/images/get50.png')",
+    )
+    // The helper has to exist before the IIFE body runs.
+    .replace(/\(\s*function\s*\(\s*\)\s*\{/, (open) => open + BIDVERTISER_PROXY_HELPER);
+}
+
+async function bidvertiserWidget() {
+  if (bidvertiserWidgetCache && Date.now() - bidvertiserWidgetCache.at < BIDVERTISER_WIDGET_TTL) {
+    return jsResponse(bidvertiserWidgetCache.body, 200, "public, max-age=600, s-maxage=3600");
+  }
+  try {
+    const upstream = await fetch(BIDVERTISER_WIDGET, { headers: { "user-agent": BIDVERTISER_UA } });
+    if (!upstream.ok) throw new Error("BidVertiser widget returned " + upstream.status);
+    const body = rewriteBidvertiserWidget(await upstream.text());
+    bidvertiserWidgetCache = { at: Date.now(), body };
+    return jsResponse(body, 200, "public, max-age=600, s-maxage=3600");
+  } catch {
+    return jsResponse("/* BidVertiser widget unavailable */", 502);
+  }
+}
+
+async function bidvertiserData(request, url) {
+  const params = new URLSearchParams(url.search);
+  params.delete("what");
+  // The loader hardcodes an old cip; the real visitor IP belongs here so the
+  // feed targets the device that will see the ad.
+  params.set("cip", visitorIp(request));
+
+  let body = null;
+  for (const base of BIDVERTISER_DATA) {
+    try {
+      const upstream = await fetch(base + "?" + params.toString(), { headers: adHeaders(request) });
+      if (!upstream.ok) continue;
+      body = await upstream.text();
+      break;
+    } catch {
+      // Try the next origin; a TLS refusal on one says nothing about the other.
+    }
+  }
+  if (body === null) return jsResponse("/* BidVertiser data unavailable */", 502);
+  return jsResponse(body);
+}
+
+// The display tag decides its own fill, so an empty answer (the placeholder
+// document BidVertiser returns when it has nothing to show) is reported as
+// unavailable rather than cached or replayed.
+async function bidvertiserDisplay(request, url) {
+  const ref = (url.searchParams.get("ref") || request.headers.get("referer") || "").slice(0, 500);
+  const params = new URLSearchParams({
+    pid: BIDVERTISER_DISPLAY_PID,
+    bid: BIDVERTISER_DISPLAY_BID,
+    cip: visitorIp(request),
+  });
+  const ua = request.headers.get("user-agent");
+  if (ua) params.set("u_agnt", ua);
+  const lang = (request.headers.get("accept-language") || "").split(",")[0];
+  if (lang) params.set("bvlang", lang);
+  if (ref) params.set("bvref", ref);
+
+  let body = "";
+  for (const base of BIDVERTISER_DISPLAY) {
+    try {
+      const upstream = await fetch(base + "?" + params.toString(), { headers: adHeaders(request) });
+      if (!upstream.ok) continue;
+      body = (await upstream.text()).trim();
+      break;
+    } catch {
+      // Try the next origin; a TLS refusal on one says nothing about the other.
+    }
+  }
+
+  // BidVertiser answers with an HTML stub, not script, when it has no fill.
+  if (!body || body.startsWith("<")) {
+    return jsResponse("/* BidVertiser display unit unavailable */", 502);
+  }
+  return jsResponse(body);
+}
+
+async function bidvertiserPush() {
+  try {
+    const upstream = await fetch(BIDVERTISER_PUSH, { headers: { "user-agent": BIDVERTISER_UA } });
+    if (!upstream.ok) throw new Error("BidVertiser push loader returned " + upstream.status);
+    return jsResponse(await upstream.text(), 200, "public, max-age=600, s-maxage=3600");
+  } catch {
+    return jsResponse("/* BidVertiser push loader unavailable */", 502);
+  }
+}
+
+async function bidvertiserMarkup(request, url) {
+  const cb = (url.searchParams.get("cb") || "").replace(/\D/g, "").slice(0, 20) || String(Date.now());
+  try {
+    const upstream = await fetch(BIDVERTISER_MARKUP + "?cb=" + cb, { headers: adHeaders(request) });
+    if (!upstream.ok) return new Response(null, { status: 502 });
+    return new Response(await upstream.text(), {
+      status: 200,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+      },
+    });
+  } catch {
+    return new Response(null, { status: 502 });
+  }
+}
+
+function bidvertiserAssetAllowed(value) {
+  try {
+    const target = new URL(value);
+    if (target.protocol !== "https:" && target.protocol !== "http:") return false;
+    const host = target.hostname.toLowerCase();
+    return BIDVERTISER_ASSET_HOSTS.some((allowed) => host === allowed || host.endsWith("." + allowed));
+  } catch {
+    return false;
+  }
+}
+
+async function bidvertiserAsset(request, url) {
+  const target = url.searchParams.get("u") || "";
+  if (!bidvertiserAssetAllowed(target)) return new Response("Unsupported asset host.", { status: 400 });
+
+  try {
+    const upstream = await fetch(target, { headers: adHeaders(request) });
+    if (!upstream.ok) return new Response(null, { status: 502 });
+    const type = upstream.headers.get("content-type") || "image/png";
+    if (!/^image\//i.test(type)) return new Response(null, { status: 415 });
+    const body = await upstream.arrayBuffer();
+    if (body.byteLength > BIDVERTISER_ASSET_MAX) return new Response(null, { status: 413 });
+    return new Response(body, {
+      status: 200,
+      headers: {
+        "content-type": type,
+        "cache-control": "public, max-age=86400, s-maxage=604800, immutable",
+        "x-content-type-options": "nosniff",
+      },
+    });
+  } catch {
+    return new Response(null, { status: 502 });
+  }
+}
+
+function feedTag(block, name) {
+  const m = block.match(new RegExp("<" + name + ">\\s*(?:<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>|([\\s\\S]*?))\\s*</" + name + ">", "i"));
+  return m ? (m[1] ?? m[2] ?? "").trim() : "";
+}
+
+async function bidvertiserFeed(request, url) {
+  const ip = visitorIp(request);
+  const max = Math.min(Math.max(Number(url.searchParams.get("max")) || 5, 1), 10);
+  const keywords = (url.searchParams.get("q") || "games").slice(0, 100);
+  const ref = (url.searchParams.get("ref") || request.headers.get("referer") || "").slice(0, 500);
+  const subid = (url.searchParams.get("subid") || "xml1").replace(/[^\w-]/g, "").slice(0, 40) || "xml1";
+
+  const params = new URLSearchParams({
+    pid: "945850",
+    bid: "2108662",
+    xml: "1",
+    czero: "4",
+    dlt: "0",
+    maxcount: String(max),
+    ownid: subid,
+    Kterm: keywords,
+    cip: ip,
+    bvref: ref,
+    u_agnt: request.headers.get("user-agent") || "",
+    bvlang: (request.headers.get("accept-language") || "").split(",")[0],
+  });
+  for (const name of [
+    "sec-ch-ua",
+    "sec-ch-ua-mobile",
+    "sec-ch-ua-platform",
+    "sec-ch-ua-platform-version",
+    "sec-ch-ua-full-version-list",
+  ]) {
+    params.set("ch-" + name.slice("sec-ch-".length), request.headers.get(name) || "");
+  }
+  const userId = (url.searchParams.get("user_id") || "").replace(/[^\w-]/g, "").slice(0, 64);
+  if (userId) params.set("user_id", userId);
+
+  try {
+    const upstream = await fetch(BIDVERTISER_FEED + "?" + params.toString(), {
+      headers: { "user-agent": request.headers.get("user-agent") || BIDVERTISER_UA },
+    });
+    const xml = await upstream.text();
+    if (!upstream.ok) return json({ ok: false, error: "BidVertiser returned " + upstream.status, ads: [] }, 502);
+    const ads = [...xml.matchAll(/<adcontent>([\s\S]*?)<\/adcontent>/gi)]
+      .map((m) => ({
+        title: feedTag(m[1], "title"),
+        description: feedTag(m[1], "description"),
+        displayURL: feedTag(m[1], "displayURL"),
+        redirect: feedTag(m[1], "redirect"),
+        image: feedTag(m[1], "image"),
+      }))
+      .filter((ad) => /^https?:\/\//i.test(ad.redirect));
+    return json({ ok: true, ads });
+  } catch {
+    return json({ ok: false, error: "Could not reach BidVertiser.", ads: [] }, 502);
+  }
+}
+
+async function bidvertiser(request, url) {
+  if (request.method !== "GET" && request.method !== "HEAD") return fail("Use GET.", 405);
+  switch ((url.searchParams.get("what") || "").toLowerCase()) {
+    case "bdvws":
+      return bidvertiserWidget();
+    case "data":
+      return bidvertiserData(request, url);
+    case "markup":
+      return bidvertiserMarkup(request, url);
+    case "asset":
+      return bidvertiserAsset(request, url);
+    case "display":
+      return bidvertiserDisplay(request, url);
+    case "push":
+      return bidvertiserPush();
+    default:
+      return bidvertiserFeed(request, url);
+  }
+}
+
+// /adserv and /imasdk were vercel.json rewrites. Without them the pre-roll could
+// never start on Cloudflare: both paths fell through to the SPA index.html.
+async function proxyAdRoute(request, url) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Use GET or HEAD.", { status: 405 });
+  }
+  if (url.pathname.includes("..")) return new Response("Bad path.", { status: 400 });
+
+  const imaSdk = url.pathname.startsWith("/imasdk/");
+  const target = imaSdk
+    ? "https://imasdk.googleapis.com/js/sdkloader/" + url.pathname.slice("/imasdk/".length)
+    : "https://youradexchange.com/" + url.pathname.slice("/adserv/".length);
+
+  try {
+    const upstream = await fetch(target + url.search, {
+      headers: { "user-agent": request.headers.get("user-agent") || BIDVERTISER_UA, accept: "*/*" },
+    });
+    const headers = new Headers();
+    headers.set("content-type", upstream.headers.get("content-type") || (imaSdk ? "application/javascript; charset=utf-8" : "text/plain; charset=utf-8"));
+    headers.set("cache-control", imaSdk ? "public, max-age=86400, s-maxage=604800" : "no-store");
+    headers.set("x-content-type-options", "nosniff");
+    return new Response(request.method === "HEAD" ? null : upstream.body, { status: upstream.status, headers });
+  } catch {
+    return new Response(imaSdk ? "/* IMA SDK unavailable */" : "", { status: 502, headers: { "content-type": "text/plain; charset=utf-8" } });
+  }
+}
+
 // These integrations hold their keys in Vercel's environment, so the Worker
 // forwards to that deployment instead of carrying a second copy of the logic.
 async function toVercel(request, url, env) {
@@ -400,6 +756,10 @@ async function toVercel(request, url, env) {
 export async function handleSiteApi(request, url, env) {
   const path = url.pathname.replace(/\/+$/, "") || "/";
 
+  if (url.pathname.startsWith("/adserv/") || url.pathname.startsWith("/imasdk/")) {
+    return proxyAdRoute(request, url);
+  }
+
   switch (path) {
     case "/api/search":
       return search(request, url, env);
@@ -423,6 +783,8 @@ export async function handleSiteApi(request, url, env) {
       return flags(request, env, request.method === "GET" ? "GET" : request.method);
     case "/api/avatar":
       return avatar(url);
+    case "/api/bidvertiser":
+      return bidvertiser(request, url);
     default:
       break;
   }
