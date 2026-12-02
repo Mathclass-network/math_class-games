@@ -4,16 +4,18 @@ import type { GameItem } from "./gameItem";
 // (https://www.freetogame.com/api-doc), imported on 2026-12-02 from
 // https://www.freetogame.com/api/games?platform=browser. Only the entries the
 // feed lists as Web Browser are imported: the rest of that catalog is Windows
-// downloads, and every card here opens in a browser tab. Each entry keeps the
-// feed's own freetogame.com/open player link, so the games run on their
-// publishers' sites instead of being copied into this repo, and their
-// thumbnails are saved under ./covers so the cards survive the image host being
-// blocked. FreeToGame asks for attribution with an active link, which the
-// Settings > About credits carry. Re-run scripts/import-freetogame.mjs to
-// refresh the list.
+// downloads, and every card here opens in a browser tab. Each game's launch link
+// was followed before it was added, so entries that no longer open a page (dead
+// host, redirect loop, disabled offer) or that land on the Steam store were left
+// out. Every entry keeps the feed's own freetogame.com/open player link, so the
+// games run on their publishers' sites instead of being copied into this repo,
+// and their thumbnails are saved under ./covers so the cards survive the image
+// host being blocked. FreeToGame asks for attribution with an active link, which
+// the Settings > Proxies & source credits carry. Re-run
+// scripts/import-freetogame.mjs to refresh the list.
 export const FREETOGAME_GAMES: GameItem[] = [
   {
-    "id": "ftg-game-of-thrones-winter-is-coming",
+    "apiId": 340,
     "name": "Game Of Thrones Winter Is Coming",
     "url": "https://www.freetogame.com/open/game-of-thrones-winter-is-coming",
     "description": "A free-to-play browser-based RTS based on the George R.R. Martin novels and popular HBO series.",
@@ -21,10 +23,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-game-of-thrones-winter-is-coming"
   },
   {
-    "id": "ftg-elvenar",
+    "apiId": 347,
     "name": "Elvenar",
     "url": "https://www.freetogame.com/open/elvenar",
     "description": "A browser based city-building strategy MMO set in the fantasy world of Elvenar.",
@@ -32,23 +34,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-elvenar"
   },
   {
-    "id": "ftg-hero-wars-dominion-era",
-    "name": "Hero Wars: Dominion Era",
-    "url": "https://www.freetogame.com/open/hero-wars",
-    "description": "A free-to-play fantasy MMORPG where players assemble teams of heroes to battle against powerful enemies.",
-    "tags": [
-      "MMORPG",
-      "Multiplayer",
-      "RPG",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-crystal-saga-nova",
+    "apiId": 645,
     "name": "Crystal Saga Nova",
     "url": "https://www.freetogame.com/open/crystal-saga-nova",
     "description": "A free-to-play fantasy MMORPG playable on browsers.",
@@ -58,10 +47,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-crystal-saga-nova"
   },
   {
-    "id": "ftg-forge-of-empires",
+    "apiId": 345,
     "name": "Forge of Empires",
     "url": "https://www.freetogame.com/open/forge-of-empires",
     "description": "A free to play 2D browser-based online strategy game, become the leader and raise your city.",
@@ -69,10 +58,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-forge-of-empires"
   },
   {
-    "id": "ftg-goodgame-empire",
+    "apiId": 350,
     "name": "Goodgame Empire",
     "url": "https://www.freetogame.com/open/goodgame-empire",
     "description": "A free to play medieval strategy browser game. Build you own castle and create a powerful army!",
@@ -80,10 +69,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-goodgame-empire"
   },
   {
-    "id": "ftg-runescape",
+    "apiId": 433,
     "name": "RuneScape",
     "url": "https://www.freetogame.com/open/runescape",
     "description": "A popular 3D browser MMORPG boasting a huge player base and 15 years of content.",
@@ -93,10 +82,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-runescape"
   },
   {
-    "id": "ftg-titan-revenge",
+    "apiId": 573,
     "name": "Titan Revenge",
     "url": "https://www.freetogame.com/open/titan-revenge",
     "description": "A 3D Norse-themed browser MMORPG developed and published by Game Hollywood Games",
@@ -106,23 +95,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-titan-revenge"
   },
   {
-    "id": "ftg-tales-of-yore",
-    "name": "Tales Of Yore",
-    "url": "https://www.freetogame.com/open/tales-of-yore",
-    "description": "A 2D MMORPG with lots of RPG tropes.",
-    "tags": [
-      "MMORPG",
-      "Multiplayer",
-      "RPG",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-flyff-universe",
+    "apiId": 522,
     "name": "Flyff Universe",
     "url": "https://www.freetogame.com/open/flyff-universe",
     "description": "Get the full Flyff experience on any platform with the free-to-play browser-based MMORPG Flyff Universe.",
@@ -132,10 +108,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-flyff-universe"
   },
   {
-    "id": "ftg-world-of-runes",
+    "apiId": 532,
     "name": "World of Runes",
     "url": "https://www.freetogame.com/open/world-of-runes",
     "description": "An adorable anime-style MMO featuring cute pets and collectable cards.",
@@ -145,10 +121,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-world-of-runes"
   },
   {
-    "id": "ftg-armor-valor",
+    "apiId": 471,
     "name": "Armor Valor",
     "url": "https://www.freetogame.com/open/armor-valor",
     "description": "Build your empire with the help of mythical heroes and well thought out strategy in R2 Games’ strategy RPG Armor Valor.",
@@ -156,10 +132,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-armor-valor"
   },
   {
-    "id": "ftg-survivor-legacy",
+    "apiId": 463,
     "name": "Survivor Legacy",
     "url": "https://www.freetogame.com/open/survivor-legacy",
     "description": "Survivor Legacy is a free-to-play zombie-themed strategy game from R2 Games.",
@@ -167,10 +143,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-survivor-legacy"
   },
   {
-    "id": "ftg-mirage-online-classic",
+    "apiId": 535,
     "name": "Mirage Online Classic",
     "url": "https://www.freetogame.com/open/mirage-online-classic",
     "description": "A browser-based free-to-play spiritual successor to 2001's Mirage Online.",
@@ -180,10 +156,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-mirage-online-classic"
   },
   {
-    "id": "ftg-ultimate-pirates",
+    "apiId": 443,
     "name": "Ultimate Pirates",
     "url": "https://www.freetogame.com/open/ultimate-pirates",
     "description": "A browser-based strategy MMO published for both desktop and mobile browsers by Gameforge.",
@@ -191,10 +167,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-ultimate-pirates"
   },
   {
-    "id": "ftg-vampire-empire",
+    "apiId": 440,
     "name": "Vampire Empire",
     "url": "https://www.freetogame.com/open/vampire-empire",
     "description": "A multiplayer strategy game that focuses on the war between vampires and werewolves.",
@@ -202,10 +178,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-vampire-empire"
   },
   {
-    "id": "ftg-firestone-idle-rpg",
+    "apiId": 468,
     "name": "Firestone Idle RPG",
     "url": "https://www.freetogame.com/open/firestone-idle-rpg",
     "description": "Set in the fantasy world of Alandria, Firestone is an idle RPG in which players are tasked with building the best possible party of heroes and using them to defeat the undead and orcs that plague the world.",
@@ -213,23 +189,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-firestone-idle-rpg"
   },
   {
-    "id": "ftg-eternal-fury",
-    "name": "Eternal Fury",
-    "url": "https://www.freetogame.com/open/eternal-fury",
-    "description": "A free-to-play ARPG from R2 Games!",
-    "tags": [
-      "MMORPG",
-      "Multiplayer",
-      "RPG",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-stein-world",
+    "apiId": 353,
     "name": "Stein.world",
     "url": "https://www.freetogame.com/open/steinworld",
     "description": "A free-to-play, browser-based online fantasy role playing game done in an old-school 16-bit style.",
@@ -239,10 +202,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-stein-world"
   },
   {
-    "id": "ftg-the-third-age",
+    "apiId": 457,
     "name": "The Third Age",
     "url": "https://www.freetogame.com/open/the-third-age",
     "description": "A free-to-play browser-based Strategy MMO game focused on story-based PvE gameplay!",
@@ -250,10 +213,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-the-third-age"
   },
   {
-    "id": "ftg-league-of-angels-3",
+    "apiId": 341,
     "name": "League of Angels 3",
     "url": "https://www.freetogame.com/open/league-of-angels-3",
     "description": "A free-to-play turn-based strategy browser game developed and published by GTArcade Entertainment, Inc.",
@@ -263,10 +226,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-league-of-angels-3"
   },
   {
-    "id": "ftg-battle-arena-heroes-adventure",
+    "apiId": 543,
     "name": "Battle Arena Heroes Adventure",
     "url": "https://www.freetogame.com/open/battle-arena-heroes-adventure",
     "description": "A MOBA with RPG elements.",
@@ -274,49 +237,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-battle-arena-heroes-adventure"
   },
   {
-    "id": "ftg-gods-origin-online",
-    "name": "Gods Origin Online",
-    "url": "https://www.freetogame.com/open/gods-origin",
-    "description": "A free-to-play browser-based RPG from VivaGames in which players take on the role of human summoners that call deities from the Astral Realm back in time.",
-    "tags": [
-      "MMORPG",
-      "Multiplayer",
-      "RPG",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-chronicles-of-eidola",
-    "name": "Chronicles of Eidola",
-    "url": "https://www.freetogame.com/open/chronicles-of-eidola",
-    "description": "A free-to-play 3D Browser RPG from AMZGame.",
-    "tags": [
-      "MMORPG",
-      "Multiplayer",
-      "RPG",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-therian-saga",
-    "name": "Therian Saga",
-    "url": "https://www.freetogame.com/open/therian-saga",
-    "description": "A browser-based sandbox MMORPG with a complex crafting system.",
-    "tags": [
-      "MMORPG",
-      "Multiplayer",
-      "RPG",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-dragon-awaken",
+    "apiId": 343,
     "name": "Dragon Awaken",
     "url": "https://www.freetogame.com/open/dragon-awaken",
     "description": "A free-to-play, browser-based fantasy RPG developed by Game Hollywood and published by Proficient City.",
@@ -326,10 +250,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-dragon-awaken"
   },
   {
-    "id": "ftg-omega-zodiac",
+    "apiId": 344,
     "name": "Omega Zodiac",
     "url": "https://www.freetogame.com/open/omega-zodiac",
     "description": "A Greek and Norse mythology based free-to-play action MMO developed and published by Proficient City and Game Hollywood.",
@@ -339,10 +263,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-omega-zodiac"
   },
   {
-    "id": "ftg-naruto-online",
+    "apiId": 365,
     "name": "Naruto Online",
     "url": "https://www.freetogame.com/open/naruto-online",
     "description": "A free-to-play MMO based on the popular anime series and manga, developed by Bandai Namco Entertainment.",
@@ -352,10 +276,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-naruto-online"
   },
   {
-    "id": "ftg-starbreak",
+    "apiId": 118,
     "name": "Starbreak",
     "url": "https://www.freetogame.com/open/starbreak",
     "description": "A Roguelike MMORPG with MetroidVania-style platformer gameplay! Castlevania and Metroid fans will love this game!",
@@ -365,10 +289,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-starbreak"
   },
   {
-    "id": "ftg-dragon-blood",
+    "apiId": 370,
     "name": "Dragon Blood",
     "url": "https://www.freetogame.com/open/dragon-blood",
     "description": "A free-to-play browser MMORPG from 101XP, you'll harness your unique power and the blood of dragons that flows through your veins!",
@@ -378,10 +302,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-dragon-blood"
   },
   {
-    "id": "ftg-league-of-angels-2",
+    "apiId": 371,
     "name": "League of Angels 2",
     "url": "https://www.freetogame.com/open/league-angels-2",
     "description": "A free to play browser MMORPG that captures all the beauty and elegance of its predecessor.",
@@ -391,23 +315,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-league-of-angels-2"
   },
   {
-    "id": "ftg-clash-of-avatars",
-    "name": "Clash of Avatars",
-    "url": "https://www.freetogame.com/open/clash-of-avatars",
-    "description": "A free to play 3D browser MMORPG with powerful Avatars, 50 mounts, and several loyal pets.",
-    "tags": [
-      "MMORPG",
-      "Multiplayer",
-      "RPG",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-one-piece-online-2",
+    "apiId": 346,
     "name": "One Piece Online 2",
     "url": "https://www.freetogame.com/open/one-piece-online-2",
     "description": "A free-to-play, browser-based 2D MMORPG based on the immensely popular One Piece franchise.",
@@ -417,23 +328,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-one-piece-online-2"
   },
   {
-    "id": "ftg-felspire",
-    "name": "Felspire",
-    "url": "https://www.freetogame.com/open/felspire",
-    "description": "A free-to-play 2D browser-based fantasy MMORPG with plenty of dungeons and world bosses to slay.",
-    "tags": [
-      "MMORPG",
-      "Multiplayer",
-      "RPG",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-aberoth",
+    "apiId": 386,
     "name": "Aberoth",
     "url": "https://www.freetogame.com/open/aberoth",
     "description": "A free to play 8-bit MMORPG with retro graphics and MUD-like interface.",
@@ -443,35 +341,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-aberoth"
   },
   {
-    "id": "ftg-card-hunter",
-    "name": "Card Hunter",
-    "url": "https://www.freetogame.com/open/card-hunter",
-    "description": "A free online collectible card game which blends together role-playing, card play and tactical combat.",
-    "tags": [
-      "Card Game",
-      "Card",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-lords-road",
-    "name": "Lord’s Road",
-    "url": "https://www.freetogame.com/open/lords-road",
-    "description": "A free-to-play 2D browser-based fantasy MMORPG that features two playable classes.",
-    "tags": [
-      "MMORPG",
-      "Multiplayer",
-      "RPG",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-vikings-war-of-clans",
+    "apiId": 357,
     "name": "Vikings: War Of Clans",
     "url": "https://www.freetogame.com/open/vikings-war-of-clans",
     "description": "A free-to-play MMO strategy game developed and published by Plarium.",
@@ -479,10 +352,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-vikings-war-of-clans"
   },
   {
-    "id": "ftg-starcolony",
+    "apiId": 373,
     "name": "StarColony",
     "url": "https://www.freetogame.com/open/starcolony",
     "description": "A free-to-play browser MMO strategy game that puts you in command of a rapidly growing city on a dangerous alien world.",
@@ -490,10 +363,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-starcolony"
   },
   {
-    "id": "ftg-transformice",
+    "apiId": 179,
     "name": "Transformice",
     "url": "https://www.freetogame.com/open/transformice",
     "description": "A cute little free-to-play MMO platformer.",
@@ -501,10 +374,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Fantasy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-transformice"
   },
   {
-    "id": "ftg-8bitmmo",
+    "apiId": 181,
     "name": "8BitMMO",
     "url": "https://www.freetogame.com/open/8bitmmo",
     "description": "A free to play retro­-style 2D MMO and a giant construction sandbox!",
@@ -514,21 +387,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-8bitmmo"
   },
   {
-    "id": "ftg-siegelord",
-    "name": "Siegelord",
-    "url": "https://www.freetogame.com/open/siegelord",
-    "description": "A free to play 2D medieval fantasy browser-based MMORTS.",
-    "tags": [
-      "Strategy",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-eldevin",
+    "apiId": 185,
     "name": "Eldevin",
     "url": "https://www.freetogame.com/open/eldevin",
     "description": "A indie story-driven Free to Play MMORPG.",
@@ -538,10 +400,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-eldevin"
   },
   {
-    "id": "ftg-tribal-wars-2",
+    "apiId": 404,
     "name": "Tribal Wars 2",
     "url": "https://www.freetogame.com/open/tribal-wars-2",
     "description": "The sequel to the classic city-building strategy game Tribal Wars!",
@@ -549,10 +411,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-tribal-wars-2"
   },
   {
-    "id": "ftg-bleach-online",
+    "apiId": 348,
     "name": "Bleach Online",
     "url": "https://www.freetogame.com/open/bleach-online",
     "description": "A free to play 2D browser based MMORPG based on Bleach, the popular manga and anime series.",
@@ -562,10 +424,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-bleach-online"
   },
   {
-    "id": "ftg-sparta-war-of-empires",
+    "apiId": 409,
     "name": "Sparta: War of Empires",
     "url": "https://www.freetogame.com/open/sparta-war-empires",
     "description": "A 2D browser-based MMORTS in which players must exercise their city-management skills to construct and upgrade different structures and troops.",
@@ -573,10 +435,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-sparta-war-of-empires"
   },
   {
-    "id": "ftg-league-of-angels",
+    "apiId": 376,
     "name": "League of Angels",
     "url": "https://www.freetogame.com/open/league-of-angels",
     "description": "A free to play 2D browser-based fantasy MMORPG with turn-based combat.",
@@ -586,10 +448,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-league-of-angels"
   },
   {
-    "id": "ftg-crystal-saga",
+    "apiId": 424,
     "name": "Crystal Saga",
     "url": "https://www.freetogame.com/open/crystal-saga",
     "description": "A free to play 2D browser-based MMORPG that allows players to explore the land of Vidalia.",
@@ -599,10 +461,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-crystal-saga"
   },
   {
-    "id": "ftg-soldiers-inc",
+    "apiId": 411,
     "name": "Soldiers Inc.",
     "url": "https://www.freetogame.com/open/soldiers-inc",
     "description": "A free to play 2D top-down browser based MMORTS game.",
@@ -610,10 +472,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-soldiers-inc"
   },
   {
-    "id": "ftg-nords-heroes-of-the-north",
+    "apiId": 412,
     "name": "Nords: Heroes of the North",
     "url": "https://www.freetogame.com/open/nords-heroes-north",
     "description": "A free to play browser-based 2D strategy MMO game with Elves, Orcs, Dragons and more.",
@@ -621,10 +483,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-nords-heroes-of-the-north"
   },
   {
-    "id": "ftg-rail-nation",
+    "apiId": 414,
     "name": "Rail Nation",
     "url": "https://www.freetogame.com/open/rail-nation",
     "description": "A free to play 2D browser-based train simulation strategy MMO game.",
@@ -632,10 +494,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-rail-nation"
   },
   {
-    "id": "ftg-stormfall-age-of-war",
+    "apiId": 415,
     "name": "Stormfall: Age of War",
     "url": "https://www.freetogame.com/open/stormfall-age-war",
     "description": "A free to play 2D top-down browser MMORTS featuring castle building, resource management and PvP battles.",
@@ -643,10 +505,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-stormfall-age-of-war"
   },
   {
-    "id": "ftg-big-farm",
+    "apiId": 349,
     "name": "Big Farm",
     "url": "https://www.freetogame.com/open/big-farm",
     "description": "A friendly browser-based farming simulation MMO game!",
@@ -654,23 +516,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-big-farm"
   },
   {
-    "id": "ftg-wartune",
-    "name": "Wartune",
-    "url": "https://www.freetogame.com/open/wartune",
-    "description": "A 2D browser-based Strategy MMORPG with classic turn based RPG features.",
-    "tags": [
-      "MMORPG",
-      "Multiplayer",
-      "RPG",
-      "Browser"
-    ],
-    "mobile": false
-  },
-  {
-    "id": "ftg-dino-storm",
+    "apiId": 417,
     "name": "Dino Storm",
     "url": "https://www.freetogame.com/open/dino-storm",
     "description": "A free-to-play 3D MMO with cowboys, dinosaurs, and laser guns.",
@@ -680,10 +529,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-dino-storm"
   },
   {
-    "id": "ftg-the-settlers-online",
+    "apiId": 418,
     "name": "The Settlers Online",
     "url": "https://www.freetogame.com/open/the-settlers-online",
     "description": "A free to play city building MMORTS based on the popular Settlers series.",
@@ -691,10 +540,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-the-settlers-online"
   },
   {
-    "id": "ftg-rpg-mo",
+    "apiId": 249,
     "name": "RPG MO",
     "url": "https://www.freetogame.com/open/rpg-mo",
     "description": "A nostalgic free MMORPG reminiscent of old-school RPG's like Ultima and Runescape.",
@@ -704,10 +553,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-rpg-mo"
   },
   {
-    "id": "ftg-realm-of-the-mad-god",
+    "apiId": 256,
     "name": "Realm of the Mad God",
     "url": "https://www.freetogame.com/open/realm-mad-god",
     "description": "A fast paced 2d free to play MMO shooter game with a retro 8-bit style.",
@@ -717,10 +566,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-realm-of-the-mad-god"
   },
   {
-    "id": "ftg-pirates-tides-of-fortune",
+    "apiId": 422,
     "name": "Pirates: Tides of Fortune",
     "url": "https://www.freetogame.com/open/pirates-tides-fortune",
     "description": "A free to play browser-based 2D MMORTS for people who are fans of pirates!",
@@ -728,10 +577,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-pirates-tides-of-fortune"
   },
   {
-    "id": "ftg-stronghold-kingdoms",
+    "apiId": 255,
     "name": "Stronghold Kingdoms",
     "url": "https://www.freetogame.com/open/stronghold-kingdoms",
     "description": "A strategy based building/warfare game based on the long running Strongholds PC game series.",
@@ -739,10 +588,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-stronghold-kingdoms"
   },
   {
-    "id": "ftg-drakensang-online",
+    "apiId": 427,
     "name": "Drakensang Online",
     "url": "https://www.freetogame.com/open/drakensang-online",
     "description": "A free to play browser-based top-down hack-and-slash 3D MMORPG similar to games in the Diablo series.",
@@ -752,10 +601,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-drakensang-online"
   },
   {
-    "id": "ftg-steel-legions",
+    "apiId": 423,
     "name": "Steel Legions",
     "url": "https://www.freetogame.com/open/steel-legions",
     "description": "A free to play 3d browser based tank game with fast-paced tactical battles!",
@@ -763,10 +612,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Shooter",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-steel-legions"
   },
   {
-    "id": "ftg-grepolis",
+    "apiId": 425,
     "name": "Grepolis",
     "url": "https://www.freetogame.com/open/grepolis",
     "description": "A free to play browser-based strategy MMORTS set in Ancient Greece.",
@@ -774,10 +623,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-grepolis"
   },
   {
-    "id": "ftg-adventurequest-worlds",
+    "apiId": 426,
     "name": "AdventureQuest Worlds",
     "url": "https://www.freetogame.com/open/adventurequest-worlds",
     "description": "A free-to-play 2D fantasy browser MMORPG. There are no downloads or software to install!",
@@ -787,10 +636,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "RPG",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-adventurequest-worlds"
   },
   {
-    "id": "ftg-ikariam",
+    "apiId": 428,
     "name": "Ikariam",
     "url": "https://www.freetogame.com/open/ikariam",
     "description": "A free to play browser-based city-building strategy game by GameForge.",
@@ -798,10 +647,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-ikariam"
   },
   {
-    "id": "ftg-dark-orbit-reloaded",
+    "apiId": 380,
     "name": "Dark Orbit Reloaded",
     "url": "https://www.freetogame.com/open/darkorbit",
     "description": "A browser-based 3D space-combat MMO with a massive playerbase!",
@@ -809,10 +658,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Shooter",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-dark-orbit-reloaded"
   },
   {
-    "id": "ftg-grand-prix-racing-online",
+    "apiId": 351,
     "name": "Grand Prix Racing Online",
     "url": "https://www.freetogame.com/open/gpro",
     "description": "A free-to-play web-based motorsport management game.",
@@ -820,10 +669,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-grand-prix-racing-online"
   },
   {
-    "id": "ftg-astro-empires",
+    "apiId": 429,
     "name": "Astro Empires",
     "url": "https://www.freetogame.com/open/astro-empires",
     "description": "A text-based sci-fi strategy and diplomacy MMO Game in a persistent universe.",
@@ -831,10 +680,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-astro-empires"
   },
   {
-    "id": "ftg-urban-rivals",
+    "apiId": 430,
     "name": "Urban Rivals",
     "url": "https://www.freetogame.com/open/urban-rivals",
     "description": "A free to play browser based card-game with a high player base and comic-book inspired world!",
@@ -843,10 +692,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Card",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-urban-rivals"
   },
   {
-    "id": "ftg-imperia-online",
+    "apiId": 431,
     "name": "Imperia Online",
     "url": "https://www.freetogame.com/open/imperia-online",
     "description": "A 2D free-to-play browser-based Medieval MMORTS, Train soldiers and raise an Empire.",
@@ -854,10 +703,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-imperia-online"
   },
   {
-    "id": "ftg-travian",
+    "apiId": 352,
     "name": "Travian",
     "url": "https://www.freetogame.com/open/travian",
     "description": "A popular browser-based multiplayer online strategy game.",
@@ -865,10 +714,10 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Strategy",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-travian"
   },
   {
-    "id": "ftg-habbo",
+    "apiId": 432,
     "name": "Habbo",
     "url": "https://www.freetogame.com/open/habbo",
     "description": "One of the largest and most popular Social MMO.",
@@ -877,6 +726,6 @@ export const FREETOGAME_GAMES: GameItem[] = [
       "Multiplayer",
       "Browser"
     ],
-    "mobile": false
+    "id": "ftg-habbo"
   }
 ];
