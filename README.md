@@ -1,4 +1,5 @@
 # math_class Network
+bug report: https://forms.gle/mwMz7hApSVHR9zPJ6
 
 Watch any movie or show free and unblocked here: [math_class-streaming](https://github.com/NOTAM-bobk/math_class-streaming).
 
