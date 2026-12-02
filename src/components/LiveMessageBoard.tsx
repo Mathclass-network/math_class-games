@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Send, Radio, RefreshCw, AlertTriangle, ArrowDown, SmilePlus, Sparkles, X, ImagePlus, Loader2 } from "lucide-react";
+import { Send, Radio, RefreshCw, AlertTriangle, ArrowDown, Sparkles, X, ImagePlus, Loader2 } from "lucide-react";
 import {
   HubMessage,
   directChatImageUrl,
@@ -216,7 +216,6 @@ export function LiveMessageBoard({
   // serialized per message so rapid taps reach the hub in the same order.
   const reactionRevisionRef = React.useRef<Record<string, number>>({});
   const reactionWritesRef = React.useRef<Map<string, Promise<void>>>(new Map());
-  const [reactionPickerFor, setReactionPickerFor] = React.useState<string | null>(null);
   const [visibleCount, setVisibleCount] = React.useState(INITIAL_VISIBLE_MESSAGES);
   const [chatVerified, setChatVerified] = React.useState(isChatVerified);
   // Mounted on the first showing and kept mounted: the tag loads exactly once.
@@ -557,24 +556,6 @@ export function LiveMessageBoard({
     } catch {}
   }, [reactions]);
 
-  React.useEffect(() => {
-    if (!reactionPickerFor) return;
-    const closeOnOutside = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      if (target?.closest("[data-reaction-picker]") || target?.closest("[data-reaction-toggle]")) return;
-      setReactionPickerFor(null);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setReactionPickerFor(null);
-    };
-    document.addEventListener("pointerdown", closeOnOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [reactionPickerFor]);
-
   const handleNicknameChange = (value: string) => {
     setNickname(value);
     localStorage.setItem("polytrack_nickname", value);
@@ -773,52 +754,28 @@ export function LiveMessageBoard({
                       </button>
                     );
                   })}
-                  <button
-                    type="button"
-                    data-reaction-toggle
-                    aria-expanded={reactionPickerFor === message.id}
-                    onClick={() =>
-                      setReactionPickerFor((current) => (current === message.id ? null : message.id))
-                    }
-                    aria-label={
-                      reactionPickerFor === message.id
-                        ? "Close quick reactions"
-                        : `React to ${message.author}'s message`
-                    }
-                    title="Add a reaction"
-                    className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
-                  >
-                    <SmilePlus aria-hidden="true" className="h-3 w-3" />
-                  </button>
-                </div>
-
-                {reactionPickerFor === message.id && (
                   <div
                     role="group"
                     aria-label={`Quick reactions for ${message.author}'s message`}
-                    data-reaction-picker
-                    className="mt-1 grid grid-cols-8 gap-0.5 rounded-xl border border-white/10 bg-[#242424] p-1 shadow-[0_10px_24px_rgba(0,0,0,0.5)] animate-enter"
+                    className="flex items-center gap-0.5"
                   >
-                    {quickReactions.map((emoji) => {
-                      const chosen = (reactions[message.id]?.[emoji] || []).includes(myName);
-                      return (
+                    {quickReactions
+                      .filter((emoji) => !reactionEntries.some(([reactedEmoji]) => reactedEmoji === emoji))
+                      .map((emoji) => (
                         <button
                           key={emoji}
                           type="button"
                           onClick={() => toggleReaction(message.id, emoji)}
-                          aria-pressed={chosen}
-                          aria-label={`React with ${emoji}`}
+                          aria-pressed={false}
+                          aria-label={`React to ${message.author}'s message with ${emoji}`}
                           title={`React with ${emoji}`}
-                          className={`flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-lg px-1 text-sm transition-transform hover:bg-white/[0.1] active:scale-90 ${
-                            chosen ? "bg-amber-400/20" : ""
-                          }`}
+                          className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-xs transition-colors hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
                         >
                           {emoji}
                         </button>
-                      );
-                    })}
+                      ))}
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
