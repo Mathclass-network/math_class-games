@@ -1,24 +1,27 @@
 // Imports browser games from the FreeToGame API into the catalog.
 //
 // The API (https://www.freetogame.com/api-doc) needs no key or account. Only
-// entries whose platform includes "Web Browser" are imported: every card in this
-// hub opens in a browser tab, and the Windows-only entries in the same feed only
-// lead to a download page. FreeToGame asks for attribution with an active
-// hyperlink, which the Settings > About credits carry.
+// entries the feed lists as "Web Browser" are imported: every card in this hub
+// opens in a browser tab, and the rest of that catalog is Windows downloads that
+// only lead to a store page. Before a game is added its launch link is followed,
+// and entries that no longer open a page (dead host, redirect loop, TLS error,
+// disabled offer) or that land on the Steam store are skipped with the reason
+// printed, so the catalog does not gain cards that cannot open.
 //
 // Each entry keeps the feed's own https://www.freetogame.com/open/<slug> player
 // link, so the games run on their publishers' sites and nothing is copied into
 // this repo. Their thumbnails are saved under ./covers so the cards keep working
-// when the image host is blocked.
+// when the image host is blocked. FreeToGame asks for attribution with an active
+// hyperlink, which the Settings > Proxies & source credits carry.
 //
 // Usage: node scripts/import-freetogame.mjs
 //   FTG_REFRESH=1   rebuild the whole list from the live feed
 //
 // Runs are incremental: the entries already in src/data/freetogameGames.ts are
-// kept (and skipped by name, URL and id), so a refresh only adds the games that
-// appeared since the last run. After importing, run `npm run build:catalog` and
-// then `npm run build:covers` so catalog.json and src/lib/gameCovers.ts pick the
-// new games and their artwork up.
+// kept (and skipped by name, URL and id), so a later run only adds the games that
+// appeared since, and re-checks the ones it had to skip. After importing, run
+// `npm run build:catalog` and then `npm run build:covers` so catalog.json and
+// src/lib/gameCovers.ts pick the new games and their artwork up.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -28,8 +31,24 @@ const CATALOG_PATH = "catalog.json";
 const OUT_PATH = "src/data/freetogameGames.ts";
 const COVER_DIR = "covers";
 const COVER_CONCURRENCY = 4;
+const LAUNCH_CONCURRENCY = 6;
 const DESCRIPTION_LIMIT = 220;
 const ID_PREFIX = "ftg-";
+const REQUEST_TIMEOUT_MS = 30_000;
+const LAUNCH_TIMEOUT_MS = 20_000;
+const MAX_REDIRECTS = 6;
+
+const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
+// A 401/403/429 from a publisher is a bot wall, not proof that the game is gone:
+// these hosts refuse scripted requests but open fine in a browser.
+const BOT_WALL_STATUS = new Set([401, 403, 405, 429]);
+const BROWSER_HEADERS = {
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "User-Agent":
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const normalize = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -105,24 +124,123 @@ function tagsFor(entry) {
 }
 
 async function fetchGames() {
-  const response = await fetch(API_URL, {
-    headers: { Accept: "application/json", "User-Agent": "polytrack-catalog-import/1.0" },
-  });
-  if (!response.ok) throw new Error(`FreeToGame returned ${response.status}`);
-  const entries = await response.json();
-  if (!Array.isArray(entries)) throw new Error("FreeToGame did not return a game list");
-  return entries;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    let response;
+    try {
+      response = await fetch(API_URL, {
+        headers: { Accept: "application/json", "User-Agent": "polytrack-catalog-import/1.0" },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+    } catch (error) {
+      if (attempt === 3) throw error;
+      console.warn(`  feed request failed (${error?.cause?.code || error?.name || error}); retrying…`);
+      await sleep(5000);
+      continue;
+    }
+    if (response.ok) {
+      const entries = await response.json();
+      if (!Array.isArray(entries)) throw new Error("FreeToGame did not return a game list");
+      return entries;
+    }
+    if (response.status !== 429 && response.status < 500) {
+      throw new Error(`FreeToGame returned ${response.status}`);
+    }
+    if (attempt === 3) throw new Error(`FreeToGame stayed unavailable (HTTP ${response.status})`);
+    const wait = Math.max(Number(response.headers.get("retry-after")) || 10, 5);
+    console.warn(`  feed returned HTTP ${response.status}; waiting ${wait}s`);
+    await sleep(wait * 1000);
+  }
+  throw new Error("FreeToGame did not answer");
+}
+
+/** A reason the landing page cannot be played, or "" when it looks fine. */
+function unplayableReason(url) {
+  if (/(^|\.)(steampowered|steamcommunity)\.com$/i.test(url.hostname)) {
+    return "the launch link opens the Steam store";
+  }
+  if (/\/disabled\.html?$/i.test(url.pathname)) return "the offer page is disabled";
+  return "";
+}
+
+/**
+ * Follows a game's launch link the way a visitor's browser would and reports
+ * whether it reaches a page. Redirects are followed by hand so a loop, a dead
+ * host or a store page can be told apart from a working game.
+ */
+async function checkLaunch(url) {
+  let current;
+  try {
+    current = new URL(url);
+  } catch {
+    return { ok: false, reason: "invalid URL" };
+  }
+  if (!/^https?:$/.test(current.protocol)) return { ok: false, reason: `unsupported ${current.protocol}` };
+
+  const visited = new Set();
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    if (visited.has(current.href)) return { ok: false, reason: "redirects in a loop" };
+    visited.add(current.href);
+
+    const blocked = unplayableReason(current);
+    if (blocked) return { ok: false, reason: blocked };
+
+    let response;
+    try {
+      response = await fetch(current, {
+        redirect: "manual",
+        signal: AbortSignal.timeout(LAUNCH_TIMEOUT_MS),
+        headers: BROWSER_HEADERS,
+      });
+    } catch (error) {
+      const code = error?.cause?.code || error?.name || "network error";
+      return { ok: false, reason: `could not connect (${code})` };
+    }
+
+    if (REDIRECT_STATUS.has(response.status)) {
+      const location = response.headers.get("location");
+      try {
+        await response.body?.cancel();
+      } catch {}
+      if (!location) return { ok: false, reason: `HTTP ${response.status} without a Location` };
+      try {
+        current = new URL(location, current);
+      } catch {
+        return { ok: false, reason: `bad redirect target: ${location}` };
+      }
+      continue;
+    }
+
+    try {
+      await response.body?.cancel();
+    } catch {}
+    if (BOT_WALL_STATUS.has(response.status)) return { ok: true };
+    if (response.status >= 400) return { ok: false, reason: `HTTP ${response.status}` };
+    return { ok: true };
+  }
+
+  return { ok: false, reason: "redirects in a loop" };
+}
+
+// The covers directory is read once per run instead of once per game.
+let coverFiles = null;
+function coverDirectory() {
+  if (!coverFiles) {
+    fs.mkdirSync(COVER_DIR, { recursive: true });
+    coverFiles = fs.readdirSync(COVER_DIR);
+  }
+  return coverFiles;
 }
 
 async function downloadCover(game) {
   const thumb = game.thumbnail;
   if (!thumb) return "";
-  fs.mkdirSync(COVER_DIR, { recursive: true });
-  const existing = fs.readdirSync(COVER_DIR).find((file) => file.startsWith(`${game.id}.`));
+  const files = coverDirectory();
+  const existing = files.find((file) => file.startsWith(`${game.id}.`));
   if (existing) return `/covers/${existing}`;
   try {
     const response = await fetch(thumb, {
       headers: { Accept: "image/*", "User-Agent": "polytrack-catalog-import/1.0" },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const buffer = Buffer.from(await response.arrayBuffer());
@@ -131,6 +249,7 @@ async function downloadCover(game) {
     const extension = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
     const file = `${game.id}.${extension}`;
     fs.writeFileSync(path.join(COVER_DIR, file), buffer);
+    files.push(file);
     return `/covers/${file}`;
   } catch (error) {
     console.warn(`  ! cover for ${game.name}: ${error.message}`);
@@ -176,35 +295,61 @@ async function main() {
 
   console.log("Fetching the FreeToGame browser catalog…");
   const entries = await fetchGames();
-  const imported = [];
+  const candidates = [];
 
   for (const entry of entries) {
     if (!isBrowserGame(entry)) continue;
     const name = decodeEntities(entry.title);
     const url = String(entry.game_url || "");
     if (!name || !url) continue;
-    if (seenNames.has(normalize(name)) || seenUrls.has(url.replace(/\/+$/, ""))) continue;
 
-    let id = `${ID_PREFIX}${slugFor(name)}`;
-    if (!slugFor(name) || seenIds.has(id)) id = `${ID_PREFIX}${slugFor(name) || "game"}-${entry.id}`;
-    if (seenIds.has(id)) continue;
-
-    const game = {
-      id,
+    candidates.push({
+      apiId: entry.id,
       name,
       url,
       description: trimDescription(entry.short_description),
       tags: tagsFor(entry),
-      mobile: false,
       thumbnail: entry.thumbnail,
-    };
-    seenIds.add(id);
+    });
     seenNames.add(normalize(name));
     seenUrls.add(url.replace(/\/+$/, ""));
-    imported.push(game);
+  }
+  if (candidates.length === 0) throw new Error("FreeToGame returned no Web Browser games");
+
+  // Only the games that are not in the list yet need their launch link checked.
+  const fresh = [];
+  const existingUrls = new Set(existing.map((game) => String(game.url || "").replace(/\/+$/, "")));
+  const existingNames = new Set(existing.map((game) => normalize(game.name)));
+  for (const entry of candidates) {
+    if (existingUrls.has(entry.url.replace(/\/+$/, "")) || existingNames.has(normalize(entry.name))) continue;
+    fresh.push(entry);
   }
 
-  if (imported.length === 0) throw new Error("No new browser games found in the FreeToGame feed");
+  console.log(`Checking the launch link for ${fresh.length} new game(s)…`);
+  const imported = [];
+  for (let index = 0; index < fresh.length; index += LAUNCH_CONCURRENCY) {
+    const batch = fresh.slice(index, index + LAUNCH_CONCURRENCY);
+    const checked = await Promise.all(
+      batch.map(async (entry) => ({ entry, launch: await checkLaunch(entry.url) })),
+    );
+    for (const { entry, launch } of checked) {
+      if (!launch.ok) {
+        console.log(`  - skipped ${entry.name}: ${launch.reason}`);
+        continue;
+      }
+      let id = `${ID_PREFIX}${slugFor(entry.name)}`;
+      if (!slugFor(entry.name) || seenIds.has(id)) id = `${ID_PREFIX}${slugFor(entry.name) || "game"}-${entry.apiId}`;
+      if (seenIds.has(id)) continue;
+      seenIds.add(id);
+      imported.push({ ...entry, id });
+    }
+  }
+
+  if (imported.length === 0) {
+    if (!fs.existsSync(OUT_PATH)) throw new Error("No playable browser games found in the FreeToGame feed");
+    console.log(`${OUT_PATH} is up to date; no new playable browser games in the feed.`);
+    return;
+  }
 
   const games = [];
   for (let index = 0; index < imported.length; index += COVER_CONCURRENCY) {
@@ -225,13 +370,15 @@ async function main() {
 // (https://www.freetogame.com/api-doc), imported on ${date} from
 // https://www.freetogame.com/api/games?platform=browser. Only the entries the
 // feed lists as Web Browser are imported: the rest of that catalog is Windows
-// downloads, and every card here opens in a browser tab. Each entry keeps the
-// feed's own freetogame.com/open player link, so the games run on their
-// publishers' sites instead of being copied into this repo, and their
-// thumbnails are saved under ./covers so the cards survive the image host being
-// blocked. FreeToGame asks for attribution with an active link, which the
-// Settings > About credits carry. Re-run scripts/import-freetogame.mjs to
-// refresh the list.
+// downloads, and every card here opens in a browser tab. Each game's launch link
+// was followed before it was added, so entries that no longer open a page (dead
+// host, redirect loop, disabled offer) or that land on the Steam store were left
+// out. Every entry keeps the feed's own freetogame.com/open player link, so the
+// games run on their publishers' sites instead of being copied into this repo,
+// and their thumbnails are saved under ./covers so the cards survive the image
+// host being blocked. FreeToGame asks for attribution with an active link, which
+// the Settings > Proxies & source credits carry. Re-run
+// scripts/import-freetogame.mjs to refresh the list.
 export const FREETOGAME_GAMES: GameItem[] = ${JSON.stringify(combined, null, 2)};
 `;
 
