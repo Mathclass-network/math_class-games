@@ -95,3 +95,64 @@ npx wrangler secret put VERCEL_ORIGIN   # optional, e.g. https://math-class.verc
 ```
 
 `TURNSTILE_SITE_KEY` and `TURNSTILE_ALLOWED_HOSTNAMES` are public and live in `wrangler.jsonc`. Without `VERCEL_ORIGIN` the forwarded integration routes answer with a JSON `503` instead of the page, and the app degrades to its built-in fallbacks.
+
+## Improvement plan: retention, quality, satisfaction, ad revenue
+
+Taken from the live `poly2.benlaunches.icu` mirror on 2026-12-02 — 58 listed games, four "coming soon" cards, and the home-page chat log — read against the routes above. Ordered by impact per hour of work.
+
+### 1. Play games in-page instead of in a new tab
+
+Every card opens the game in a new tab today. That means one pageview per visit, no ad impression while someone is actually playing, and a visitor lost completely if the game turns out to be dead. This is the highest-leverage change on the list.
+
+- [ ] Add `/play/<slug>` that frames the game (`<iframe sandbox="allow-scripts allow-same-origin allow-pointer-lock">`) with title, controls note and tags, plus an "open in new tab / fullscreen" escape hatch for games that break when framed.
+- [ ] Keep the direct `games/*.html` URLs working — mirrors and shared links depend on them.
+- [ ] Track `play_start` separately from `play_click`, so the catalogue can tell "opened" from "actually played".
+- [ ] Do the same for the subdomain-hosted titles (BitLife, Slope, Cut the Rope, Monster Truck, HexGL). Check frame and proxy headers per host before assuming they will embed.
+
+### 2. Make the ✅ Verified badge mean something
+
+The chat reports several dead games. In this category a kid who hits two broken games assumes the whole site is dead and does not come back.
+
+- [ ] Nightly job (GitHub Action + Playwright) that loads each game at 1366×768, 1920×1080 and 390×844, clicks the start control, and asserts that something rendered.
+- [ ] On failure, clear the verified badge and drop the game from "Most played". Write the result through the existing flags API (`/api/games/flags`, `/api/hub/admin/flags`) so the admin panel and the site never disagree.
+- [ ] Re-check these first, reported by users: Retro Bowl (start button clipped), Basket Random, BitLife, Tiny Fishing (blocked), Flappy Bird, Slope, Moto X3M (keyboard stops working after switching tabs).
+- [ ] Attach the last check result to bug reports, so a report arrives with a verdict already on it.
+
+### 3. Discovery and social proof
+
+- [ ] Public play counts currently read 22, 15, 4, 2, blank. That is negative social proof — hide counts under ~50, or replace them with "played today" or a rating.
+- [ ] Sorting is "Most played" first, so a handful of games take nearly all the traffic and the other fifty are dead weight. Add a Game of the Day, three daily picks, and a random button.
+- [ ] Per-game best score — local first, then the D1 hub worker. The cheapest reason for anyone to come back tomorrow.
+- [ ] Resolve or date the four "coming soon" cards. An undated promise reads as an abandoned project.
+
+### 4. Favourites that survive a cleared cache
+
+Favourites are device-local (`localStorage`) today, and this audience moves between a school Chromebook and a phone.
+
+- [ ] A 6-character sync code held in the hub worker — no email, no password, school-safe.
+- [ ] Export/import favourites as a URL or a small file as the fallback.
+
+### 5. Treat the chat as the retention feature
+
+It is the only genuinely alive part of the site, and it is already where bug reports and game requests arrive.
+
+- [ ] Per-game rooms, plus "N playing now" on the card (presence via the hub worker).
+- [ ] Public "you asked, it's live" replies on requests — the pipeline already exists (`/api/submissions`, `/api/hub/submit-game`).
+- [ ] Show the most recently fixed bug on the home page. It is visible proof the site is maintained.
+
+### 6. Harden the panic and cloak path
+
+- [ ] Panic must fire while focus is inside a game frame — that is the same root cause as the Moto X3M keyboard bug.
+- [ ] Remember the disguise per tab, and make it reachable from every page, not just Settings.
+- [ ] One key, no modifier.
+
+### 7. Ad revenue
+
+- [ ] Impressions per session is the real lever. Item 1 is worth more than any new ad unit.
+- [ ] One slot above and one below the frame on `/play/*`, one on the home page. No interstitial before a game loads; if used at all, on exit only.
+- [ ] Sell the existing "Ad space" box directly. A short media kit with sessions, countries and age band will beat a network CPM here, because school networks run ad blockers and most networks either reject or underpay unblocked-game traffic.
+- [ ] Read the terms of the `bidvertiser` route (and any replacement) before scaling it. Network policy on this content category is the usual cause of a sudden, total revenue loss.
+
+### Risk worth naming
+
+Several listed titles are commercial — Nitrome's Bad Ice-Cream, Bloons TD4, Retro Bowl, the Henry Stickmin series, Papa's Pizzeria. Hosting them without a licence is the one issue that can end the project outright (takedown, host suspension, or ad account ban), and the "Education" framing does not change that. A smaller catalogue of licensed or original games is the durable version of this site.
