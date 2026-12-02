@@ -96,6 +96,8 @@ interface SettingsModalProps {
   onOpenChangelog: () => void;
   sideChatEnabled: boolean;
   onSideChatChange: (enabled: boolean) => void;
+  chatReactionsEnabled?: boolean;
+  onChatReactionsChange?: (enabled: boolean) => void;
   adSpotEnabled: boolean;
   // Footer credit lines, shown read-only in the Admin pane.
   siteMeta: SiteMeta;
@@ -211,6 +213,8 @@ export function SettingsModal({
   onOpenChangelog,
   sideChatEnabled,
   onSideChatChange,
+  chatReactionsEnabled = false,
+  onChatReactionsChange,
   adSpotEnabled,
   siteMeta,
   loadingRevealEnabled = false,
@@ -1317,6 +1321,22 @@ export function SettingsModal({
             </div>
             <button type="button" onClick={() => onSideChatChange(!sideChatEnabled)} className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ease-out ${sideChatEnabled ? "bg-emerald-600" : "bg-zinc-700"}`} role="switch" aria-checked={sideChatEnabled} aria-label="Side chat and visitor counter">
               <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-150 ease-out ${sideChatEnabled ? "translate-x-5" : "translate-x-0"}`} />
+            </button>
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+            <div>
+              <div className="text-sm font-medium text-zinc-200">Chat reactions</div>
+              <div className="text-xs text-zinc-500">Show quick reactions and reaction counts in the chat</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onChatReactionsChange?.(!chatReactionsEnabled)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ease-out ${chatReactionsEnabled ? "bg-emerald-600" : "bg-zinc-700"}`}
+              role="switch"
+              aria-checked={chatReactionsEnabled}
+              aria-label="Chat reactions"
+            >
+              <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-150 ease-out ${chatReactionsEnabled ? "translate-x-5" : "translate-x-0"}`} />
             </button>
           </div>
           <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">

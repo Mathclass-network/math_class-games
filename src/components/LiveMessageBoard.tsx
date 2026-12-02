@@ -188,10 +188,13 @@ function pickQuickReactions(count = 8): string[] {
 export function LiveMessageBoard({
   showAds = true,
   title = "Chat",
+  reactionsEnabled = false,
   onClose,
 }: {
   showAds?: boolean;
   title?: string;
+  // Reactions are opt-in; off means no reaction pickers or counts in the chat.
+  reactionsEnabled?: boolean;
   onClose?: () => void;
 }) {
   const [messages, setMessages] = React.useState<ChatMessage[]>(fallbackMessages);
@@ -742,6 +745,7 @@ export function LiveMessageBoard({
                   {message.text ? formatChatText(message.text) : null}
                 </div>
 
+                {reactionsEnabled && (
                 <div className={`chat-reactions mt-1 flex flex-wrap items-center gap-1 ${isUser ? "justify-end" : "justify-start"}`}>
                   {reactionEntries.map(([emoji, authors]) => {
                     const mine = authors.includes(myName);
@@ -786,6 +790,7 @@ export function LiveMessageBoard({
                       ))}
                   </div>
                 </div>
+                )}
               </div>
             );
           })}
@@ -874,6 +879,7 @@ export function LiveMessageBoard({
         >
           GIF
         </button>
+        {reactionsEnabled && (
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {quickReactions.map((emoji) => (
             <button
@@ -888,6 +894,7 @@ export function LiveMessageBoard({
             </button>
           ))}
         </div>
+        )}
         <span className="text-[11px] text-zinc-500 font-mono shrink-0 pl-1">
           {remainingChars <= 40 ? `${remainingChars} left` : ""}
         </span>

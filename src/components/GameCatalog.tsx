@@ -28,6 +28,7 @@ import { CONTINUE_GAME_EVENT } from "./NotificationsButton";
 import { useDialogFocus } from "@/lib/dialogFocus";
 import { testFrameLoad } from "@/lib/frameReachability";
 import { loadCatalog } from "@/lib/catalog";
+import { isProxiedFreetogameUrl, proxiedFreetogameUrl } from "@/lib/freetogame";
 import { markFeedbackPromptSeen, recordGameFeedback, shouldPromptFeedback } from "@/lib/gameFeedback";
 import { detectOffline, loadDownloadedPackIds, onDownloadedPacksChange } from "@/lib/gamePacks";
 import type { GameItem } from "@/data/gameItem";
@@ -580,6 +581,15 @@ function isSameOriginGame(url: string) {
   } catch {
     return false;
   }
+}
+
+// FreeToGame cards launch through this site's proxy so a blocked publisher host
+// still opens the game inside the hub instead of a new tab.
+function withProxiedGameUrls(games: GameItem[]): GameItem[] {
+  return games.map((game) => {
+    const url = proxiedFreetogameUrl(game.url);
+    return url === game.url ? game : { ...game, url };
+  });
 }
 
 function isSubdomainUrl(url: string) {
@@ -1579,7 +1589,7 @@ export function GameCatalog({
     loadCatalog()
       .then((loaded) => {
         if (!active) return;
-        setGames((prev) => mergeCatalog(loaded, prev));
+        setGames((prev) => mergeCatalog(withProxiedGameUrls(loaded), prev));
         setCatalogError("");
         posthog.logger.info("catalog loaded", { game_count: loaded.length });
       })
@@ -1675,7 +1685,8 @@ export function GameCatalog({
 
   const inspectLauncherFrame = React.useCallback(
     (game: GameItem) => {
-      if (!isSameOriginGame(game.url)) return;
+      // A proxied FreeToGame page runs sandboxed, so its document cannot be read.
+      if (!isSameOriginGame(game.url) || isProxiedFreetogameUrl(game.url)) return;
       window.setTimeout(() => {
         try {
           const doc = launcherIframeRef.current?.contentDocument;
@@ -3017,6 +3028,11 @@ export function GameCatalog({
                     if (launcherGame) flagLauncherBroken(launcherGame, "error", "the browser could not load the game");
                   }}
                   className="h-full w-full border-0 bg-black"
+                  sandbox={
+                    isProxiedFreetogameUrl(launcherGame.url)
+                      ? "allow-scripts allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock allow-orientation-lock allow-presentation"
+                      : undefined
+                  }
                   allow="autoplay; fullscreen; gamepad; clipboard-write; encrypted-media; picture-in-picture"
                   allowFullScreen
                 />
