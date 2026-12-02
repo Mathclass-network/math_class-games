@@ -14,10 +14,11 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "1.7.10",
     date: "December 2026",
-    title: "60 browser games from the FreeToGame database",
+    title: "52 browser games from the FreeToGame database",
     changes: [
-      "The catalog gained 60 free-to-play browser games from FreeToGame, including RuneScape, Transformice, Habbo, Travian, Aberoth and Realm of the Mad God.",
+      "The catalog gained 52 free-to-play browser games from FreeToGame, including RuneScape, Transformice, Habbo, Travian, Aberoth and Realm of the Mad God.",
       "These games open on their publishers' own sites in a browser tab, like the rest of the catalog.",
+      "Only games whose launch page still opens on the game itself were added; the feed's dead links and pages that now show a different game were left out.",
       "Every new game ships with its cover saved here, so the cards still load when the image host is blocked.",
       "Settings > Proxies & source now credits FreeToGame as the source of this game data.",
     ],

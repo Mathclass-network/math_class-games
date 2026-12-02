@@ -5,8 +5,9 @@
 // opens in a browser tab, and the rest of that catalog is Windows downloads that
 // only lead to a store page. Before a game is added its launch link is followed,
 // and entries that no longer open a page (dead host, redirect loop, TLS error,
-// disabled offer) or that land on the Steam store are skipped with the reason
-// printed, so the catalog does not gain cards that cannot open.
+// disabled offer), that land on the Steam store, or whose landing page is about
+// another game (a publisher's home page, for example) are skipped with the
+// reason printed, so the catalog does not gain cards that cannot open.
 //
 // Each entry keeps the feed's own https://www.freetogame.com/open/<slug> player
 // link, so the games run on their publishers' sites and nothing is copied into
@@ -51,6 +52,18 @@ const BROWSER_HEADERS = {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const normalize = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Lowercase text with accents and punctuation flattened to single spaces. */
+function wordsOf(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const compactOf = (value) => wordsOf(value).replace(/ /g, "");
 
 function decodeEntities(value) {
   return String(value || "")
@@ -167,10 +180,10 @@ function unplayableReason(url) {
  * whether it reaches a page. Redirects are followed by hand so a loop, a dead
  * host or a store page can be told apart from a working game.
  */
-async function checkLaunch(url) {
+async function checkLaunch(game) {
   let current;
   try {
-    current = new URL(url);
+    current = new URL(game.url);
   } catch {
     return { ok: false, reason: "invalid URL" };
   }
@@ -210,15 +223,74 @@ async function checkLaunch(url) {
       continue;
     }
 
-    try {
-      await response.body?.cancel();
-    } catch {}
-    if (BOT_WALL_STATUS.has(response.status)) return { ok: true };
-    if (response.status >= 400) return { ok: false, reason: `HTTP ${response.status}` };
+    if (BOT_WALL_STATUS.has(response.status)) {
+      try {
+        await response.body?.cancel();
+      } catch {}
+      return { ok: true };
+    }
+    if (response.status >= 400) {
+      try {
+        await response.body?.cancel();
+      } catch {}
+      return { ok: false, reason: `HTTP ${response.status}` };
+    }
+
+    const title = await readTitle(response);
+    if (!landingNamesGame(game.name, title, current)) {
+      const shown = title.replace(/\s+/g, " ").trim().slice(0, 60);
+      return { ok: false, reason: `landed on “${shown || current.hostname}”, not the game` };
+    }
     return { ok: true };
   }
 
   return { ok: false, reason: "redirects in a loop" };
+}
+
+/** Reads the <title> of the landing page, capped so a huge page cannot stall a run. */
+async function readTitle(response) {
+  const type = (response.headers.get("content-type") || "").toLowerCase();
+  if (!type.includes("html") || !response.body) {
+    try {
+      await response.body?.cancel();
+    } catch {}
+    return "";
+  }
+  const reader = response.body.getReader();
+  let html = "";
+  try {
+    while (html.length < 65_536) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      html += Buffer.from(value).toString("utf8");
+    }
+  } catch {
+    // A page that stops mid-read is judged on what arrived.
+  } finally {
+    try {
+      await reader.cancel();
+    } catch {}
+  }
+  const match = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  return match ? decodeEntities(match[1]) : "";
+}
+
+/**
+ * Whether the landing page is about this game. Pages built by a script often
+ * ship no title, so an empty title passes; a page that names the game (or whose
+ * address names it) passes too, and a publisher's home page does not.
+ */
+function landingNamesGame(name, title, finalUrl) {
+  const spare = compactOf(name);
+  const titleText = compactOf(title);
+  if (!titleText) return true;
+  if (spare && titleText.includes(spare)) return true;
+
+  const words = wordsOf(name).split(" ").filter((word) => word.length >= 3);
+  if (words.length === 0) return true;
+  const matches = (haystack) => words.filter((word) => haystack.includes(word)).length / words.length >= 0.5;
+  if (matches(titleText)) return true;
+  return matches(compactOf(`${finalUrl.hostname}${finalUrl.pathname}`));
 }
 
 // The covers directory is read once per run instead of once per game.
@@ -275,8 +347,6 @@ async function main() {
   const catalog = fs.existsSync(CATALOG_PATH) ? JSON.parse(fs.readFileSync(CATALOG_PATH, "utf8")) : [];
   const refresh = process.env.FTG_REFRESH === "1";
   const existing = refresh ? [] : loadExistingGames();
-  const seenNames = new Set();
-  const seenUrls = new Set();
   const seenIds = new Set();
 
   for (const game of Array.isArray(catalog) ? catalog : []) {
@@ -284,14 +354,8 @@ async function main() {
     // below instead of skipping everything.
     if (typeof game?.id === "string" && game.id.startsWith(ID_PREFIX)) continue;
     seenIds.add(game?.id);
-    seenNames.add(normalize(game?.name));
-    seenUrls.add(String(game?.url || "").replace(/\/+$/, ""));
   }
-  for (const game of existing) {
-    seenIds.add(game?.id);
-    seenNames.add(normalize(game?.name));
-    seenUrls.add(String(game?.url || "").replace(/\/+$/, ""));
-  }
+  for (const game of existing) seenIds.add(game?.id);
 
   console.log("Fetching the FreeToGame browser catalog…");
   const entries = await fetchGames();
@@ -311,8 +375,6 @@ async function main() {
       tags: tagsFor(entry),
       thumbnail: entry.thumbnail,
     });
-    seenNames.add(normalize(name));
-    seenUrls.add(url.replace(/\/+$/, ""));
   }
   if (candidates.length === 0) throw new Error("FreeToGame returned no Web Browser games");
 
@@ -329,9 +391,7 @@ async function main() {
   const imported = [];
   for (let index = 0; index < fresh.length; index += LAUNCH_CONCURRENCY) {
     const batch = fresh.slice(index, index + LAUNCH_CONCURRENCY);
-    const checked = await Promise.all(
-      batch.map(async (entry) => ({ entry, launch: await checkLaunch(entry.url) })),
-    );
+          const checked = await Promise.all(batch.map(async (entry) => ({ entry, launch: await checkLaunch(entry) })));
     for (const { entry, launch } of checked) {
       if (!launch.ok) {
         console.log(`  - skipped ${entry.name}: ${launch.reason}`);
@@ -341,7 +401,7 @@ async function main() {
       if (!slugFor(entry.name) || seenIds.has(id)) id = `${ID_PREFIX}${slugFor(entry.name) || "game"}-${entry.apiId}`;
       if (seenIds.has(id)) continue;
       seenIds.add(id);
-      imported.push({ ...entry, id });
+      imported.push({ id, ...entry });
     }
   }
 
@@ -356,7 +416,9 @@ async function main() {
     const batch = imported.slice(index, index + COVER_CONCURRENCY);
     const covers = await Promise.all(batch.map(downloadCover));
     batch.forEach((game, offset) => {
-      const { thumbnail, ...entry } = game;
+      // apiId and thumbnail only helped build the entry; GameItem has no room for
+      // them and they must not reach catalog.json.
+      const { thumbnail, apiId, ...entry } = game;
       if (!covers[offset]) console.warn(`  ! ${game.name} has no cover`);
       games.push(entry);
     });
