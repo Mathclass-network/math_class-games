@@ -162,6 +162,10 @@
       "destination": "/api/media/cover"
     },
     {
+      "source": "/api/gifs",
+      "destination": "/api/media/gifs"
+    },
+    {
       "source": "/api/version",
       "destination": "/version.json"
     },
