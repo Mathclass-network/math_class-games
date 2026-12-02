@@ -1,6 +1,61 @@
 const SHOT_BASE = "https://image.thum.io/get/width/800/crop/800/";
 const MAX_BYTES = 4_000_000;
 
+const GIPHY_API = "https://api.giphy.com/v1/gifs";
+const MAX_RESULTS = 24;
+const MAX_QUERY_LENGTH = 50;
+const MAX_GIF_BYTES = 500 * 1024;
+const SEND_RENDITIONS = [
+  "downsized",
+  "fixed_width",
+  "fixed_height",
+  "fixed_width_downsampled",
+  "fixed_width_small",
+];
+
+function rendition(images, name) {
+  const image = images && images[name];
+  if (!image || typeof image.url !== "string" || !image.url) return null;
+  return {
+    url: image.url,
+    width: Number(image.width) || 0,
+    height: Number(image.height) || 0,
+    size: Number(image.size) || 0,
+  };
+}
+
+function toGif(item) {
+  const images = item && item.images;
+  const preview =
+    rendition(images, "preview_gif") ||
+    rendition(images, "fixed_width_small") ||
+    rendition(images, "fixed_width") ||
+    rendition(images, "original");
+  if (!preview) return null;
+
+  const candidates = [];
+  for (const name of SEND_RENDITIONS) {
+    const variant = rendition(images, name);
+    if (!variant) continue;
+    if (variant.size && variant.size > MAX_GIF_BYTES) continue;
+    if (candidates.some((candidate) => candidate.url === variant.url)) continue;
+    candidates.push(variant);
+  }
+  if (candidates.length === 0) {
+    const fallback = rendition(images, "fixed_width_small") || rendition(images, "original");
+    if (fallback) candidates.push(fallback);
+  }
+
+  return {
+    id: String(item.id || ""),
+    title: String(item.title || "GIF").slice(0, 120),
+    width: preview.width,
+    height: preview.height,
+    previewUrl: preview.url,
+    candidates,
+  };
+}
+
 function isPublicPage(value) {
   if (!/^https?:\/\//i.test(value)) return false;
   try {
@@ -103,9 +158,64 @@ async function serveCover(req, res) {
   }
 }
 
+async function serveGifs(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method !== "GET") {
+    return res.status(405).json({ ok: false, error: "Use GET to search GIFs." });
+  }
+
+  const key = process.env.GIPHY_API_KEY;
+  if (!key) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(503).json({ ok: false, error: "GIF search is not set up yet." });
+  }
+
+  const url = new URL(req.url || "/api/media/gifs", "https://polytrack.local");
+  const query = (url.searchParams.get("q") || "").trim().slice(0, MAX_QUERY_LENGTH);
+  const limit = Math.min(
+    Math.max(Number(url.searchParams.get("limit")) || MAX_RESULTS, 1),
+    MAX_RESULTS,
+  );
+
+  const upstreamUrl = new URL(`${GIPHY_API}/${query ? "search" : "trending"}`);
+  upstreamUrl.searchParams.set("api_key", key);
+  upstreamUrl.searchParams.set("limit", String(limit));
+  upstreamUrl.searchParams.set("rating", "pg");
+  if (query) upstreamUrl.searchParams.set("q", query);
+
+  let upstream;
+  try {
+    upstream = await fetch(upstreamUrl, { headers: { Accept: "application/json" } });
+  } catch {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(502).json({ ok: false, error: "GIF search is unreachable right now." });
+  }
+
+  const data = await upstream.json().catch(() => null);
+  if (!upstream.ok || !data || !Array.isArray(data.data)) {
+    res.setHeader("Cache-Control", "no-store");
+    if (upstream.status === 429) {
+      return res.status(429).json({ ok: false, error: "GIF search is busy right now. Try again shortly." });
+    }
+    if (upstream.status === 401 || upstream.status === 403) {
+      return res.status(502).json({ ok: false, error: "GIF search is not working right now." });
+    }
+    return res.status(502).json({ ok: false, error: "GIF search is unavailable right now." });
+  }
+
+  const gifs = data.data.map(toGif).filter(Boolean);
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600");
+  return res.status(200).json({ ok: true, query, gifs });
+}
+
 module.exports = async function handler(req, res) {
   const type = req.query && req.query.type;
   if (type === "avatar") return serveAvatar(req, res);
   if (type === "cover") return serveCover(req, res);
+  if (type === "gifs") return serveGifs(req, res);
   return res.status(404).json({ ok: false, error: "Unknown media type." });
 };

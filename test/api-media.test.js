@@ -91,3 +91,37 @@ test("media route preserves the cover proxy behavior", async () => {
     global.fetch = originalFetch;
   }
 });
+
+test("media route serves GIF search through the shared function", async () => {
+  const originalFetch = global.fetch;
+  const originalKey = process.env.GIPHY_API_KEY;
+  process.env.GIPHY_API_KEY = "test-key";
+  let requestedUrl;
+  global.fetch = async (url) => {
+    requestedUrl = url;
+    return { ok: true, status: 200, json: async () => ({ data: [] }) };
+  };
+
+  try {
+    const res = mockResponse();
+    await handler(
+      {
+        method: "GET",
+        query: { type: "gifs" },
+        url: "/api/media/gifs?q=cat&limit=3",
+      },
+      res,
+    );
+
+    assert.equal(String(requestedUrl).startsWith("https://api.giphy.com/v1/gifs/search"), true);
+    assert.equal(String(requestedUrl).includes("api_key=test-key"), true);
+    assert.equal(String(requestedUrl).includes("q=cat"), true);
+    assert.equal(String(requestedUrl).includes("rating=pg"), true);
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.body, { ok: true, query: "cat", gifs: [] });
+  } finally {
+    global.fetch = originalFetch;
+    if (originalKey === undefined) delete process.env.GIPHY_API_KEY;
+    else process.env.GIPHY_API_KEY = originalKey;
+  }
+});
