@@ -14,6 +14,7 @@ import { CHAT_IMAGE_ACCEPT, prepareChatImage } from "@/lib/chatImages";
 import { notifyNewChatMessage } from "@/lib/chatNotifications";
 import { isChatVerified } from "@/lib/turnstile";
 import { TurnstileGate } from "./TurnstileGate";
+import { GifPicker } from "./GifPicker";
 import { AdRow } from "./BidvertiserAd";
 import { formatChatText } from "@/lib/chatFormat";
 import { useOnlineCount } from "@/lib/presence";
@@ -207,6 +208,7 @@ export function LiveMessageBoard({
   const [error, setError] = React.useState("");
   const [refreshing, setRefreshing] = React.useState(false);
   const [showEmojiBar, setShowEmojiBar] = React.useState(false);
+  const [showGifPicker, setShowGifPicker] = React.useState(false);
   const [isScrolledUp, setIsScrolledUp] = React.useState(false);
   const [unreadCount, setUnreadCount] = React.useState(0);
   const [quickReactions] = React.useState(pickQuickReactions);
@@ -238,6 +240,7 @@ export function LiveMessageBoard({
   const sendTimesRef = React.useRef<number[]>([]);
 
   const handleChatVerified = React.useCallback(() => setChatVerified(true), []);
+  const closeGifPicker = React.useCallback(() => setShowGifPicker(false), []);
 
   React.useEffect(() => {
     // Turning ads off stops the cycle and unloads whatever widget is on screen.
@@ -452,6 +455,13 @@ export function LiveMessageBoard({
       setPreparingImage(false);
     }
   };
+
+  // A picked GIF waits in the composer like a photo, so it can go out with a
+  // caption and gets uploaded through the same hub route on send.
+  const handleGifPicked = React.useCallback((gif: Blob) => {
+    setError("");
+    setPendingImage({ blob: gif, url: URL.createObjectURL(gif) });
+  }, []);
 
   const handleSendMessage = async (event?: React.FormEvent) => {
     event?.preventDefault();
@@ -843,9 +853,28 @@ export function LiveMessageBoard({
         </div>
       )}
 
+      {/* Reactions, the pending attachment and the composer share one anchored
+          block, so the GIF picker drops up above all of it. */}
+      <div className="relative shrink-0">
       {/* Quick Reactions Bar (Expandable or always subtle) */}
       <div className="px-3 pt-2 pb-1 border-t border-white/[0.06] flex items-center justify-between gap-1 shrink-0 bg-white/[0.01]">
-        <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <button
+          type="button"
+          data-gif-toggle
+          onClick={() => setShowGifPicker((open) => !open)}
+          disabled={!chatVerified || sending}
+          aria-label="Search GIFs"
+          aria-expanded={showGifPicker}
+          title="Send a GIF"
+          className={`flex h-6 shrink-0 cursor-pointer items-center justify-center rounded-md border px-1.5 text-[9px] font-bold leading-none tracking-[0.02em] transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
+            showGifPicker
+              ? "border-white/25 bg-white/[0.12] text-white"
+              : "border-white/[0.12] text-zinc-300 hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+          }`}
+        >
+          GIF
+        </button>
+        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {quickReactions.map((emoji) => (
             <button
               key={emoji}
@@ -882,8 +911,14 @@ export function LiveMessageBoard({
               <X aria-hidden="true" className="h-3 w-3" />
             </button>
           </div>
-          <span className="text-[11px] text-zinc-400">Photo ready to send</span>
+          <span className="text-[11px] text-zinc-400">
+            {pendingImage.blob.type === "image/gif" ? "GIF ready to send" : "Photo ready to send"}
+          </span>
         </div>
+      )}
+
+      {showGifPicker && (
+        <GifPicker onPick={handleGifPicked} onClose={closeGifPicker} />
       )}
 
       {/* Input Form with Enter-to-send */}
@@ -989,6 +1024,7 @@ export function LiveMessageBoard({
           <Send aria-hidden="true" className={`w-3.5 h-3.5 ${sending ? "animate-pulse" : ""}`} />
         </button>
       </form>
+      </div>
     </div>
   );
 }

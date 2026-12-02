@@ -82,7 +82,7 @@ The Worker answers the routes that would otherwise only exist as Vercel function
 | `/api/search` | the built `catalog.json` |
 | `/api/turnstile` | Cloudflare Turnstile siteverify |
 | `/api/avatar` | DiceBear proxy with an offline SVG fallback |
-| `/api/editor-picks`, `/api/share-email`, `/api/uptime`, `/api/bidvertiser` | forwarded to `VERCEL_ORIGIN`, which owns those integrations' keys |
+| `/api/editor-picks`, `/api/share-email`, `/api/uptime`, `/api/bidvertiser`, `/api/gifs` | forwarded to `VERCEL_ORIGIN`, which owns those integrations' keys |
 | `/api/cover`, `/api/version`, `/api/mp/*`, `/api/proxy/og*` | `worker.js` |
 
 Set these on the Worker before the Cloudflare mirror can use them:
@@ -93,4 +93,4 @@ npx wrangler secret put TURNSTILE_SECRET_KEY
 npx wrangler secret put VERCEL_ORIGIN   # optional, e.g. https://math-class.vercel.app
 ```
 
-`TURNSTILE_SITE_KEY` and `TURNSTILE_ALLOWED_HOSTNAMES` are public and live in `wrangler.jsonc`. Without `VERCEL_ORIGIN` the four integration routes answer with a JSON `503` instead of the page, and the app degrades to its built-in fallbacks.
+`TURNSTILE_SITE_KEY` and `TURNSTILE_ALLOWED_HOSTNAMES` are public and live in `wrangler.jsonc`. Without `VERCEL_ORIGIN` the forwarded integration routes answer with a JSON `503` instead of the page, and the app degrades to its built-in fallbacks.

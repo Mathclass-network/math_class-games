@@ -12,8 +12,8 @@
 //   /api/submissions, /api/hub/submit-game
 //   /api/turnstile                      Cloudflare Turnstile siteverify
 //   /api/avatar                         DiceBear proxy with an SVG fallback
-//   /api/editor-picks, /api/share-email, /api/uptime, /api/bidvertiser
-//                                       proxied to the Vercel deployment, which
+//   /api/editor-picks, /api/share-email, /api/uptime, /api/bidvertiser,
+//   /api/gifs                           proxied to the Vercel deployment, which
 //                                       owns those integrations' keys
 //
 // Secrets and vars this expects on the Worker:
@@ -26,7 +26,13 @@ const HUB_ORIGIN = "https://polytrack-hub-api.sawyerbobk563.workers.dev";
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const SUBMISSION_PREFIX = "__POLYTRACK_GAME_SUBMISSION__";
 const MAX_RESULTS = 120;
-const VERCEL_ROUTES = new Set(["/api/editor-picks", "/api/share-email", "/api/uptime", "/api/bidvertiser"]);
+const VERCEL_ROUTES = new Set([
+  "/api/editor-picks",
+  "/api/share-email",
+  "/api/uptime",
+  "/api/bidvertiser",
+  "/api/gifs",
+]);
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
