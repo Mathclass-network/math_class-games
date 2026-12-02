@@ -3575,6 +3575,25 @@ export function SettingsModal({
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-sm font-medium text-zinc-100">Game data</div>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500">
+                Some of the free-to-play browser games in the catalog come from the FreeToGame database.
+              </p>
+            </div>
+            <a
+              href="https://www.freetogame.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={CHIP_STYLE}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white"
+            >
+              <Globe aria-hidden="true" className="h-3.5 w-3.5 text-zinc-400" />
+              <span>FreeToGame</span>
+            </a>
+          </div>
+
           <p className="text-[11px] text-zinc-500" title={`Build ${LAST_UPDATED_ISO}`}>
             Last updated {formatLastUpdated()}
           </p>

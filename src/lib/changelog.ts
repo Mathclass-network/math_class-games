@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.9";
+export const SITE_VERSION = "1.7.10";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.10",
+    date: "December 2026",
+    title: "72 browser games from the FreeToGame database",
+    changes: [
+      "The catalog gained 72 free-to-play browser games from FreeToGame, including RuneScape, Transformice, Habbo, Travian and Aberoth.",
+      "These games open on their publishers' own sites in a browser tab, like the rest of the catalog.",
+      "Every new game ships with its cover saved here, so the cards still load when the image host is blocked.",
+      "Settings > About now credits FreeToGame as the source of this game data.",
+    ],
+  },
   {
     version: "1.7.9",
     date: "November 2026",
