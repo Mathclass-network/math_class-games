@@ -4,6 +4,8 @@ import { CHAT_IMAGE_MAX_BYTES } from "./chatImages";
 
 export interface ChatGifRendition {
   url: string;
+  /** The GIPHY link this site proxies; tried when the proxy is unavailable. */
+  directUrl?: string;
   width: number;
   height: number;
   size: number;
@@ -15,6 +17,7 @@ export interface ChatGif {
   width: number;
   height: number;
   previewUrl: string;
+  directPreviewUrl?: string;
   candidates: ChatGifRendition[];
 }
 
@@ -34,24 +37,27 @@ export async function searchChatGifs(query: string, signal?: AbortSignal): Promi
 
 /**
  * Downloads the best rendition of a GIF that still fits the hub's chat photo
- * limit. GIPHY serves its media with CORS allowed, so this stays in the browser
- * and the bytes go straight to the chat upload.
+ * limit. The server hands back this site's own media URL, so a network that
+ * blocks GIPHY still sends the picture; the direct link is the fallback.
  */
 export async function downloadChatGif(gif: ChatGif): Promise<Blob> {
   let unreachable = false;
   for (const candidate of gif.candidates || []) {
-    try {
-      const response = await fetch(candidate.url, { mode: "cors" });
-      if (!response.ok) {
+    for (const url of [candidate.url, candidate.directUrl]) {
+      if (!url) continue;
+      try {
+        const response = await fetch(url, { mode: "cors" });
+        if (!response.ok) {
+          unreachable = true;
+          continue;
+        }
+        const blob = await response.blob();
+        if (!blob.type.startsWith("image/")) continue;
+        if (blob.size > CHAT_IMAGE_MAX_BYTES) continue;
+        return blob;
+      } catch {
         unreachable = true;
-        continue;
       }
-      const blob = await response.blob();
-      if (!blob.type.startsWith("image/")) continue;
-      if (blob.size > CHAT_IMAGE_MAX_BYTES) continue;
-      return blob;
-    } catch {
-      unreachable = true;
     }
   }
   throw new Error(

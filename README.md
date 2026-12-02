@@ -82,7 +82,8 @@ The Worker answers the routes that would otherwise only exist as Vercel function
 | `/api/search` | the built `catalog.json` |
 | `/api/turnstile` | Cloudflare Turnstile siteverify |
 | `/api/avatar` | DiceBear proxy with an offline SVG fallback |
-| `/api/editor-picks`, `/api/share-email`, `/api/uptime`, `/api/bidvertiser`, `/api/gifs` | forwarded to `VERCEL_ORIGIN`, which owns those integrations' keys |
+| `/api/editor-picks`, `/api/share-email`, `/api/uptime`, `/api/bidvertiser`, `/api/gifs`, `/api/media/gifs` | forwarded to `VERCEL_ORIGIN`, which owns those integrations' keys |
+| `/api/media/gif`, `/api/media/ftg` | forwarded to `VERCEL_ORIGIN`: GIPHY pictures and sandboxed FreeToGame game pages, so blocked media and publisher hosts still load |
 | `/api/cover`, `/api/version`, `/api/mp/*`, `/api/proxy/og*` | `worker.js` |
 
 Set these on the Worker before the Cloudflare mirror can use them:

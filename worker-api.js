@@ -32,6 +32,9 @@ const VERCEL_ROUTES = new Set([
   "/api/uptime",
   "/api/bidvertiser",
   "/api/gifs",
+  "/api/media/gifs",
+  "/api/media/gif",
+  "/api/media/ftg",
 ]);
 
 const json = (data, status = 200) =>

@@ -164,6 +164,11 @@ export function GifPicker({
                   src={gif.previewUrl}
                   alt=""
                   loading="lazy"
+                  onError={(event) => {
+                    // The proxy is the first choice; GIPHY's own link is the fallback.
+                    const direct = gif.directPreviewUrl;
+                    if (direct && event.currentTarget.src !== direct) event.currentTarget.src = direct;
+                  }}
                   className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-105"
                 />
                 {addingId === gif.id && (
