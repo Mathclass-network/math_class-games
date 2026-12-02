@@ -51,8 +51,6 @@ const BROWSER_HEADERS = {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const normalize = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-
 /** Lowercase text with accents and punctuation flattened to single spaces. */
 function wordsOf(value) {
   return String(value || "")
@@ -253,9 +251,7 @@ async function checkLaunch(game) {
 async function readTitle(response) {
   const type = (response.headers.get("content-type") || "").toLowerCase();
   if (!type.includes("html") || !response.body) {
-    try {
-      await response.body?.cancel();
-    } catch {}
+    await discardBody(response);
     return "";
   }
   const reader = response.body.getReader();
@@ -383,9 +379,9 @@ async function main() {
   // Only the games that are not in the list yet need their launch link checked.
   const fresh = [];
   const existingUrls = new Set(existing.map((game) => String(game.url || "").replace(/\/+$/, "")));
-  const existingNames = new Set(existing.map((game) => normalize(game.name)));
+  const existingNames = new Set(existing.map((game) => compactOf(game.name)));
   for (const entry of candidates) {
-    if (existingUrls.has(entry.url.replace(/\/+$/, "")) || existingNames.has(normalize(entry.name))) continue;
+    if (existingUrls.has(entry.url.replace(/\/+$/, "")) || existingNames.has(compactOf(entry.name))) continue;
     fresh.push(entry);
   }
 
@@ -394,7 +390,7 @@ async function main() {
   const skipped = [];
   for (let index = 0; index < fresh.length; index += LAUNCH_CONCURRENCY) {
     const batch = fresh.slice(index, index + LAUNCH_CONCURRENCY);
-          const checked = await Promise.all(batch.map(async (entry) => ({ entry, launch: await checkLaunch(entry) })));
+    const checked = await Promise.all(batch.map(async (entry) => ({ entry, launch: await checkLaunch(entry) })));
     for (const { entry, launch } of checked) {
       if (!launch.ok) {
         console.log(`  - skipped ${entry.name}: ${launch.reason}`);
