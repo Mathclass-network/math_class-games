@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-02T01:03:39.250Z",
-  "totalBytes": 341608337,
+  "generatedAt": "2026-12-02T01:16:08.276Z",
+  "totalBytes": 341605362,
   "files": [
     {
       "url": "/index.html",
-      "bytes": 19332
+      "bytes": 19333
     },
     {
       "url": "/manifest.json",
@@ -13,7 +13,7 @@
     },
     {
       "url": "/catalog.json",
-      "bytes": 534173
+      "bytes": 531483
     },
     {
       "url": "/offline-packs.json",
@@ -28,11 +28,11 @@
       "bytes": 266172
     },
     {
-      "url": "/dist/chunks/AdminPanelModal-ZEOPE224.js",
+      "url": "/dist/chunks/AdminPanelModal-V5MLDJ3O.js",
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-FDPPVBQW.js",
+      "url": "/dist/chunks/ChangelogModal-T6U33QLC.js",
       "bytes": 16531
     },
     {
@@ -40,7 +40,7 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-RNIS3PIK.js",
+      "url": "/dist/chunks/SettingsModal-AJESXPBV.js",
       "bytes": 117811
     },
     {
@@ -60,36 +60,36 @@
       "bytes": 59479
     },
     {
-      "url": "/dist/chunks/chunk-AE6RI6FT.js",
-      "bytes": 81428
-    },
-    {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
       "bytes": 95
-    },
-    {
-      "url": "/dist/chunks/chunk-BYWWWQ6C.js",
-      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
       "bytes": 713646
     },
     {
-      "url": "/dist/chunks/chunk-TQHXC5CQ.js",
-      "bytes": 164240
+      "url": "/dist/chunks/chunk-KVJRYPWL.js",
+      "bytes": 34361
+    },
+    {
+      "url": "/dist/chunks/chunk-OW4ZFCK2.js",
+      "bytes": 164392
+    },
+    {
+      "url": "/dist/chunks/chunk-QRQ2FIRT.js",
+      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-WIOAAJ2Q.js",
       "bytes": 4268
     },
     {
-      "url": "/dist/chunks/chunk-XYME7UZK.js",
-      "bytes": 34361
-    },
-    {
       "url": "/dist/chunks/chunk-Y6SLVHK3.js",
       "bytes": 544
+    },
+    {
+      "url": "/dist/chunks/chunk-ZRIRO3HF.js",
+      "bytes": 80990
     },
     {
       "url": "/dist/chunks/video.es-MNKDCNUF.js",
