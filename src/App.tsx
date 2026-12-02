@@ -172,6 +172,9 @@ const REFERRAL_NUDGE_EVERY_VISITS = 4;
 const REFERRAL_NUDGE_GAP_MS = 2 * 24 * 60 * 60 * 1000;
 // The bug report has its own shareable address, so /bug can be sent to anyone.
 const BUG_REPORT_PATH = "/bug";
+// Tablets send bug reports to this form in a new tab, so the form stays open
+// beside the page it is about.
+const BUG_REPORT_FORM_URL = "https://forms.gle/VwegAyC9aj9rFTkq8";
 
 function bugReportOpenFromUrl() {
   try {
@@ -357,6 +360,12 @@ export function App() {
   // The side rail is desktop-only, so phones get the same tour without it.
   const isPhoneViewport = React.useMemo(
     () => window.matchMedia("(max-width: 767px)").matches,
+    []
+  );
+  // A tablet is wider than a phone but still short of the desktop rail: it has
+  // room for the streak in the header, and its bug reports go to the form.
+  const isTabletViewport = React.useMemo(
+    () => window.matchMedia("(min-width: 768px) and (max-width: 1279px)").matches,
     []
   );
   const tourSteps = React.useMemo(() => getOnboardingSteps(isPhoneViewport), [isPhoneViewport]);
@@ -667,6 +676,12 @@ export function App() {
   const settingsReturnUrlRef = React.useRef("/");
 
   const openBugReport = React.useCallback((gameName?: string) => {
+    // Tablets open the report form in a new tab instead of the in-page dialog,
+    // so the report can be filled in next to the page it is about.
+    if (isTabletViewport) {
+      window.open(BUG_REPORT_FORM_URL, "_blank", "noopener,noreferrer");
+      return;
+    }
     setBugReportSourcePath(window.location.pathname || "/");
     setBugReportGame(gameName?.trim() || "");
     if (!bugReportOpenFromUrl()) {
@@ -676,7 +691,7 @@ export function App() {
       } catch {}
     }
     setBugModalOpen(true);
-  }, []);
+  }, [isTabletViewport]);
 
   const closeBugReport = React.useCallback(() => {
     setBugModalOpen(false);
@@ -1196,8 +1211,8 @@ export function App() {
             </div>
 
             <div className="relative z-10 order-2 col-start-3 row-start-1 ml-auto flex shrink-0 items-center gap-1 justify-self-end sm:col-auto sm:row-auto sm:gap-2">
-              {/* Wide headers have room for the streak itself; narrower ones keep
-                  it in the More menu. */}
+              {/* Tablets and wide screens have room for the streak itself;
+                  phones keep it in the More menu. */}
               {streak.current > 0 && (
                 <button
                   type="button"
@@ -1206,7 +1221,7 @@ export function App() {
                   aria-label={`${streak.current}-day streak, open streak details`}
                   aria-haspopup="dialog"
                   style={ICON_BUTTON_STYLE}
-                  className="hidden h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 active:scale-[0.98] xl:inline-flex"
+                  className="hidden h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 active:scale-[0.98] md:inline-flex"
                 >
                   <Flame aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />
                   <span className="whitespace-nowrap tabular-nums">{streak.current}-day streak</span>
@@ -1261,7 +1276,7 @@ export function App() {
                           setHeaderMenuOpen(false);
                           openSettings("streak");
                         }}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition-colors hover:bg-white/[0.06] xl:hidden"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition-colors hover:bg-white/[0.06] md:hidden"
                       >
                         <Flame aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />
                         <span className="tabular-nums">{streak.current}-day streak</span>
