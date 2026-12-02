@@ -201,7 +201,7 @@ test("media route serves GIF search through the shared function", async () => {
     assert.equal(String(requestedUrl).includes("q=cat"), true);
     assert.equal(String(requestedUrl).includes("rating=pg"), true);
     assert.equal(res.statusCode, 200);
-    assert.deepEqual(res.body, { ok: true, query: "cat", gifs: [] });
+    assert.deepEqual(res.body, { ok: true, query: "cat", gifs: [], hasMore: false, nextOffset: 0 });
   } finally {
     global.fetch = originalFetch;
     if (originalKey === undefined) delete process.env.GIPHY_API_KEY;

@@ -9,6 +9,15 @@ const PROXY_ORIGINS = {
   ogc: "https://cloud.onlinegames.io",
 };
 
+// The in-page ad script is loaded through this origin (index.html). Without
+// this route the Worker answered that script request with the SPA HTML, so the
+// ad unit never ran and none of its impressions or clicks reached the network.
+const AD_SCRIPT_ORIGINS = {
+  bauval: "https://bauval.org",
+  abscloud: "https://abscloud.org",
+};
+const AD_SCRIPT_DEFAULT_ORIGIN = "https://n6wxm.com";
+
 // BidVertiser verifies a site by looking for its own code on the homepage, and
 // it gets it wrong when another account's code comes first. Each domain is its
 // own property, so this rewrite leaves exactly one code on the page: the one
@@ -101,6 +110,25 @@ async function proxyExternalGame(request, pathname) {
   return fetch(forwardedRequest(request, target));
 }
 
+// /api/proxy/ads/<network>/<path> is the ad script's same-origin name, so a
+// filtered network that blocks the ad host still loads the unit.
+async function proxyAdScript(request, pathname) {
+  const rest = safeExternalPath(pathname, "/api/proxy/ads/");
+  if (!rest || rest.includes("..")) {
+    return new Response(JSON.stringify({ ok: false, error: "Bad ad path." }), {
+      status: 400,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+  const slash = rest.indexOf("/");
+  const prefix = slash === -1 ? rest : rest.slice(0, slash);
+  const known = Object.prototype.hasOwnProperty.call(AD_SCRIPT_ORIGINS, prefix);
+  const origin = known ? AD_SCRIPT_ORIGINS[prefix] : AD_SCRIPT_DEFAULT_ORIGIN;
+  const suffix = known ? (slash === -1 ? "" : rest.slice(slash)) : `/${rest}`;
+  const target = `${origin}${suffix}${new URL(request.url).search}`;
+  return fetch(forwardedRequest(request, target));
+}
+
 async function proxyMathpapers(request, pathname) {
   const suffix = safeExternalPath(pathname, "/api/mp/");
   if (!suffix || (request.method !== "GET" && request.method !== "HEAD")) {
@@ -182,6 +210,7 @@ export default {
       return withCors(await proxyHub(request, pathname));
     }
     if (pathname.startsWith("/api/mp/")) return proxyMathpapers(request, pathname);
+    if (pathname.startsWith("/api/proxy/ads/")) return proxyAdScript(request, pathname);
     if (pathname.startsWith("/api/proxy/og/") || pathname.startsWith("/api/proxy/ogc/")) return proxyExternalGame(request, pathname);
 
     return htmlAsset(request, env);

@@ -1015,7 +1015,9 @@ function GameCard({
   variant?: GameCardLayout;
   sizeClass?: string;
 }) {
-  const opensInHub = !game.disabled && isSameOriginGame(game.url);
+  // Every playable game opens in the hub's launcher, whatever host serves it,
+  // so the player always keeps the launcher's header (back, favourites, panic).
+  const opensInHub = !game.disabled;
   const category = gameCategory(game);
   const CategoryIcon = CATEGORY_ICONS[category] ?? Gamepad2;
   const accent = CATEGORY_ACCENTS[category] ?? "#6366f1";
@@ -1749,7 +1751,7 @@ export function GameCatalog({
   }, [dismissLauncher]);
 
   const handleGameClick = (game: GameItem) => {
-    const launchMode = isSameOriginGame(game.url) ? "in_hub" : "new_tab";
+    const launchMode = "in_hub";
     posthog.capture("game_started", {
       game_id: game.id,
       launch_mode: launchMode,
@@ -1789,23 +1791,8 @@ export function GameCatalog({
   };
 
   const openGameNow = (game: GameItem) => {
-    if (!game.disabled && isSameOriginGame(game.url)) {
-      openLauncher(game);
-      return;
-    }
-    // The tab opens after the ad, so there is no click left for the browser to
-    // attach the pop-up permission to. Fall back to this tab if it is refused
-    // rather than leaving the visitor on the hub with nothing loaded.
-    const opened = window.open(game.url, "_blank");
-    if (opened) {
-      try {
-        opened.opener = null;
-      } catch {
-        // The new window is already cross-origin; clearing opener is best effort.
-      }
-    } else {
-      window.location.assign(game.url);
-    }
+    if (game.disabled) return;
+    openLauncher(game);
   };
 
   const completePendingLaunch = () => {
@@ -1827,7 +1814,9 @@ export function GameCatalog({
   // ad break ends. Returns true when the launch was handed to that overlay, so
   // callers without a click event know not to open a tab themselves.
   const launchGame = (game: GameItem, event?: React.MouseEvent) => {
-    const embed = !game.disabled && isSameOriginGame(game.url);
+    // A playable game always opens in the launcher, so the anchor never gets
+    // the chance to open a tab. Disabled cards keep their plain link.
+    const embed = !game.disabled;
     if (embed || showAdSpot) event?.preventDefault();
     rememberCatalogScroll();
     if (showAdSpot) {
@@ -1847,9 +1836,7 @@ export function GameCatalog({
     const pool = games.filter((game) => !game.disabled && !hiddenGames[game.id]);
     if (pool.length === 0) return;
     const game = pool[Math.floor(Math.random() * pool.length)];
-    const embed = isSameOriginGame(game.url);
-    const deferred = launchGame(game);
-    if (!embed && !deferred) window.open(game.url, "_blank", "noopener,noreferrer");
+    launchGame(game);
   };
   React.useEffect(() => {
     const playRandomGame = () => launchRandomGameRef.current();
@@ -1865,9 +1852,7 @@ export function GameCatalog({
       (entry) => entry.id === id && !entry.disabled && !hiddenGames[entry.id]
     );
     if (!game) return;
-    const embed = isSameOriginGame(game.url);
-    const deferred = launchGame(game);
-    if (!embed && !deferred) window.open(game.url, "_blank", "noopener,noreferrer");
+    launchGame(game);
   };
   React.useEffect(() => {
     const playGameById = (event: Event) => {

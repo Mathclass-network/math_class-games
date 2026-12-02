@@ -8,6 +8,8 @@ const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 const PROXY_TIMEOUT_MS = 20_000;
 const MAX_RESULTS = 24;
 const MAX_QUERY_LENGTH = 50;
+// GIPHY pages by offset; this keeps a caller from walking the whole catalogue.
+const MAX_OFFSET = 480;
 const MAX_GIF_BYTES = 500 * 1024;
 const SEND_RENDITIONS = [
   "downsized",
@@ -204,11 +206,16 @@ async function serveGifs(req, res) {
     Math.max(Number(url.searchParams.get("limit")) || MAX_RESULTS, 1),
     MAX_RESULTS,
   );
+  const offset = Math.min(
+    Math.max(Math.round(Number(url.searchParams.get("offset")) || 0), 0),
+    MAX_OFFSET,
+  );
 
   const upstreamUrl = new URL(`${GIPHY_API}/${query ? "search" : "trending"}`);
   upstreamUrl.searchParams.set("api_key", key);
   upstreamUrl.searchParams.set("limit", String(limit));
   upstreamUrl.searchParams.set("rating", "pg");
+  if (offset > 0) upstreamUrl.searchParams.set("offset", String(offset));
   if (query) upstreamUrl.searchParams.set("q", query);
 
   let upstream;
@@ -233,7 +240,9 @@ async function serveGifs(req, res) {
 
   const gifs = data.data.map(toGif).filter(Boolean).map(proxyGifMedia);
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600");
-  return res.status(200).json({ ok: true, query, gifs });
+  // A full page means GIPHY has more behind it; the picker pages with offset.
+  const hasMore = gifs.length >= limit;
+  return res.status(200).json({ ok: true, query, gifs, hasMore, nextOffset: offset + gifs.length });
 }
 
 // One GIPHY picture by URL, restricted to its media hosts so this cannot be

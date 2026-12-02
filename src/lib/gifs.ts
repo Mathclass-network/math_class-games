@@ -21,10 +21,25 @@ export interface ChatGif {
   candidates: ChatGifRendition[];
 }
 
-/** Loads trending GIFs when the query is empty, search results otherwise. */
-export async function searchChatGifs(query: string, signal?: AbortSignal): Promise<ChatGif[]> {
+export interface ChatGifPage {
+  gifs: ChatGif[];
+  /** Another page exists behind this one, so the picker offers to load more. */
+  hasMore: boolean;
+}
+
+/**
+ * Loads trending GIFs when the query is empty, search results otherwise. The
+ * picker pages through them with `offset`, so it can keep loading more as the
+ * list is scrolled instead of stopping at the first page.
+ */
+export async function searchChatGifs(
+  query: string,
+  signal?: AbortSignal,
+  offset = 0
+): Promise<ChatGifPage> {
   const trimmed = query.trim().slice(0, 50);
-  const response = await fetch(`/api/gifs?q=${encodeURIComponent(trimmed)}`, {
+  const start = Math.max(Math.round(offset) || 0, 0);
+  const response = await fetch(`/api/gifs?q=${encodeURIComponent(trimmed)}&offset=${start}`, {
     headers: { Accept: "application/json" },
     signal,
   });
@@ -32,7 +47,10 @@ export async function searchChatGifs(query: string, signal?: AbortSignal): Promi
   if (!response.ok || !data?.ok) {
     throw new Error(data?.error || "GIF search is unavailable right now.");
   }
-  return Array.isArray(data.gifs) ? (data.gifs as ChatGif[]) : [];
+  return {
+    gifs: Array.isArray(data.gifs) ? (data.gifs as ChatGif[]) : [],
+    hasMore: data.hasMore === true,
+  };
 }
 
 /**

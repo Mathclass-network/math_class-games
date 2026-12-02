@@ -3,11 +3,16 @@ import { Loader2, Search, X } from "lucide-react";
 import { ChatGif, downloadChatGif, searchChatGifs } from "@/lib/gifs";
 
 const SEARCH_DEBOUNCE_MS = 350;
+// How close to the bottom of the list, in pixels, asks for the next page.
+const LOAD_MORE_THRESHOLD_PX = 160;
 
 /**
  * A drop-up GIF picker for the chat composer. It opens on trending GIFs, then
  * searches as the rider types; picking one downloads the largest rendition that
  * fits the chat upload limit and hands the bytes back to the composer.
+ *
+ * Results page in: the list keeps scrolling and each new page is appended, so
+ * the picker is not limited to the first screenful of GIFs.
  */
 export function GifPicker({
   onPick,
@@ -19,30 +24,43 @@ export function GifPicker({
   const [query, setQuery] = React.useState("");
   const [gifs, setGifs] = React.useState<ChatGif[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [loadingMore, setLoadingMore] = React.useState(false);
+  const [hasMore, setHasMore] = React.useState(false);
   const [error, setError] = React.useState("");
+  const [moreError, setMoreError] = React.useState("");
   const [addingId, setAddingId] = React.useState<string | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
+  // Every new search bumps this, so a page still in flight for the previous
+  // query (or an earlier "load more") is recognised and dropped.
+  const generationRef = React.useRef(0);
 
   // Trending first, then whatever is typed. Each request aborts the previous
   // one so a slow search cannot overwrite newer results.
   React.useEffect(() => {
     const controller = new AbortController();
+    const generation = generationRef.current + 1;
+    generationRef.current = generation;
     setLoading(true);
+    setLoadingMore(false);
+    setHasMore(false);
+    setMoreError("");
     const timer = window.setTimeout(
       async () => {
         try {
-          const found = await searchChatGifs(query, controller.signal);
-          if (controller.signal.aborted) return;
-          setGifs(found);
+          const page = await searchChatGifs(query, controller.signal, 0);
+          if (controller.signal.aborted || generation !== generationRef.current) return;
+          setGifs(page.gifs);
+          setHasMore(page.hasMore);
           setError("");
         } catch (searchError) {
-          if (controller.signal.aborted) return;
+          if (controller.signal.aborted || generation !== generationRef.current) return;
           setGifs([]);
+          setHasMore(false);
           setError(
             searchError instanceof Error ? searchError.message : "GIF search is unavailable right now."
           );
         } finally {
-          if (!controller.signal.aborted) setLoading(false);
+          if (!controller.signal.aborted && generation === generationRef.current) setLoading(false);
         }
       },
       query ? SEARCH_DEBOUNCE_MS : 0
@@ -52,6 +70,37 @@ export function GifPicker({
       window.clearTimeout(timer);
     };
   }, [query, reloadKey]);
+
+  // The next page is appended to what is already there, so the grid keeps its
+  // scroll position instead of jumping back to the top.
+  const loadMore = React.useCallback(async () => {
+    if (loading || loadingMore || !hasMore) return;
+    const generation = generationRef.current;
+    setLoadingMore(true);
+    setMoreError("");
+    try {
+      const page = await searchChatGifs(query, undefined, gifs.length);
+      if (generation !== generationRef.current) return;
+      setGifs((current) => {
+        const seen = new Set(current.map((gif) => gif.id));
+        return [...current, ...page.gifs.filter((gif) => !seen.has(gif.id))];
+      });
+      setHasMore(page.hasMore);
+    } catch (moreLoadError) {
+      if (generation !== generationRef.current) return;
+      setMoreError(
+        moreLoadError instanceof Error ? moreLoadError.message : "More GIFs could not be loaded."
+      );
+    } finally {
+      if (generation === generationRef.current) setLoadingMore(false);
+    }
+  }, [gifs.length, hasMore, loading, loadingMore, query]);
+
+  const handleListScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const list = event.currentTarget;
+    if (list.scrollHeight - list.scrollTop - list.clientHeight > LOAD_MORE_THRESHOLD_PX) return;
+    void loadMore();
+  };
 
   React.useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -124,7 +173,10 @@ export function GifPicker({
         </button>
       </div>
 
-      <div className="h-[min(15rem,42vh)] overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.15)_transparent]">
+      <div
+        onScroll={handleListScroll}
+        className="h-[min(15rem,42vh)] overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.15)_transparent]"
+      >
         {error ? (
           <div role="alert" className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
             <p className="text-[11px] leading-snug text-zinc-400">{error}</p>
@@ -178,6 +230,24 @@ export function GifPicker({
                 )}
               </button>
             ))}
+            {hasMore && (
+              <div className="col-span-3 flex flex-col items-center gap-1 pt-1">
+                <button
+                  type="button"
+                  onClick={() => void loadMore()}
+                  disabled={loadingMore}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-[11px] font-medium text-zinc-200 transition-colors hover:bg-white/[0.14] hover:text-white disabled:cursor-wait disabled:opacity-70"
+                >
+                  {loadingMore && <Loader2 aria-hidden="true" className="h-3 w-3 animate-spin" />}
+                  {loadingMore ? "Loading more…" : "Load more GIFs"}
+                </button>
+                {moreError && (
+                  <p role="alert" className="text-[11px] leading-snug text-zinc-400">
+                    {moreError}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -191,7 +261,9 @@ export function GifPicker({
         >
           Powered by GIPHY
         </a>
-        <span className="text-[10px] text-zinc-500">{query.trim() ? "Results" : "Trending"}</span>
+        <span className="text-[10px] text-zinc-500">
+          {gifs.length > 0 ? `${gifs.length} shown` : query.trim() ? "Results" : "Trending"}
+        </span>
       </div>
     </div>
   );
