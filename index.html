@@ -383,17 +383,27 @@
     <!-- In-page display unit (abscloud). -->
     <script data-cfasync="false" src="/api/proxy/ads/abscloud/1/7a24be768e94c7e51a72294bbf330cb2"></script>
 
-    <!-- BidVertiser display unit (pid 945850, bid 2108105). Served from this
-         origin by /api/bidvertiser?what=display, the same way as the rest of
-         the ad chain, so a blocked ad domain leaves the slot empty instead of
-         the page. Respects the "Turn off ads" switch and stays off
-         games.mathclass.uk, whose slots belong to the 2109175 account. -->
+    <!-- BidVertiser display unit (pid 945850, bid 2108105). The tag is asked
+         for from the visitor's browser first: that is the request BidVertiser
+         counts as an impression for this account. Fetching it server-side from
+         /api/bidvertiser?what=display made every impression arrive from one
+         datacenter IP, which the network discards, and the tag answered with
+         its no-fill stub, so the slot stayed empty and nothing was counted.
+         The same-origin proxy is kept as the retry for a blocked ad domain.
+         Respects the "Turn off ads" switch and stays off games.mathclass.uk,
+         whose slots belong to the 2109175 account. -->
     <script>
       (function () {
         try { if (localStorage.getItem('polytrack_notification_ads') === 'off') return; } catch (e) {}
         if (location.hostname.toLowerCase() === 'games.mathclass.uk') return;
-        document.write('<script data-cfasync="false" src="/api/bidvertiser?what=display&ref=' +
-          encodeURIComponent(location.href) + '" type="text/javascript"><\/script>');
+        var bvRef = encodeURIComponent(location.href);
+        window.__bvDisplayFallback = function () {
+          window.__bvDisplayFallback = function () {};
+          document.write('<script data-cfasync="false" src="/api/bidvertiser?what=display&ref=' +
+            bvRef + '" type="text/javascript"><\/script>');
+        };
+        document.write('<script data-cfasync="false" src="https://bdv.bidvertiser.com/BidVertiser.dbm?pid=945850&bid=2108105&bvref=' +
+          bvRef + '" onerror="window.__bvDisplayFallback()" type="text/javascript"><\/script>');
       })();
     </script>
 

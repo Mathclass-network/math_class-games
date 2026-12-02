@@ -19,8 +19,11 @@ const PROXY_LOADER = "/api/bidvertiser?what=bdvws";
 
 // A blocked loader fires onerror at once, but one that loads and then cannot
 // reach its ad data or markup never reports anything, so the direct attempt is
-// given this long to put an ad in the slot before the proxy takes over.
-const DIRECT_ATTEMPT_MS = 3_000;
+// given this long to put an ad in the slot before the proxy takes over. It has
+// to be long enough for the direct chain to finish: BidVertiser only counts an
+// impression requested by the visitor, and hand the slot to the proxy too early
+// and every impression arrives from this server's IP instead.
+const DIRECT_ATTEMPT_MS = 8_000;
 
 // Even with the proxy in place the slot can come back empty (no fill for this
 // visitor, or the function unreachable). After this long without a rendered ad,
@@ -188,6 +191,9 @@ export function BidvertiserAd({
       stopWatching();
     };
 
+    // Only a loader that never loads, or one that stays empty past the grace
+    // period, is retried through the proxy; a direct request already in flight
+    // keeps its chance to be filled and counted.
     const fallBack = () => {
       if (settled) return;
       settle();
