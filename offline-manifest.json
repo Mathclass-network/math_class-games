@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedAt": "2026-12-03T14:03:36.766Z",
-  "totalBytes": 328581592,
+  "totalBytes": 328587752,
   "files": [
     {
       "url": "/index.html",
@@ -173,7 +173,7 @@
     },
     {
       "url": "/games/bl.html",
-      "bytes": 930
+      "bytes": 7090
     },
     {
       "url": "/games/block-blast.html",

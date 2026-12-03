@@ -1,26 +1,181 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Umami Analytics -->
-    <script defer src="https://cloud.umami.is/script.js" data-website-id="aa6aa18f-f2d9-4b7f-be91-9fffdc04d89f"></script>
+  <!-- Umami Analytics -->
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="aa6aa18f-f2d9-4b7f-be91-9fffdc04d89f"></script>
 
-    <!-- Vercel Web Analytics -->
-    <script type="module">
-      try {
-        import('https://cdn.jsdelivr.net/npm/@vercel/analytics@2/dist/index.mjs')
-          .then(m => m.inject())
-          .catch(() => {});
-      } catch (e) {}
-    </script>
+  <!-- Vercel Web Analytics -->
+  <script type="module">
+    try {
+      import('https://cdn.jsdelivr.net/npm/@vercel/analytics@2/dist/index.mjs')
+        .then(m => m.inject())
+        .catch(() => {});
+    } catch (e) {}
+  </script>
 
   <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=/api/g/bl/">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>BitLife - Life Simulator</title>
-  <script>
-    window.location.replace("/api/g/bl/");
-  </script>
+  <!--
+    BitLife's Unity 2019 build, hosted here instead of redirecting to the
+    upstream page. Two things this page does that the upstream one did not:
+
+    1. On Safari and every iPad/iPhone browser (all WebKit), the game is started
+       on WebGL 1. Unity 2019's WebGL 2 renderer draws nothing on current
+       WebKit, which left only the page's grey background showing.
+    2. The build is loaded through this site's /api/g/bl proxy when the mirror
+       has one, and straight from the upstream host when it does not.
+  -->
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #676767;
+      font-family: "Myriad Pro", Myriad, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    .webgl-content {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 100%;
+      width: min(62vh, 100vw);
+      background: #231F20;
+    }
+    #gameContainer { position: absolute; width: 100%; height: 100%; }
+    canvas { position: absolute; width: 100%; height: 100%; display: block; }
+    .webgl-content .logo, .webgl-content .progress {
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      transform: translate(-50%, -50%);
+    }
+    .webgl-content .logo { width: 130px; height: 130px; background: no-repeat center / contain; }
+    .webgl-content .progress { height: 18px; width: 141px; margin-top: 90px; }
+    .webgl-content .progress .empty { float: right; width: 100%; height: 100%; background: no-repeat right / cover; }
+    .webgl-content .progress .full { float: left; width: 0%; height: 100%; background: no-repeat left / cover; }
+    #loadError {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #fff;
+      text-align: center;
+      font-family: system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+  </style>
 </head>
-<body style="background:#0d0f1e;color:#fff;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
-  <p>Loading BitLife... If you are not redirected, <a href="/api/g/bl/" style="color:#f7c24b;">click here</a>.</p>
+<body>
+  <div class="webgl-content">
+    <div id="gameContainer"></div>
+    <div id="loadError">BitLife could not load. Check your connection and refresh the page.</div>
+  </div>
+
+  <script>
+  (function () {
+    var SOURCES = ["/api/g/bl/", "https://bitlife.benlaunches.icu/"];
+    var ua = navigator.userAgent || "";
+    var params = new URLSearchParams(location.search);
+
+    // Every iOS/iPadOS browser is WebKit; iPads also report a Mac user agent.
+    var isAppleMobile = /iPad|iPhone|iPod/.test(ua) ||
+      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var isSafari = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua);
+    var forceWebGL1 = params.get("gl") === "1" || (params.get("gl") !== "2" && (isAppleMobile || isSafari));
+
+    function showError() {
+      document.getElementById("loadError").style.display = "flex";
+    }
+
+    function loadScript(src) {
+      return new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    // A mirror without the proxy answers with an HTML page (or a 404), so the
+    // loader only counts as found once UnityLoader actually exists.
+    function loadUnity(index) {
+      if (index >= SOURCES.length) return Promise.reject(new Error("no source"));
+      var base = SOURCES[index];
+      return loadScript(base + "Build/UnityLoader.js")
+        .then(function () {
+          if (typeof window.UnityLoader === "undefined" || !window.UnityLoader.instantiate) throw new Error("not Unity");
+          return base;
+        })
+        .catch(function () { return loadUnity(index + 1); });
+    }
+
+    function styleSplash(base) {
+      var css =
+        ".webgl-content .logo{background-image:url(" + base + "logo.png)}" +
+        ".webgl-content .progress .empty{background-image:url(" + base + "TemplateData/progressEmpty.Dark.png)}" +
+        ".webgl-content .progress .full{background-image:url(" + base + "TemplateData/progressFull.Dark.png)}";
+      var style = document.createElement("style");
+      style.textContent = css;
+      document.head.appendChild(style);
+    }
+
+    function onProgress(unityInstance, progress) {
+      if (!unityInstance.Module) return;
+      if (!unityInstance.logo) {
+        unityInstance.logo = document.createElement("div");
+        unityInstance.logo.className = "logo";
+        unityInstance.container.appendChild(unityInstance.logo);
+      }
+      if (!unityInstance.progress) {
+        unityInstance.progress = document.createElement("div");
+        unityInstance.progress.className = "progress";
+        unityInstance.progress.empty = document.createElement("div");
+        unityInstance.progress.empty.className = "empty";
+        unityInstance.progress.appendChild(unityInstance.progress.empty);
+        unityInstance.progress.full = document.createElement("div");
+        unityInstance.progress.full.className = "full";
+        unityInstance.progress.appendChild(unityInstance.progress.full);
+        unityInstance.container.appendChild(unityInstance.progress);
+      }
+      unityInstance.progress.full.style.width = (100 * progress) + "%";
+      unityInstance.progress.empty.style.width = (100 * (1 - progress)) + "%";
+      if (progress == 1) unityInstance.logo.style.display = unityInstance.progress.style.display = "none";
+    }
+
+    loadUnity(0).then(function (base) {
+      styleSplash(base);
+      var moduleOverrides = {};
+      if (forceWebGL1) {
+        // The engine asks UnityLoader which WebGL version to create, so both
+        // the loader's check and the engine's context use WebGL 1.
+        if (UnityLoader.SystemInfo.hasWebGL > 1) UnityLoader.SystemInfo.hasWebGL = 1;
+        moduleOverrides.graphicsAPI = ["WebGL 1.0"];
+      }
+      window.unityInstance = UnityLoader.instantiate("gameContainer", base + "Build/BitLife.json", {
+        onProgress: onProgress,
+        Module: moduleOverrides
+      });
+    }, showError);
+  })();
+  </script>
+  <script>
+  (function () {
+    var PANIC_KEY = "polytrack_panic_url";
+    var DEFAULT_PANIC = "https://classroom.google.com";
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "]" && !e.metaKey && !e.ctrlKey) {
+        window.location.replace(localStorage.getItem(PANIC_KEY) || DEFAULT_PANIC);
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
