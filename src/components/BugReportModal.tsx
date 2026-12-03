@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X, Bug, AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import { useDialogFocus } from "@/lib/dialogFocus";
 import { posthog } from "@/lib/posthog";
+import { describeReportDevice } from "@/lib/siteMeta";
 
 interface BugReportModalProps {
   isOpen: boolean;
@@ -32,25 +33,7 @@ export function BugReportModal({ isOpen, onClose, sourcePath, initialGame }: Bug
   const panelRef = React.useRef<HTMLDivElement>(null);
 
   // Auto-detect browser/OS summary
-  const browserInfo = React.useMemo(() => {
-    if (typeof navigator === "undefined") return "";
-    const ua = navigator.userAgent;
-    let browser = "Browser";
-    if (ua.includes("Edg/")) browser = "Edge";
-    else if (ua.includes("Chrome/")) browser = "Chrome";
-    else if (ua.includes("Firefox/")) browser = "Firefox";
-    else if (ua.includes("Safari/") && !ua.includes("Chrome")) browser = "Safari";
-
-    let os = "Device";
-    if (ua.includes("CrOS")) os = "ChromeOS";
-    else if (ua.includes("Windows")) os = "Windows";
-    else if (ua.includes("Mac OS")) os = "macOS";
-    else if (ua.includes("Linux")) os = "Linux";
-    else if (ua.includes("Android")) os = "Android";
-    else if (ua.includes("iPhone") || ua.includes("iPad")) os = "iOS";
-
-    return `${browser} on ${os}`;
-  }, []);
+  const browserInfo = React.useMemo(() => describeReportDevice(), []);
 
   // Countdown timer for rate limiting
   React.useEffect(() => {
