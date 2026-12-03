@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T01:22:24.949Z",
-  "totalBytes": 328412648,
+  "generatedAt": "2026-12-03T13:47:53.312Z",
+  "totalBytes": 328575967,
   "files": [
     {
       "url": "/index.html",
@@ -17,7 +17,7 @@
     },
     {
       "url": "/offline-packs.json",
-      "bytes": 21704
+      "bytes": 21979
     },
     {
       "url": "/games/config.json",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-XVB3NGXL.js",
+      "url": "/dist/chunks/ChangelogModal-34AS3ZEV.js",
       "bytes": 16531
     },
     {
@@ -40,7 +40,7 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-4VBHTDED.js",
+      "url": "/dist/chunks/SettingsModal-YG6HC4Z4.js",
       "bytes": 118713
     },
     {
@@ -56,8 +56,8 @@
       "bytes": 1097
     },
     {
-      "url": "/dist/chunks/chunk-5W777TGP.js",
-      "bytes": 164392
+      "url": "/dist/chunks/chunk-5HAU4KK6.js",
+      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
@@ -68,12 +68,8 @@
       "bytes": 713646
     },
     {
-      "url": "/dist/chunks/chunk-LADUZIZT.js",
-      "bytes": 7916
-    },
-    {
-      "url": "/dist/chunks/chunk-RZM5UXVM.js",
-      "bytes": 34361
+      "url": "/dist/chunks/chunk-QDZR3XLJ.js",
+      "bytes": 164392
     },
     {
       "url": "/dist/chunks/chunk-SACOS7XB.js",
@@ -82,6 +78,10 @@
     {
       "url": "/dist/chunks/chunk-USDRW3I2.js",
       "bytes": 4268
+    },
+    {
+      "url": "/dist/chunks/chunk-Y4YVZSC5.js",
+      "bytes": 34361
     },
     {
       "url": "/dist/chunks/chunk-Y6SLVHK3.js",
@@ -169,7 +169,7 @@
     },
     {
       "url": "/games/bf.html",
-      "bytes": 5238
+      "bytes": 5265
     },
     {
       "url": "/games/bl.html",
@@ -249,7 +249,7 @@
     },
     {
       "url": "/games/gd.html",
-      "bytes": 3173
+      "bytes": 163535
     },
     {
       "url": "/games/getaway-shootout.html",
@@ -337,11 +337,11 @@
     },
     {
       "url": "/games/sk.html",
-      "bytes": 12004
+      "bytes": 11675
     },
     {
       "url": "/games/sr.html",
-      "bytes": 1292
+      "bytes": 4276
     },
     {
       "url": "/games/stick-rpg.html",
