@@ -23,7 +23,7 @@ const FIELD_STYLE: React.CSSProperties = {
 };
 
 const SUBMISSION_CATEGORIES = CATEGORY_FILTERS.filter(
-  (category) => !["all", "favorites", "editors", "trending", "buggy", "blocked"].includes(category.id)
+  (category) => !["all", "favorites", "editors", "trending", "quality", "buggy", "blocked"].includes(category.id)
 );
 
 export function GameSubmitModal({ isOpen, onClose }: GameSubmitModalProps) {

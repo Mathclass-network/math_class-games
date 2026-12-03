@@ -453,6 +453,19 @@
         "Stickman"
       ],
       "category": "arcade"
+    },
+    {
+      "name": "Survival Race",
+      "url": "/games/survival-race.html",
+      "description": "Weave a speeding car between oncoming traffic and roadblocks; the longer you stay on the road, the faster it gets.",
+      "tags": [
+        "Driving",
+        "Racing",
+        "Survival",
+        "Arcade",
+        "Reflex"
+      ],
+      "category": "driving"
     }
   ]
 }
