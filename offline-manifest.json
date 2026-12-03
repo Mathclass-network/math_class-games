@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T14:03:36.766Z",
-  "totalBytes": 328587984,
+  "generatedAt": "2026-12-03T22:30:23.372Z",
+  "totalBytes": 328588747,
   "files": [
     {
       "url": "/index.html",
@@ -277,7 +277,7 @@
     },
     {
       "url": "/games/mt.html",
-      "bytes": 1573
+      "bytes": 2336
     },
     {
       "url": "/games/mx3.html",

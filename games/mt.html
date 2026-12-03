@@ -1,39 +1,66 @@
 <!DOCTYPE html>
 <html lang="en-us">
-
 <head>
-    <!-- Umami Analytics -->
-    <script defer src="https://cloud.umami.is/script.js" data-website-id="aa6aa18f-f2d9-4b7f-be91-9fffdc04d89f"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Monster Tracks</title>
+<!--
+  The Monster Tracks build, streamed through this site's /api/mp proxy.
 
-    <!-- Vercel Web Analytics -->
-    <script type="module">
-      try {
-        import('https://cdn.jsdelivr.net/npm/@vercel/analytics@2/dist/index.mjs')
-          .then(m => m.inject())
-          .catch(() => {});
-      } catch (e) {}
-    </script>
+  The page this replaced loaded webapp/source_min.js and webapp/index.js from
+  jsDelivr, but that copy of the engine fetches its data payload from the
+  genizy/google-class GitHub package, which jsDelivr now refuses ("User genizy
+  is blocked"). The progress bar stopped around 80% and the game never started.
 
-	<meta charset="utf-8">
-	<title>Monster Tracks</title>
-	<script type="text/javascript" src="https://cdn.jsdelivr.net/gh/bloxcraft-st/gl-cl-class@23207b238c7c587d12da3cac4233366120ea47c0/monster-tracks/Jump_Gamemonetize.js"></script>
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/bloxcraft-st/gl-cl/monster-tracks/webapp/fancade.css">
+  This page is the game's own page, loading the copy that lives next to the
+  engine build on games.mathpapers.org. <base> keeps its relative paths
+  (webapp/index.js, index.data, webapp/cover.jpg) pointing at the proxied
+  folder, so every file comes from this origin.
+-->
+<base href="/api/mp/monster-tracks/">
+<script type="text/javascript" src="Jump_Gamemonetize.js"></script>
+<link rel="stylesheet" href="webapp/fancade.css">
 </head>
-
-<body>
-	<div id="canvas_border">
-		<div id="play_content" class="middle center">
-			<div class="box">
-				<img src="https://cdn.jsdelivr.net/gh/bloxcraft-st/gl-cl/monster-tracks/webapp/cover.jpg" class="cover">
-				<p class="title">Monster Tracks</p>
-				<p class="author">TGC</p>
-			</div>
-			<progress id="progress" class="loading" value="0" max="100"></progress>
-		</div>
-		<canvas class="emscripten" id="canvas" tabindex="-1"></canvas>
-	</div>
-	<script type="text/javascript" src="https://cdn.jsdelivr.net/gh/bloxcraft-st/gl-cl/monster-tracks/webapp/source_min.js" crossorigin="anonymous"></script>
-	<script type="text/javascript" src="https://cdn.jsdelivr.net/gh/bloxcraft-st/gl-cl/monster-tracks/webapp/index.js" crossorigin="anonymous"></script>
+<body id="body">
+<div id="modal_parent">
+<div id="modal_content">
+<span id="modal_close_button">&times;</span>
+<div id="store_link_modal_content" class="modal_inner"></div>
+<div id="share_file_modal_content" class="modal_inner"></div>
+</div>
+</div>
+<div id="canvas_border" class="emscripten_border">
+<div id="play_content" class="middle center">
+<div class="edge">
+<div class="box">
+<div class="black">
+<img src="webapp/cover.jpg" class="cover">
+<p class="title">Monster Tracks</p>
+<p class="author">TGC</p>
+</div>
+</div>
+</div>
+<div id="progress_or_play">
+<progress id="progress" class="loading" value="0" max="100"></progress>
+</div>
+<p class="description"></p>
+</div>
+<canvas class="emscripten" id="canvas" tabindex="-1"></canvas>
+<div id="gradient"></div>
+<div id="webview_content"></div>
+</div>
+<script type="text/javascript" src="webapp/source_min.js" crossorigin="anonymous"></script>
+<script type="text/javascript" src="webapp/index.js" crossorigin="anonymous"></script>
+<script>
+(function() {
+  const PANIC_KEY = "polytrack_panic_url";
+  const DEFAULT_PANIC = "https://classroom.google.com";
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "]" && !e.metaKey && !e.ctrlKey) {
+      window.location.replace(localStorage.getItem(PANIC_KEY) || DEFAULT_PANIC);
+    }
+  });
+})();
+</script>
 </body>
-
 </html>
