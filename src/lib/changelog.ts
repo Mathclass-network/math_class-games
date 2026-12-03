@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.11";
+export const SITE_VERSION = "1.7.12";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.12",
+    date: "December 2026",
+    title: "A quieter streak chip and a live visit counter",
+    changes: [
+      "The streak chip is only the flame and your day count on every screen; the leftover \"day streak\" wording is gone from its tooltip and label.",
+      "The visit counter in the chat panel re-reads the site total every minute, so it keeps following other visitors while the tab stays open.",
+      "A correction to that chip starts from a clean offline cache, so a returning browser is not left showing the old label.",
+    ],
+  },
   {
     version: "1.7.11",
     date: "December 2026",
