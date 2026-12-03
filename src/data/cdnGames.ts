@@ -218,7 +218,7 @@ export const CDN_GAMES: GameItem[] = [
   {
     id: "cdn-smash-karts",
     name: "Smash Karts",
-    url: "https://hfmanor.com/Smash%20Karts",
+    url: "/games/smash-karts.html",
     description: "Tear around a 3D arena in tiny karts, grab the weapon crates and blast everyone else off the map.",
     tags: ["Action", "3D", "Multiplayer"],
   },

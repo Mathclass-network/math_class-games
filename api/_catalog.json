@@ -5377,11 +5377,14 @@
   {
     "id": "hf-moto-x3m-winter",
     "name": "Moto X3M Winter",
-    "url": "/api/mp/motox3m-winter/index.html",
-    "description": "Get behind the wheel in this free browser driving game — no download needed.",
+    "url": "/games/moto-x3m-winter.html",
+    "description": "Race a motorbike through snowy stunt tracks, loops and saw blades in the winter edition of Moto X3M.",
     "tags": [
       "Driving",
-      "Arcade"
+      "Stunts",
+      "Racing",
+      "Arcade",
+      "Winter"
     ]
   },
   {
@@ -6972,7 +6975,7 @@
   {
     "id": "cdn-smash-karts",
     "name": "Smash Karts",
-    "url": "https://hfmanor.com/Smash%20Karts",
+    "url": "/games/smash-karts.html",
     "description": "Tear around a 3D arena in tiny karts, grab the weapon crates and blast everyone else off the map.",
     "tags": [
       "Action",

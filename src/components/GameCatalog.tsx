@@ -154,6 +154,9 @@ const QUALITY_GAME_IDS = [
   "game-tiny-fishing",
   "polytrack-050",
   "game-survival-race",
+  "game-bottle-flip",
+  "hf-moto-x3m-winter",
+  "cdn-smash-karts",
 ] as const;
 const QUALITY_GAME_ID_SET: ReadonlySet<string> = new Set(QUALITY_GAME_IDS);
 

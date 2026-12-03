@@ -1258,9 +1258,9 @@ export const HFMANOR_GAMES: GameItem[] = [
   {
     id: "hf-moto-x3m-winter",
     name: "Moto X3M Winter",
-    url: "/api/mp/motox3m-winter/index.html",
-    description: "Get behind the wheel in this free browser driving game — no download needed.",
-    tags: ["Driving","Arcade"],
+    url: "/games/moto-x3m-winter.html",
+    description: "Race a motorbike through snowy stunt tracks, loops and saw blades in the winter edition of Moto X3M.",
+    tags: ["Driving","Stunts","Racing","Arcade","Winter"],
   },
   {
     id: "hf-my-rusty-submarine",
