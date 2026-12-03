@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Bottle Flip 3D</title>
 
-<!-- Unity build files, served straight from jsDelivr (no Google Apps Script wrapper) -->
-<script src="https://cdn.jsdelivr.net/gh/Heyayyu/BottleFlip3D@8e333396655a9fca388cf6b79bc28ff9fba5d707/Build/unityloader30.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/greggman/webgl-helpers@06e3d45373af0f3ce8f58b472b61835d9678d23a/examples/unity/TemplateData/UnityProgress.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/greggman/webgl-helpers@06e3d45373af0f3ce8f58b472b61835d9678d23a/examples/unity/TemplateData/style.css">
+<!-- The Unity loader, helper and build all come from jsDelivr through this
+     origin's proxy, so a network that blocks jsDelivr still plays the game. -->
+<script src="/api/proxy/jsd/gh/Heyayyu/BottleFlip3D@8e333396655a9fca388cf6b79bc28ff9fba5d707/Build/unityloader30.js"></script>
+<script src="/api/proxy/jsd/gh/greggman/webgl-helpers@06e3d45373af0f3ce8f58b472b61835d9678d23a/examples/unity/TemplateData/UnityProgress.js"></script>
+<link rel="stylesheet" href="/api/proxy/jsd/gh/greggman/webgl-helpers@06e3d45373af0f3ce8f58b472b61835d9678d23a/examples/unity/TemplateData/style.css">
 
 <script>
   // The build tries to phone home to Unity's cloud config services; stub those out
@@ -67,7 +68,7 @@
   </div>
 
   <script>
-    var BUILD = "https://cdn.jsdelivr.net/gh/Heyayyu/BottleFlip3D@8e333396655a9fca388cf6b79bc28ff9fba5d707/Build";
+    var BUILD = "/api/proxy/jsd/gh/Heyayyu/BottleFlip3D@8e333396655a9fca388cf6b79bc28ff9fba5d707/Build";
     var DESIGN_W = 720, DESIGN_H = 1280;
 
     var gameInstance = UnityLoader.instantiate(

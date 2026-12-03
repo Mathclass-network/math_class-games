@@ -1,115 +1,156 @@
 <!DOCTYPE html>
 <html lang="en-us">
+
 <head>
+
 	<title>Smash Karts</title>
-	<!-- The game's CDN (bunny.net) rejects requests carrying a foreign Referer.
-	     Sending none lets the build and its scripts load from any site. -->
+
+	<!-- Every script, style, image and Unity build file is requested from this
+	     origin's proxy for its CDN, so a network that blocks those hosts still
+	     plays the game. The CDNs (bunny.net) reject requests carrying a foreign
+	     Referer, so this page sends none. -->
 	<meta name="referrer" content="no-referrer">
-	<script src="https://googleusercontent.b-cdn.net/sk/scripts/constants.js"></script>
+
+	<script src="/api/proxy/skc/sk/scripts/constants.js"></script>
+
 	<meta charset="utf-8">
+
 	<meta name="apple-mobile-web-app-title" content="Smash Karts">
+
 	<meta name="apple-mobile-web-app-capable" content="yes">
+
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <script>(function(){var t=(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&!(window.matchMedia&&window.matchMedia('(any-pointer: fine)').matches);var g=window.getDeviceType;Object.defineProperty(window,'getDeviceType',{configurable:true,get:function(){return function(){return t?'mobile':(typeof g==='function'?g():'desktop')}},set:function(v){g=v}});if(!t)return;var p=Object.getPrototypeOf(navigator)||navigator.__proto__,u="Mozilla/5.0 (Linux; Android 13; SM-S901B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Mobile Safari/537.36";function r(o,k,v){try{Object.defineProperty(o,k,{get:function(){return v},configurable:true})}catch(e){}}[navigator,p].forEach(function(o){if(o){r(o,'userAgent',u);r(o,'appVersion',u);r(o,'platform','Linux armv8l');r(o,'vendor','Google Inc.');r(o,'userAgentData',undefined)}});var c;Object.defineProperty(window,'createUnityInstance',{configurable:true,get:function(){return c},set:function(v){if(typeof v==='function'&&!v._h){c=function(C,K,P){return v(C,K,P).then(function(i){if(!i._hm){var s=i.SendMessage;i.SendMessage=function(O,M,A){if(M==='SetEnvironmentData'&&typeof A==='string'){try{var d=JSON.parse(A);d.deviceType='mobile';d.isMobile=true;d.isDesktop=false;A=JSON.stringify(d)}catch(e){}}return s.call(i,O,M,A)};i._hm=true}return i})};c._h=true}else{c=v}}});var m;Object.defineProperty(window,'myGameInstance',{configurable:true,get:function(){return m},set:function(v){if(v&&typeof v.SendMessage==='function'&&!v._hm){var s=v.SendMessage;v.SendMessage=function(O,M,A){if(M==='SetEnvironmentData'&&typeof A==='string'){try{var d=JSON.parse(A);d.deviceType='mobile';d.isMobile=true;d.isDesktop=false;A=JSON.stringify(d)}catch(e){}}return s.call(v,O,M,A)};v._hm=true}m=v}});var y;Object.defineProperty(window,'ysdk',{configurable:true,get:function(){return y},set:function(v){if(v&&!v._h){v._h=true;if(!v.deviceInfo)v.deviceInfo={};v.deviceInfo.type='mobile';v.deviceInfo.isMobile=function(){return true};v.deviceInfo.isDesktop=function(){return false}}y=v}})})();</script>
+
 	<script type="application/ld+json">
+
 		{
 			"@context": "http://schema.org",
 			"@type":"VideoGame",
 			"publisher": "Tall Team",
-			"name":[
-				{
-					"@language":"en",
-					"@value":"Smash Karts"
-				}
-			],
-			"description":[
-				{
-					"@language":"en",
-					"@value":"Smash Karts is a free io Multiplayer Kart Battle Arena game. Drive fast. Fire rockets. Make big explosions."
-				}
-			],
-			"applicationCategory":[
-				"Game"
-			],
-			"operatingSystem":[
-				"WEB"
-			],
-			"genre":[
-				"Car Battle",
-				"Shooter",
-				"Multiplayer"
-			],
+			"name":[{"@language":"en","@value":"Smash Karts"}],
+			"description":[{"@language":"en","@value":"Smash Karts is a free io Multiplayer Kart Battle Arena game. Drive fast. Fire rockets. Make big explosions."}],
+			"applicationCategory":["Game"],
+			"operatingSystem":["WEB"],
+			"genre":["Car Battle","Shooter","Multiplayer"],
 			"url":"https://smashkarts.io/",
 			"image":"images/SmashKartsPoster.jpg",
 			"screenshot":"images/SmashKartsBackground.jpg"
 		}
+
 	</script>
-	<link rel="stylesheet" href="https://googleusercontent.b-cdn.net/sk/css/main.css" />
+
+	<link rel="stylesheet" href="/api/proxy/skc/sk/css/main.css" />
+
 	<meta name="viewport" content="minimal-ui, user-scalable=no, initial-scale=1, maximum-scale=1, width=device-width, viewport-fit=cover" />
-	<script src="https://googleusercontent.b-cdn.net/sk/scripts/ads-init.js"></script>
+
+	<script src="/api/proxy/skc/sk/scripts/ads-init.js"></script>
+
 </head>
+
 <body>
+
 <div id="mainContainer">
+
 	<div id="gameContainer">
+
 		<div id="gameCanvasWrapper">
+
 			<canvas id="gameCanvas"></canvas>
+
 		</div>
+
 		<div id="adContainerLoadingLeft">
 			<div id="smashkarts-io_300x600_2"></div>
 		</div>
+
 		<div id="adContainerMainMenu">
 			<div id="smashkarts-io_300x250"></div>
 			<div id="pw_mainmenu"></div>
 			<div id="pw_mainmenu_dummy" data-pw-desk="med_rect_atf" data-pw-mobi="med_rect_atf"></div>
 		</div>
+
 		<div id="adContainerWin">
 			<div id="smashkarts-io_300x250_2"></div>
 			<div id="pw_roundend"></div>
 		</div>
+
 		<div id="adContainerSpectate">
 			<div id="smashkarts-io_300x250_3"></div>
 		</div>
+
 		<div id="adContainerDeath">
 			<div id="smashkarts-io_728x90-new"></div>
 			<div id="smashkarts-io_320x100"></div>
 			<div id="pw_ondeath"></div>
 		</div>
+
 	</div>
+
 	<div id="pw-video-container">
 		<div id="pw-video-placeholder"></div>
 	</div>
+
 	<div id="preroll"></div>
 	<iframe id="xsolla-iframe"></iframe>
+
 </div>
+
 <div id="loader">
-	<img class="logo" src="https://googleusercontent.b-cdn.net/sk/images/smashkarts.png">
+
+	<img class="logo" src="/api/proxy/skc/sk/images/smashkarts.png">
+
 	<div class="spinner"></div>
+
 	<div class="progress">
 		<div class="full"></div>
 	</div>
+
 </div>
+
 <div id="rotate-landscape">
-	<img src="https://googleusercontent.b-cdn.net/sk/images/r.png" class="center">
+	<img src="/api/proxy/skc/sk/images/r.png" class="center">
 </div>
-<script src="https://www.gstatic.com/firebasejs/9.9.3/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.9.3/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.9.3/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.9.3/firebase-analytics-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.9.3/firebase-functions-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/st39/sdk@main/api.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/main.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/auth.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/startup-data.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/shop.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/cc.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/frame-layout.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/frame-bar.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/house-promo-config.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/house-promo.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/ads-common-logic.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/ads-positioning-logic.js"></script>
-<script src="https://googleusercontent.b-cdn.net/sk/scripts/ads-injector.js"></script>
+
+<script src="/api/proxy/gs/firebasejs/9.9.3/firebase-app-compat.js"></script>
+
+<script src="/api/proxy/gs/firebasejs/9.9.3/firebase-auth-compat.js"></script>
+
+<script src="/api/proxy/gs/firebasejs/9.9.3/firebase-database-compat.js"></script>
+
+<script src="/api/proxy/gs/firebasejs/9.9.3/firebase-analytics-compat.js"></script>
+
+<script src="/api/proxy/gs/firebasejs/9.9.3/firebase-functions-compat.js"></script>
+
+<script src="/api/proxy/jsd/gh/st39/sdk@main/api.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/main.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/auth.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/startup-data.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/shop.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/cc.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/frame-layout.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/frame-bar.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/house-promo-config.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/house-promo.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/ads-common-logic.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/ads-positioning-logic.js"></script>
+
+<script src="/api/proxy/skc/sk/scripts/ads-injector.js"></script>
+
 <script>
+
 // service worker not needed for a standalone copy
 	const firebaseConfig = {
     apiKey: "AIzaSyAdY2qq9083amKDS0R8tn2tjIKQB8mocco",
@@ -120,23 +161,41 @@
     appId: "1:480659433590:web:a01ad1599e963843a0d757",
     measurementId: "G-1W23DRFHK9"
 };
+
 	firebase.initializeApp(firebaseConfig);
+
 	analytics = firebase.analytics();
+
 	gtag('config', 'G-1W23DRFHK9', {'cookie_flags': 'samesite=none;secure'});
+
 	firebaseSetScreen("loading_start");
+
 	firebaseLogEvent("loading_page_start");
+
 	updateAdBlockDetected();
+
 	updateLoadingAdBanner();
+
 	var timerStart = Date.now();
+
 	var sentGameInstanceStartEvent = false;
+
 	var dataFile = "/8c3ec40a2fcba1c9908a77c56e5a4c12.data.br";
+
 	var mobileDataFile = "/2b608ec9e1a6fd2ca9d6f71415623acc.data.br";
+
     var addressableCatalogFilename = "catalog_2026.11.13.14.30.13.json";
+
     var mobileAddressableCatalogFilename = "catalog_2026.11.13.14.31.18.json";
+
 	var usingMobileData = false;
+
 	var loaderFile = "c4ce55f6fd990c1236bc84106eb955bf.loader.js";
+
 	var frameworkFile = "1ab388c3d6837a063eb93bd5d9a789d9.framework.js.br";
+
 	var codeFile = "d7ea880a52a33fe3b1d0e5ab3903f616.wasm.br";
+
 	if(!mobileDataFile.includes("MOBILE_DATA_FILENAME"))
 	{
 		var c = document.createElement("canvas");
@@ -146,29 +205,40 @@
 		{
 			dataFile = mobileDataFile;
 			usingMobileData = true;
+
             if(!mobileAddressableCatalogFilename.includes("MOBILE_ADDRESSABLE_CATALOG_FILENAME"))
             {
                 addressableCatalogFilename = mobileAddressableCatalogFilename;
             }
 		}
 	}
-	const buildUrl = "https://smashkartsgc.b-cdn.net/Build2020New";
+
+	const buildUrl = "/api/proxy/skb/Build2020New";
+
 	const loaderUrl = buildUrl + "/c4ce55f6fd990c1236bc84106eb955bf.loader.js";
+
 	const config = {
 		dataUrl: buildUrl + dataFile,
 		frameworkUrl: buildUrl + "/1ab388c3d6837a063eb93bd5d9a789d9.framework.js.br",
 		codeUrl: buildUrl + "/d7ea880a52a33fe3b1d0e5ab3903f616.wasm.br",
-		streamingAssetsUrl: "https://googleusercontent.b-cdn.net/sk/StreamingAssets",
+		streamingAssetsUrl: "/api/proxy/skc/sk/StreamingAssets",
 		companyName: "TallTeam",
 		productName: "Smash Karts",
 		productVersion: "2.11.2",
 	};
+
 	var mainContainer = document.querySelector("#mainContainer");
+
 	var gameContainer = document.querySelector("#gameContainer");
+
 	var canvas = document.querySelector("#gameCanvas");
+
 	var loadingBar = document.querySelector("#loader");
+
 	var progressBarFull = document.querySelector("#loader .progress .full");
+
 	var rotateLandscape = document.querySelector("#rotate-landscape");
+
 	if (isMobile())
 	{
 		mainContainer.className = "unity-mobile";
@@ -178,15 +248,25 @@
 		rotateLandscape.id = "rotateLandscapeOff";
 		rotateLandscape.style.display = "none";
 	}
+
 	const progress = document.querySelector("#loader .progress");
+
 	progress.style.display = "block";
+
 	progressBarFull.style.width = "0%";
+
 	var script = document.createElement("script");
+
 	script.src = loaderUrl;
+
 	var progressCreateUnityInstance = 0;
+
 	var progressPostCreateUnityInstance = 0;
+
 	var updateProgressInterval = setInterval(updateProgress, 100);
+
 	var gameInstance;
+
 	script.onload = () =>
 	{
 		createUnityInstance(canvas, config, (progress) =>
@@ -209,13 +289,16 @@
 			alert("TT UnityLoader Error" + message);
 		});
 	};
+
 	document.body.appendChild(script);
+
 	function onUnityLoadComplete()
 	{
 		window.unityGame.SendMessage(unityFirebaseGameOjbectName, "SetDisplayAdProvider", displayAdProvider);
 		window.unityGame.SendMessage(unityFirebaseGameOjbectName, "SetVideoAdProvider", videoAdProvider);
 		trySendAdBlockDetectedMessage();
 	}
+
 	function updateProgress()
 	{
 		if (progressCreateUnityInstance > 85)
@@ -224,6 +307,7 @@
 			setProgressWidth();
 		}
 	}
+
 	function setProgressWidth()
 	{
 		if (progressCreateUnityInstance == 100.0)
@@ -246,18 +330,22 @@
 			progressBarFull.style.width = percent + "%";
 		}
 	}
+
 	function setAdinPlaySubIdForABTest(val)
 	{
 		aiptag.subid = val;
 	}
+
 function getAddressableCatalogFilename()
 {
     return addressableCatalogFilename;
 }
+
 function getAddressablesBaseUrl()
 {
-    return "https://smashkartsgc.b-cdn.net/assetbundles/remote/webgl";
+    return "/api/proxy/skb/assetbundles/remote/webgl";
 }
+
 </script>
 <script>
 (function() {
@@ -270,5 +358,7 @@ function getAddressablesBaseUrl()
   });
 })();
 </script>
+
 </body>
+
 </html>

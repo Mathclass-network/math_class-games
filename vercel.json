@@ -318,6 +318,26 @@
       "destination": "https://rawcdn.githack.com/:path*"
     },
     {
+      "source": "/api/proxy/raw/:path*",
+      "destination": "https://raw.githubusercontent.com/:path*"
+    },
+    {
+      "source": "/api/proxy/jsd/:path*",
+      "destination": "https://cdn.jsdelivr.net/:path*"
+    },
+    {
+      "source": "/api/proxy/skc/:path*",
+      "destination": "https://googleusercontent.b-cdn.net/:path*"
+    },
+    {
+      "source": "/api/proxy/skb/:path*",
+      "destination": "https://smashkartsgc.b-cdn.net/:path*"
+    },
+    {
+      "source": "/api/proxy/gs/:path*",
+      "destination": "https://www.gstatic.com/:path*"
+    },
+    {
       "source": "/api/proxy/ogc/d/:path*",
       "destination": "https://cloud.onlinegames.io/games/2025/unity4/dublix/:path*"
     },

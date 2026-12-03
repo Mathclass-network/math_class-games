@@ -8,6 +8,13 @@ const PROXY_ORIGINS = {
   og: "https://www.onlinegames.io",
   ogc: "https://cloud.onlinegames.io",
   gh: "https://rawcdn.githack.com",
+  // The four shelf games load their Unity builds from hosts a school filter can
+  // block, so every file is requested from this origin instead.
+  raw: "https://raw.githubusercontent.com",
+  jsd: "https://cdn.jsdelivr.net",
+  skc: "https://googleusercontent.b-cdn.net",
+  skb: "https://smashkartsgc.b-cdn.net",
+  gs: "https://www.gstatic.com",
 };
 
 // Short names for the quality games that live off-site. The browser only ever
@@ -101,10 +108,11 @@ function withCors(response, cacheControl = "no-store") {
   return new Response(response.body, { status: response.status, headers });
 }
 
-function forwardedRequest(request, target, extraHeaders = {}) {
+function forwardedRequest(request, target, extraHeaders = {}, dropHeaders = []) {
   const headers = new Headers(request.headers);
   headers.delete("host");
   headers.delete("content-length");
+  for (const name of dropHeaders) headers.delete(name);
   for (const [key, value] of Object.entries(extraHeaders)) headers.set(key, value);
   const body = request.method === "GET" || request.method === "HEAD" ? undefined : request.body;
   return new Request(target, {
@@ -134,10 +142,15 @@ function aliasedExternalPath(network, path) {
 }
 
 async function proxyExternalGame(request, pathname) {
-  const match = pathname.match(/^\/api\/proxy\/(ogc|og|gh)(\/.*)$/);
+  const match = pathname.match(/^\/api\/proxy\/(ogc|og|raw|jsd|skc|skb|gs|gh)(\/.*)$/);
   if (!match || match[2].includes("..")) return null;
-  const target = `${PROXY_ORIGINS[match[1]]}${aliasedExternalPath(match[1], match[2])}${new URL(request.url).search}`;
-  return fetch(forwardedRequest(request, target));
+  const network = match[1];
+  // The Smash Karts CDNs sit behind bunny.net, which rejects a request that
+  // carries a foreign Referer. The game page sends no referrer, and the Worker
+  // drops it too, so both fetch paths look like a direct visit to the CDN.
+  const dropHeaders = network === "skc" || network === "skb" ? ["referer"] : [];
+  const target = `${PROXY_ORIGINS[network]}${aliasedExternalPath(network, match[2])}${new URL(request.url).search}`;
+  return fetch(forwardedRequest(request, target, {}, dropHeaders));
 }
 
 function normalizeEmojiList(entries) {
@@ -307,7 +320,7 @@ export default {
       if (proxied) return proxied;
     }
     if (pathname.startsWith("/api/proxy/ads/")) return proxyAdScript(request, pathname);
-    if (pathname.startsWith("/api/proxy/og/") || pathname.startsWith("/api/proxy/ogc/") || pathname.startsWith("/api/proxy/gh/")) return proxyExternalGame(request, pathname);
+    if (pathname.startsWith("/api/proxy/og/") || pathname.startsWith("/api/proxy/ogc/") || pathname.startsWith("/api/proxy/gh/") || pathname.startsWith("/api/proxy/raw/") || pathname.startsWith("/api/proxy/jsd/") || pathname.startsWith("/api/proxy/skc/") || pathname.startsWith("/api/proxy/skb/") || pathname.startsWith("/api/proxy/gs/")) return proxyExternalGame(request, pathname);
 
     return htmlAsset(request, env);
   },
