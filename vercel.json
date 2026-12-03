@@ -262,8 +262,64 @@
       "destination": "https://n6wxm.com/:path*"
     },
     {
+      "source": "/api/g/sl",
+      "destination": "https://slope.benlaunches.icu/"
+    },
+    {
+      "source": "/api/g/sl/",
+      "destination": "https://slope.benlaunches.icu/"
+    },
+    {
+      "source": "/api/g/sl/:path*",
+      "destination": "https://slope.benlaunches.icu/:path*"
+    },
+    {
+      "source": "/api/g/sls",
+      "destination": "https://super.benlaunches.icu/"
+    },
+    {
+      "source": "/api/g/sls/",
+      "destination": "https://super.benlaunches.icu/"
+    },
+    {
+      "source": "/api/g/sls/:path*",
+      "destination": "https://super.benlaunches.icu/:path*"
+    },
+    {
+      "source": "/api/g/bl",
+      "destination": "https://bitlife.benlaunches.icu/"
+    },
+    {
+      "source": "/api/g/bl/",
+      "destination": "https://bitlife.benlaunches.icu/"
+    },
+    {
+      "source": "/api/g/bl/:path*",
+      "destination": "https://bitlife.benlaunches.icu/:path*"
+    },
+    {
+      "source": "/api/g/sr",
+      "destination": "https://html5.gamemonetize.co/9km7avlf26r9se5gam8028uq4p6drmx1/"
+    },
+    {
+      "source": "/api/g/sr/",
+      "destination": "https://html5.gamemonetize.co/9km7avlf26r9se5gam8028uq4p6drmx1/"
+    },
+    {
+      "source": "/api/g/sr/:path*",
+      "destination": "https://html5.gamemonetize.co/9km7avlf26r9se5gam8028uq4p6drmx1/:path*"
+    },
+    {
       "source": "/api/proxy/og/:path*",
       "destination": "https://www.onlinegames.io/:path*"
+    },
+    {
+      "source": "/api/proxy/gh/:path*",
+      "destination": "https://rawcdn.githack.com/:path*"
+    },
+    {
+      "source": "/api/proxy/ogc/d/:path*",
+      "destination": "https://cloud.onlinegames.io/games/2025/unity4/dublix/:path*"
     },
     {
       "source": "/api/proxy/ogc/:path*",

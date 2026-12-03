@@ -23,6 +23,9 @@ const UPSTREAM_HEADERS = {
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
 };
 
+// Short names for folders whose own name was the game's title.
+const PATH_ALIASES = { vx: "vex5" };
+
 const PASS_THROUGH = [
   "content-type",
   "content-length",
@@ -53,6 +56,9 @@ function upstreamPath(req) {
     });
 
   if (!segments.length || segments.some((segment) => segment === null)) return null;
+
+  const alias = PATH_ALIASES[decodeURIComponent(segments[0])];
+  if (alias) segments[0] = encodeURIComponent(alias);
   return `/${segments.join("/")}${search}`;
 }
 
