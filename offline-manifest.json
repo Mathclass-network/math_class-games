@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T00:22:44.611Z",
-  "totalBytes": 341618004,
+  "generatedAt": "2026-12-03T00:25:35.610Z",
+  "totalBytes": 328229191,
   "files": [
     {
       "url": "/index.html",
@@ -17,7 +17,7 @@
     },
     {
       "url": "/offline-packs.json",
-      "bytes": 21936
+      "bytes": 21873
     },
     {
       "url": "/games/config.json",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-3OO3X7EQ.js",
+      "url": "/dist/chunks/ChangelogModal-AROMXWIB.js",
       "bytes": 16531
     },
     {
@@ -40,12 +40,16 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-2PP5ZNSJ.js",
+      "url": "/dist/chunks/SettingsModal-RSL4N7HL.js",
       "bytes": 118719
     },
     {
       "url": "/dist/chunks/chunk-44T34U4P.js",
       "bytes": 20188
+    },
+    {
+      "url": "/dist/chunks/chunk-4TGWZSSS.js",
+      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-4TTQBVAU.js",
@@ -60,20 +64,12 @@
       "bytes": 59479
     },
     {
-      "url": "/dist/chunks/chunk-7KSYOKQA.js",
-      "bytes": 164392
-    },
-    {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
       "bytes": 95
     },
     {
-      "url": "/dist/chunks/chunk-BXGH37IW.js",
+      "url": "/dist/chunks/chunk-F3SAYPX7.js",
       "bytes": 34361
-    },
-    {
-      "url": "/dist/chunks/chunk-EHKVP46I.js",
-      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
@@ -86,6 +82,10 @@
     {
       "url": "/dist/chunks/chunk-Y6SLVHK3.js",
       "bytes": 544
+    },
+    {
+      "url": "/dist/chunks/chunk-YM7IBRSB.js",
+      "bytes": 164392
     },
     {
       "url": "/dist/chunks/chunk-ZRIRO3HF.js",
@@ -248,12 +248,8 @@
       "bytes": 4341906
     },
     {
-      "url": "/games/geometry-dash/index.html",
-      "bytes": 13390663
-    },
-    {
       "url": "/games/geometry-dash.html",
-      "bytes": 1273
+      "bytes": 3186
     },
     {
       "url": "/games/getaway-shootout.html",
