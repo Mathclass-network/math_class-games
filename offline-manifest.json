@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T00:05:55.570Z",
-  "totalBytes": 341613848,
+  "generatedAt": "2026-12-03T00:09:37.452Z",
+  "totalBytes": 341616655,
   "files": [
     {
       "url": "/index.html",
@@ -13,11 +13,11 @@
     },
     {
       "url": "/catalog.json",
-      "bytes": 532049
+      "bytes": 532082
     },
     {
       "url": "/offline-packs.json",
-      "bytes": 21562
+      "bytes": 21881
     },
     {
       "url": "/games/config.json",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-PAHFO7BJ.js",
+      "url": "/dist/chunks/ChangelogModal-JYB7N42Q.js",
       "bytes": 16531
     },
     {
@@ -40,7 +40,7 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-BQMFTI23.js",
+      "url": "/dist/chunks/SettingsModal-RMZHV5YC.js",
       "bytes": 118719
     },
     {
@@ -56,12 +56,12 @@
       "bytes": 1876
     },
     {
-      "url": "/dist/chunks/chunk-5TUHKOWB.js",
-      "bytes": 164392
-    },
-    {
       "url": "/dist/chunks/chunk-7FCVD6PU.js",
       "bytes": 59479
+    },
+    {
+      "url": "/dist/chunks/chunk-7QJXWSSD.js",
+      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
@@ -72,12 +72,8 @@
       "bytes": 713646
     },
     {
-      "url": "/dist/chunks/chunk-OPKEHMBU.js",
-      "bytes": 34361
-    },
-    {
-      "url": "/dist/chunks/chunk-OTYNXGUQ.js",
-      "bytes": 7916
+      "url": "/dist/chunks/chunk-RWK23FYO.js",
+      "bytes": 164392
     },
     {
       "url": "/dist/chunks/chunk-WIOAAJ2Q.js",
@@ -86,6 +82,10 @@
     {
       "url": "/dist/chunks/chunk-Y6SLVHK3.js",
       "bytes": 544
+    },
+    {
+      "url": "/dist/chunks/chunk-ZGG4P3RM.js",
+      "bytes": 34361
     },
     {
       "url": "/dist/chunks/chunk-ZRIRO3HF.js",
@@ -105,7 +105,7 @@
     },
     {
       "url": "/dist/home.bundle.js",
-      "bytes": 952324
+      "bytes": 952382
     },
     {
       "url": "/dist/styles.css",
@@ -280,6 +280,10 @@
       "bytes": 1573
     },
     {
+      "url": "/games/moto-x3m-winter.html",
+      "bytes": 1203
+    },
+    {
       "url": "/games/moto-x3m.html",
       "bytes": 11676407
     },
@@ -326,6 +330,10 @@
     {
       "url": "/games/ruffle/ruffle.js",
       "bytes": 465885
+    },
+    {
+      "url": "/games/smash-karts.html",
+      "bytes": 1194
     },
     {
       "url": "/games/stick-rpg.html",
