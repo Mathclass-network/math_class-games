@@ -191,9 +191,17 @@ export async function maybeNotifyNewGames(
   games: { id: string; name: string }[] = []
 ): Promise<boolean> {
   const added = collectNewGames(games);
+  // The worker needs the version this device has seen so its background check
+  // only announces a real change. It is told on every visit, so enabling alerts
+  // later never replays an update the visitor has already seen.
+  if (isNotificationsEnabled()) void syncBackgroundBaseline(games);
   if (added.length === 0) return false;
   if (!isNotificationsEnabled()) return false;
   if (!notificationsSupported() || Notification.permission !== "granted") return false;
+
+  // Keep the check that runs without a hub tab registered, even for someone
+  // who turned alerts on before this build.
+  void startBackgroundNotifications();
 
   const names = added.slice(0, 3).map((game) => game.name);
   const rest = added.length - names.length;
@@ -207,4 +215,99 @@ export async function maybeNotifyNewGames(
     body,
     `polytrack-new-games-${added.map((game) => game.id).slice(0, 5).join("-")}`
   );
+}
+
+// ---------------------------------------------------------------------------
+// Background delivery
+//
+// A page can only check for updates while its tab is open. The notification
+// service worker can be woken by the browser on its own, so the same version
+// check is also registered there as a periodic background sync task: an installed
+// hub keeps receiving "update ready" alerts with no tab on the site. The page
+// hands the worker the version and games it has already seen, so only a real
+// change is announced.
+// ---------------------------------------------------------------------------
+
+export const BACKGROUND_SYNC_TAG = "polytrack-updates";
+
+// Chrome wakes the task on its own schedule, no more often than this.
+const BACKGROUND_SYNC_MIN_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
+interface PeriodicSyncManager {
+  register(tag: string, options?: { minInterval?: number }): Promise<void>;
+  unregister(tag: string): Promise<void>;
+  getTags(): Promise<string[]>;
+}
+
+function periodicSyncOf(registration: ServiceWorkerRegistration | null) {
+  if (!registration) return null;
+  const manager = (registration as ServiceWorkerRegistration & {
+    periodicSync?: PeriodicSyncManager;
+  }).periodicSync;
+  return manager ?? null;
+}
+
+/** Waits for the notification worker to activate, so a message is not lost. */
+async function activeNotificationWorker(): Promise<ServiceWorker | null> {
+  const registration = await notificationWorker();
+  if (!registration) return null;
+  if (registration.active) return registration.active;
+
+  const pending = registration.installing ?? registration.waiting;
+  if (!pending) return null;
+  return new Promise((resolve) => {
+    const finish = () => resolve(registration.active ?? null);
+    pending.addEventListener("statechange", () => {
+      if (pending.state === "activated") finish();
+    });
+    // A worker that was already activated between the two reads still counts.
+    window.setTimeout(finish, 3000);
+  });
+}
+
+/** Tells the worker which version and games this device has already seen. */
+export async function syncBackgroundBaseline(
+  games: { id: string }[] = [],
+  version: string = SITE_VERSION
+): Promise<void> {
+  const worker = await activeNotificationWorker();
+  if (!worker) return;
+  try {
+    worker.postMessage({
+      type: "polytrack:notification-baseline",
+      version,
+      gameIds: games.slice(0, 2000).map((game) => game.id),
+    });
+  } catch {
+    // Losing the baseline only means the next background run stores it again.
+  }
+}
+
+/**
+ * Registers the background check that runs without a hub tab. Resolves false
+ * when the browser has no periodic background sync (Safari and Firefox do not);
+ * the page-level checks still run on every visit.
+ */
+export async function startBackgroundNotifications(): Promise<boolean> {
+  const manager = periodicSyncOf(await notificationWorker());
+  if (!manager) return false;
+  try {
+    const tags = await manager.getTags();
+    if (!tags.includes(BACKGROUND_SYNC_TAG)) {
+      await manager.register(BACKGROUND_SYNC_TAG, {
+        minInterval: BACKGROUND_SYNC_MIN_INTERVAL_MS,
+      });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function stopBackgroundNotifications(): Promise<void> {
+  const manager = periodicSyncOf(await notificationWorker());
+  if (!manager) return;
+  try {
+    await manager.unregister(BACKGROUND_SYNC_TAG);
+  } catch {}
 }

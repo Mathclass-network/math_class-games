@@ -71,7 +71,7 @@ import {
   type BackgroundConfig,
 } from "./lib/backgroundTheme";
 import { LAST_UPDATED_ISO } from "./lib/lastUpdated";
-import { loadSiteMeta, type SiteMeta } from "./lib/siteMeta";
+import { BUG_REPORT_FORM_URL, loadSiteMeta, type SiteMeta } from "./lib/siteMeta";
 import { maybeNotifyNewGames, notifySiteUpdate } from "./lib/gameNotifications";
 import { initOfflineMode } from "./lib/offlineCache";
 import { canInstall, isInstalled, onInstallAvailabilityChange, promptInstall } from "./lib/pwaInstall";
@@ -172,9 +172,6 @@ const REFERRAL_NUDGE_EVERY_VISITS = 4;
 const REFERRAL_NUDGE_GAP_MS = 2 * 24 * 60 * 60 * 1000;
 // The bug report has its own shareable address, so /bug can be sent to anyone.
 const BUG_REPORT_PATH = "/bug";
-// Tablets send bug reports to this form in a new tab, so the form stays open
-// beside the page it is about.
-const BUG_REPORT_FORM_URL = "https://forms.gle/VwegAyC9aj9rFTkq8";
 
 function bugReportOpenFromUrl() {
   try {

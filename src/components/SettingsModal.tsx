@@ -27,6 +27,8 @@ import {
   requestNotificationPermission,
   setNotificationsEnabled,
   showNewGameNotification,
+  startBackgroundNotifications,
+  stopBackgroundNotifications,
 } from "@/lib/gameNotifications";
 import type { TabCloakSettings } from "@/lib/tabCloak";
 import { formatLastUpdated, LAST_UPDATED_ISO } from "@/lib/lastUpdated";
@@ -805,6 +807,7 @@ export function SettingsModal({
     if (notificationsOn) {
       setNotificationsEnabled(false);
       setNotificationsOn(false);
+      void stopBackgroundNotifications();
       setNotificationError("");
       setNotificationNotice("New game alerts turned off for this browser.");
       return;
@@ -822,6 +825,8 @@ export function SettingsModal({
     if (result === "granted") {
       setNotificationsEnabled(true);
       setNotificationsOn(true);
+      // The background check reaches the visitor with the hub closed too.
+      void startBackgroundNotifications();
       setNotificationError("");
       const sent = await showNewGameNotification();
       setNotificationNotice(
@@ -2758,7 +2763,7 @@ export function SettingsModal({
           <p className="text-[11px] leading-normal text-zinc-500">
             {permission === "denied"
               ? "Your browser is blocking notifications for this site. Re-allow them in the site settings next to the address bar."
-              : "Alerts are sent once per new version of the site. Settings are stored on this device only."}
+              : "Alerts are sent once per new version of the site. Install the hub to keep getting them while it is closed; settings stay on this device."}
           </p>
         </section>
         </div>

@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.10";
+export const SITE_VERSION = "1.7.11";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,18 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.11",
+    date: "December 2026",
+    title: "Correct covers, alerts with the hub closed and a feedback link",
+    changes: [
+      "Cookie Clicker and BitLife now use their own key art: the web game's title art and the official BitLife logo, so neither card shows unrelated art.",
+      "The offline copy starts from a clean cache on this release, so a cover corrected here is never served from an older cached copy.",
+      "New game and update alerts keep arriving when math_games is not open: an installed hub runs a background version check that the browser wakes on its own.",
+      "The chat's GIF bar gained a small bug and feature button that opens the feedback form in a new tab.",
+      "The Bitlife card, which had no cover and fell back to a broken live capture, now uses the same artwork as BitLife Simulator.",
+    ],
+  },
   {
     version: "1.7.10",
     date: "December 2026",
