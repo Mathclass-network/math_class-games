@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T00:17:48.234Z",
-  "totalBytes": 341616676,
+  "generatedAt": "2026-12-03T00:22:44.611Z",
+  "totalBytes": 341618004,
   "files": [
     {
       "url": "/index.html",
@@ -17,7 +17,7 @@
     },
     {
       "url": "/offline-packs.json",
-      "bytes": 21881
+      "bytes": 21936
     },
     {
       "url": "/games/config.json",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-MXZXU5W3.js",
+      "url": "/dist/chunks/ChangelogModal-3OO3X7EQ.js",
       "bytes": 16531
     },
     {
@@ -40,16 +40,8 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-HYPB5BRO.js",
+      "url": "/dist/chunks/SettingsModal-2PP5ZNSJ.js",
       "bytes": 118719
-    },
-    {
-      "url": "/dist/chunks/chunk-2RO2FGF5.js",
-      "bytes": 164392
-    },
-    {
-      "url": "/dist/chunks/chunk-43CNBUNI.js",
-      "bytes": 34361
     },
     {
       "url": "/dist/chunks/chunk-44T34U4P.js",
@@ -68,8 +60,20 @@
       "bytes": 59479
     },
     {
+      "url": "/dist/chunks/chunk-7KSYOKQA.js",
+      "bytes": 164392
+    },
+    {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
       "bytes": 95
+    },
+    {
+      "url": "/dist/chunks/chunk-BXGH37IW.js",
+      "bytes": 34361
+    },
+    {
+      "url": "/dist/chunks/chunk-EHKVP46I.js",
+      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
@@ -78,10 +82,6 @@
     {
       "url": "/dist/chunks/chunk-WIOAAJ2Q.js",
       "bytes": 4268
-    },
-    {
-      "url": "/dist/chunks/chunk-X7XSENSH.js",
-      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-Y6SLVHK3.js",
@@ -248,8 +248,12 @@
       "bytes": 4341906
     },
     {
-      "url": "/games/geometry-dash.html",
+      "url": "/games/geometry-dash/index.html",
       "bytes": 13390663
+    },
+    {
+      "url": "/games/geometry-dash.html",
+      "bytes": 1273
     },
     {
       "url": "/games/getaway-shootout.html",
