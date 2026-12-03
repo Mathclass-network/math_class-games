@@ -1214,8 +1214,8 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => openSettings("streak")}
-                  title="Open your daily streak"
-                  aria-label={`${streak.current}-day streak, open streak details`}
+                  title="Open streak details"
+                  aria-label={`${streak.current} ${streak.current === 1 ? "day" : "days"}, open streak details`}
                   aria-haspopup="dialog"
                   style={ICON_BUTTON_STYLE}
                   className="hidden h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 text-[11px] font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 active:scale-[0.98] md:inline-flex lg:h-9 lg:gap-1.5 lg:px-2.5 lg:text-xs"

@@ -20,15 +20,15 @@ try {
 // Offline copy
 // ---------------------------------------------------------------------------
 
-const SW_VERSION = "1.7.11";
+const SW_VERSION = "1.7.12";
 // The cache version is part of the name so a release that fixes artwork starts
 // from a clean copy. Before this, a returning visitor kept the cached cover of a
 // game that had since been corrected, and saw the old, wrong art every time.
-const OFFLINE_CACHE = "polytrack-offline-v2";
-const OFFLINE_META_CACHE = "polytrack-offline-meta-v2";
+const OFFLINE_CACHE = "polytrack-offline-v3";
+const OFFLINE_META_CACHE = "polytrack-offline-meta-v3";
 // Per-game packs downloaded from Settings live in their own cache so one game
 // can be removed without touching the full offline copy.
-const GAME_PACK_CACHE = "polytrack-game-packs-v2";
+const GAME_PACK_CACHE = "polytrack-game-packs-v3";
 const OFFLINE_CONFIG_URL = "/__polytrack_offline_config__";
 const OFFLINE_MANIFEST_URL = "/offline-manifest.json";
 const REMOTE_CACHE_HOSTS = ["cdn.tailwindcss.com", "fonts.googleapis.com", "fonts.gstatic.com"];

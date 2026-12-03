@@ -36,7 +36,9 @@ interface DownloadedPack {
   downloadedAt: number;
 }
 
-export const GAME_PACK_CACHE = "polytrack-game-packs-v1";
+// Must match sw.js, which serves a downloaded pack before the network and
+// deletes every other pack cache on activate.
+export const GAME_PACK_CACHE = "polytrack-game-packs-v3";
 export const PACKS_URL = "/offline-packs.json";
 const STORAGE_KEY = "polytrack_game_packs";
 const PACKS_CACHE_KEY = "polytrack_offline_packs_cache";

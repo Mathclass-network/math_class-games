@@ -210,6 +210,20 @@ export async function recordPageView(): Promise<number> {
 }
 
 /**
+ * Reads the total page views without counting this load as another visit, so
+ * an open tab can follow the number every minute without inflating it.
+ */
+export async function loadPageViews(): Promise<number> {
+  const response = await hubRequest(`/views`, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("View counter unavailable");
+  const data = await response.json();
+  return Number(data.total || 0);
+}
+
+/**
  * Posts this tab's heartbeat and returns how many people are on the site now.
  * The hub counts every session that pinged inside its presence window.
  */

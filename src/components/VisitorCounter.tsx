@@ -1,5 +1,9 @@
 import * as React from "react";
-import { recordPageView } from "@/lib/hubApi";
+import { loadPageViews, recordPageView } from "@/lib/hubApi";
+
+// The chip re-reads the total once a minute, so an open tab follows other
+// visitors without sending a heartbeat or counting another visit.
+const VIEW_REFRESH_MS = 60_000;
 
 // Seven-segment layout: each entry is a 7-bit mask, one bit per segment in SEGMENT_PATHS order.
 const SEGMENT_MAP: number[] = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
@@ -39,9 +43,17 @@ function SegmentDigit({ digit }: { digit: number }) {
 
 function NumberTicker({ end }: { end: number }) {
   const [value, setValue] = React.useState(0);
+  // A refresh ticks from the number on screen, not back up from zero.
+  const rendered = React.useRef(0);
 
   React.useEffect(() => {
+    const from = rendered.current;
+    if (from === end) {
+      setValue(end);
+      return;
+    }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      rendered.current = end;
       setValue(end);
       return;
     }
@@ -53,7 +65,9 @@ function NumberTicker({ end }: { end: number }) {
     const animate = (now: number) => {
       const progress = Math.min((now - started) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(end * eased);
+      const next = from + (end - from) * eased;
+      rendered.current = next;
+      setValue(next);
       if (progress < 1) frame = requestAnimationFrame(animate);
     };
 
@@ -86,12 +100,30 @@ export function VisitorCounter() {
   const [offline, setOffline] = React.useState(false);
 
   React.useEffect(() => {
+    let cancelled = false;
     recordPageView()
-      .then((total) => setCount(total))
+      .then((total) => {
+        if (!cancelled) setCount(total);
+      })
       .catch(() => {
+        if (cancelled) return;
         setOffline(true);
         setCount(Number(sessionStorage.getItem("polytrack_last_view_count") || 1));
       });
+
+    const refresh = window.setInterval(() => {
+      if (document.visibilityState === "hidden") return;
+      loadPageViews()
+        .then((total) => {
+          if (!cancelled) setCount(total);
+        })
+        .catch(() => {});
+    }, VIEW_REFRESH_MS);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(refresh);
+    };
   }, []);
 
   React.useEffect(() => {
