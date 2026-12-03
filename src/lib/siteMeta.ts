@@ -11,6 +11,10 @@ export const DEFAULT_BUILT_BY = "SS";
 // beside the page it is about.
 export const BUG_REPORT_FORM_URL = "https://forms.gle/VwegAyC9aj9rFTkq8";
 
+// The report button in the game launcher opens this form straight away, so a
+// broken game can be reported without leaving the game running behind it.
+export const IN_GAME_REPORT_FORM_URL = "https://forms.gle/oCdrtduTA3EebarE7";
+
 export interface SiteMeta {
   // Display text for the footer's "Updated …" line.
   updatedAt: string;
