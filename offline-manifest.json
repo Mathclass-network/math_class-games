@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T00:27:59.328Z",
-  "totalBytes": 328233139,
+  "generatedAt": "2026-12-03T00:29:17.573Z",
+  "totalBytes": 328243797,
   "files": [
     {
       "url": "/index.html",
@@ -17,7 +17,7 @@
     },
     {
       "url": "/offline-packs.json",
-      "bytes": 21873
+      "bytes": 21721
     },
     {
       "url": "/games/config.json",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-B2TV3P46.js",
+      "url": "/dist/chunks/ChangelogModal-36XGIZNM.js",
       "bytes": 16531
     },
     {
@@ -40,7 +40,7 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-OFBY3O2L.js",
+      "url": "/dist/chunks/SettingsModal-IVF2FUIF.js",
       "bytes": 118719
     },
     {
@@ -60,23 +60,23 @@
       "bytes": 59479
     },
     {
-      "url": "/dist/chunks/chunk-B6GKPDPT.js",
+      "url": "/dist/chunks/chunk-B7OAR6QT.js",
+      "bytes": 95
+    },
+    {
+      "url": "/dist/chunks/chunk-CV7FQWMT.js",
       "bytes": 7916
     },
     {
-      "url": "/dist/chunks/chunk-B7OAR6QT.js",
-      "bytes": 95
+      "url": "/dist/chunks/chunk-GICGZUQN.js",
+      "bytes": 164392
     },
     {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
       "bytes": 713646
     },
     {
-      "url": "/dist/chunks/chunk-IFQ65AXJ.js",
-      "bytes": 164392
-    },
-    {
-      "url": "/dist/chunks/chunk-SANWXJIE.js",
+      "url": "/dist/chunks/chunk-TPJRJUKU.js",
       "bytes": 34361
     },
     {
@@ -333,7 +333,7 @@
     },
     {
       "url": "/games/smash-karts.html",
-      "bytes": 1194
+      "bytes": 12004
     },
     {
       "url": "/games/stick-rpg.html",
