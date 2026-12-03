@@ -4,7 +4,7 @@
     {
       "subdomain": "bitlife",
       "name": "BitLife",
-      "url": "https://bitlife.benlaunches.icu",
+      "url": "/games/bl.html",
       "category": "casual"
     },
     {
@@ -17,14 +17,14 @@
     {
       "subdomain": "run3",
       "name": "Run 3",
-      "url": "/games/clrun3.html",
+      "url": "/games/r3.html",
       "description": "Jump around space and explore cosmic tunnels.",
       "category": "arcade"
     },
     {
       "subdomain": "awsome-tanks",
       "name": "Awesome Tanks",
-      "url": "/games/awsome-tanks.html",
+      "url": "/games/at.html",
       "description": "Use a tank, upgrade weapons, and destroy enemy bases.",
       "category": "action"
     },
@@ -38,7 +38,7 @@
     {
       "subdomain": "retro-bowl",
       "name": "Retro Bowl",
-      "url": "/games/retro-bowl.html",
+      "url": "/games/rb.html",
       "description": "Call plays on offense, manage your roster, and win the championship in this retro football sim.",
       "category": "sports",
       "editorsPick": true
@@ -46,7 +46,7 @@
     {
       "subdomain": "drive-mad",
       "name": "Drive Mad",
-      "url": "/games/drive-mad.html",
+      "url": "/games/dm.html",
       "description": "Navigate wild 3D obstacle courses balancing throttle, stunts, and vehicle physics.",
       "category": "driving",
       "editorsPick": true
@@ -54,7 +54,7 @@
     {
       "subdomain": "monster-track",
       "name": "Monster Track",
-      "url": "https://monster.benlaunches.icu/",
+      "url": "/games/mt.html",
       "description": "Take a monster truck through off-road courses.",
       "category": "driving"
     },
@@ -68,21 +68,21 @@
     {
       "subdomain": "super",
       "name": "Super Liquid Soccer",
-      "url": "https://super.benlaunches.icu/",
+      "url": "/api/g/sls/",
       "description": "Boot wobbling ragdoll players around a chaotic physics pitch and score wild goals in this two-player soccer brawler.",
       "category": "sports"
     },
     {
       "subdomain": "moto-x3m",
       "name": "Moto X3M",
-      "url": "/games/moto-x3m.html",
+      "url": "/games/mx3.html",
       "description": "Race your motorbike through hazardous stunt tracks, loops, and explosive obstacles.",
       "category": "driving"
     },
     {
       "subdomain": "drift-boss",
       "name": "Drift Boss",
-      "url": "/games/drift-boss.html",
+      "url": "/games/db.html",
       "description": "Time one-touch drifts around hairpin corners along narrow sky-high roadways.",
       "category": "driving"
     },
@@ -96,7 +96,7 @@
     {
       "subdomain": "ovo",
       "name": "OvO",
-      "url": "/games/ovo.html",
+      "url": "/games/ov.html",
       "description": "Fast-paced parkour speedrunning platformer: slide, dive, and wall-jump through puzzle stages.",
       "category": "arcade"
     },
@@ -131,14 +131,14 @@
     {
       "subdomain": "tiny-fishing",
       "name": "Tiny Fishing",
-      "url": "/games/tiny-fishing.html",
+      "url": "/games/tf.html",
       "description": "Cast your hook deep into the lake, catch rare fish, and upgrade your gear for bigger catches.",
       "category": "casual"
     },
     {
       "subdomain": "cookie",
       "name": "Cookie Clicker",
-      "url": "/games/cookie-clicker.html",
+      "url": "/games/cc.html",
       "description": "Bake cookies, hire grandmas, and build an astronomical cookie empire.",
       "category": "casual",
       "editorsPick": true
@@ -311,7 +311,7 @@
     },
     {
       "name": "Geometry Dash",
-      "url": "/games/geometry-dash.html",
+      "url": "/games/gd.html",
       "description": "Jump, fly, and flip your way through dangerous geometric passages and spiky obstacles to the beat.",
       "tags": [
         "Arcade",
@@ -429,7 +429,7 @@
     },
     {
       "name": "Duck Life 5: Treasure Hunt",
-      "url": "/games/duck-life-5.html",
+      "url": "/games/dl5.html",
       "description": "Set sail for treasure island, train your duck's running, flying, and swimming skills, and race rivals to the loot.",
       "tags": [
         "Flash",
@@ -456,7 +456,7 @@
     },
     {
       "name": "Survival Race",
-      "url": "/games/survival-race.html",
+      "url": "/games/sr.html",
       "description": "Race a car around a collapsing hexagonal arena, dodge the falling tiles, and knock rival drivers into the hazards to be the last one standing.",
       "tags": [
         "Driving",
@@ -469,7 +469,7 @@
     },
     {
       "name": "Bottle Flip",
-      "url": "/games/bottle-flip.html",
+      "url": "/games/bf.html",
       "description": "Flip a bottle off the table and land it upright: time every tap, clear the platforms, and keep the streak going.",
       "tags": [
         "Casual",

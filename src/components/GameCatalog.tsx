@@ -5,7 +5,7 @@ import { loadBuggyGameIds, onBuggyGamesChange, saveBuggyGameIds } from "@/lib/bu
 import { loadVerifiedGameIds, onVerifiedGamesChange, saveVerifiedGameIds } from "@/lib/verifiedGames";
 import { loadNotMobileGameIds, onNotMobileGamesChange, saveNotMobileGameIds } from "@/lib/notMobileGames";
 import { loadBlockedGameIds, onBlockedGamesChange, saveBlockedGameIds, getRandomBlockedEmoji } from "@/lib/blockedGames";
-import { loadGameStats, recordGameClick, loadGameFlags } from "@/lib/hubApi";
+import { loadGameStats, recordGameClick, loadGameFlags, type GameStats } from "@/lib/hubApi";
 import {
   loadHiddenGames,
   onHiddenGamesChange,
@@ -1308,6 +1308,27 @@ export function GameCatalog({
   const launcherPanelRef = React.useRef<HTMLDivElement>(null);
   const launcherBackRef = React.useRef<HTMLButtonElement>(null);
   const [popularGameIds, setPopularGameIds] = React.useState<Set<string>>(() => new Set());
+  // The hub's stats request can finish before catalog.json does, so keep the
+  // last answer and re-apply it when the cards finally exist.
+  const serverStatsRef = React.useRef<GameStats[]>([]);
+
+  const applyGameStats = React.useCallback((stats: GameStats[]) => {
+    serverStatsRef.current = stats;
+    if (!stats.length) return;
+    const byId = new Map(stats.map((item) => [item.id, item]));
+    const byUrl = new Map(stats.filter((item) => item.url).map((item) => [urlKey(item.url), item]));
+    const byName = new Map(stats.map((item) => [nameKey(item.name), item]));
+    setGames((current) =>
+      current.map((game) => {
+        const stat =
+          byId.get(game.id) ||
+          (game.url ? byUrl.get(urlKey(game.url)) : undefined) ||
+          byName.get(nameKey(game.name));
+        return stat ? { ...game, clicks: Math.max(game.clicks || 0, stat.clicks) } : game;
+      })
+    );
+    setPopularGameIds(topGameIdsByClicks(stats));
+  }, []);
   const [recentIds, setRecentIds] = React.useState<Set<string>>(
     () => new Set(loadRecentGames().map((entry) => entry.id))
   );
@@ -1674,25 +1695,14 @@ export function GameCatalog({
   }, []);
 
   React.useEffect(() => {
-    loadGameStats()
-      .then((stats) => {
-        if (!stats.length) return;
-        const byId = new Map(stats.map((item) => [item.id, item]));
-        const byUrl = new Map(stats.filter((item) => item.url).map((item) => [urlKey(item.url), item]));
-        const byName = new Map(stats.map((item) => [nameKey(item.name), item]));
-        setGames((current) =>
-          current.map((game) => {
-            const stat =
-              byId.get(game.id) ||
-              (game.url ? byUrl.get(urlKey(game.url)) : undefined) ||
-              byName.get(nameKey(game.name));
-            return stat ? { ...game, clicks: stat.clicks } : game;
-          })
-        );
-        setPopularGameIds(topGameIdsByClicks(stats));
-      })
-      .catch(() => {});
-  }, []);
+    loadGameStats().then(applyGameStats).catch(() => {});
+  }, [applyGameStats]);
+
+  React.useEffect(() => {
+    // The catalog arrived after the stats (the usual case on a cold load), so
+    // apply them again now that there are cards to put the numbers on.
+    if (!catalogLoading) applyGameStats(serverStatsRef.current);
+  }, [catalogLoading, applyGameStats]);
 
   const openLauncher = React.useCallback((game: GameItem) => {
     if (launcherCloseTimerRef.current) {
@@ -1779,9 +1789,12 @@ export function GameCatalog({
   const closeLauncher = React.useCallback(() => {
     finalizePlaySession();
     dismissLauncher();
+    // Coming back from a game refreshes the published counts, so the card the
+    // visitor just left shows the number the hub saved for it.
+    loadGameStats().then(applyGameStats).catch(() => {});
     const element = catalogScrollRef.current;
     if (element && savedCatalogScrollRef.current > 0) element.scrollTop = savedCatalogScrollRef.current;
-  }, [dismissLauncher]);
+  }, [dismissLauncher, applyGameStats]);
 
   const handleGameClick = (game: GameItem) => {
     const launchMode = "in_hub";

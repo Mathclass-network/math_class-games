@@ -1211,8 +1211,8 @@ export function App() {
             </div>
 
             <div className="relative z-10 order-2 col-start-3 row-start-1 ml-auto flex shrink-0 items-center gap-1 justify-self-end sm:col-auto sm:row-auto sm:gap-2">
-              {/* Tablets and wide screens have room for the streak itself;
-                  phones keep it in the More menu. */}
+              {/* Tablets keep a compact flame and number; wide screens have
+                  room for the label too. Phones use the More menu. */}
               {streak.current > 0 && (
                 <button
                   type="button"
@@ -1221,10 +1221,13 @@ export function App() {
                   aria-label={`${streak.current}-day streak, open streak details`}
                   aria-haspopup="dialog"
                   style={ICON_BUTTON_STYLE}
-                  className="hidden h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 active:scale-[0.98] md:inline-flex"
+                  className="hidden h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 text-[11px] font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 active:scale-[0.98] md:inline-flex lg:h-9 lg:gap-1.5 lg:px-2.5 lg:text-xs"
                 >
                   <Flame aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />
-                  <span className="whitespace-nowrap tabular-nums">{streak.current}-day streak</span>
+                  <span className="whitespace-nowrap tabular-nums">
+                    <span className="lg:hidden">{streak.current}</span>
+                    <span className="hidden lg:inline">{streak.current}-day streak</span>
+                  </span>
                 </button>
               )}
               <NotificationsButton

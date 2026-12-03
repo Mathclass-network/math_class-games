@@ -1258,7 +1258,7 @@ export const HFMANOR_GAMES: GameItem[] = [
   {
     id: "hf-moto-x3m-winter",
     name: "Moto X3M Winter",
-    url: "/games/moto-x3m-winter.html",
+    url: "/games/mx3w.html",
     description: "Race a motorbike through snowy stunt tracks, loops and saw blades in the winter edition of Moto X3M.",
     tags: ["Driving","Stunts","Racing","Arcade","Winter"],
   },
@@ -2091,7 +2091,7 @@ export const HFMANOR_GAMES: GameItem[] = [
   {
     id: "hf-vex5",
     name: "Vex5",
-    url: "/api/mp/vex5/index.html",
+    url: "/api/mp/vx/index.html",
     description: "A free browser arcade game that loads right here — no download needed.",
     tags: ["Arcade"],
   },

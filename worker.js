@@ -7,7 +7,25 @@ const MAX_COVER_BYTES = 4_000_000;
 const PROXY_ORIGINS = {
   og: "https://www.onlinegames.io",
   ogc: "https://cloud.onlinegames.io",
+  gh: "https://rawcdn.githack.com",
 };
+
+// Short names for the quality games that live off-site. The browser only ever
+// asks this origin, so a network that blocks the game's own host still plays it,
+// and the address no longer gives the title away.
+const GAME_ORIGINS = {
+  sl: "https://slope.benlaunches.icu",
+  sls: "https://super.benlaunches.icu",
+  bl: "https://bitlife.benlaunches.icu",
+  sr: "https://html5.gamemonetize.co/9km7avlf26r9se5gam8028uq4p6drmx1",
+};
+
+// A short path segment standing in for an upstream folder whose name was the
+// game's title.
+const EXTERNAL_GAME_ALIASES = {
+  ogc: { d: "/games/2025/unity4/dublix" },
+};
+const MATHPAPERS_ALIASES = { vx: "vex5" };
 
 // The in-page ad script is loaded through this origin (index.html). Without
 // this route the Worker answered that script request with the SPA HTML, so the
@@ -103,11 +121,27 @@ function safeExternalPath(pathname, prefix) {
   return raw;
 }
 
+function aliasedExternalPath(network, path) {
+  const [first, ...rest] = path.replace(/^\//, "").split("/");
+  const alias = EXTERNAL_GAME_ALIASES[network]?.[first];
+  if (!alias) return path;
+  return `${alias}${rest.length ? `/${rest.join("/")}` : ""}`;
+}
+
 async function proxyExternalGame(request, pathname) {
-  const match = pathname.match(/^\/api\/proxy\/(ogc|og)(\/.*)$/);
+  const match = pathname.match(/^\/api\/proxy\/(ogc|og|gh)(\/.*)$/);
   if (!match || match[2].includes("..")) return null;
-  const target = `${PROXY_ORIGINS[match[1]]}${match[2]}${new URL(request.url).search}`;
+  const target = `${PROXY_ORIGINS[match[1]]}${aliasedExternalPath(match[1], match[2])}${new URL(request.url).search}`;
   return fetch(forwardedRequest(request, target));
+}
+
+async function proxyGamePage(request, pathname) {
+  const match = pathname.match(/^\/api\/g\/([a-z0-9]+)(\/.*)?$/);
+  if (!match || (match[2] || "").includes("..")) return null;
+  const origin = GAME_ORIGINS[match[1]];
+  if (!origin) return null;
+  const suffix = match[2] || "/";
+  return fetch(forwardedRequest(request, `${origin}${suffix}${new URL(request.url).search}`));
 }
 
 // /api/proxy/ads/<network>/<path> is the ad script's same-origin name, so a
@@ -129,8 +163,16 @@ async function proxyAdScript(request, pathname) {
   return fetch(forwardedRequest(request, target));
 }
 
+function aliasedMathpapersPath(suffix) {
+  const [first, ...rest] = suffix.split("/");
+  const alias = MATHPAPERS_ALIASES[first];
+  if (!alias) return suffix;
+  return [alias, ...rest].join("/");
+}
+
 async function proxyMathpapers(request, pathname) {
-  const suffix = safeExternalPath(pathname, "/api/mp/");
+  const rawSuffix = safeExternalPath(pathname, "/api/mp/");
+  const suffix = rawSuffix ? aliasedMathpapersPath(rawSuffix) : null;
   if (!suffix || (request.method !== "GET" && request.method !== "HEAD")) {
     return new Response(JSON.stringify({ ok: false, error: "Use GET or HEAD to load a game file." }), {
       status: suffix ? 405 : 400,
@@ -210,8 +252,12 @@ export default {
       return withCors(await proxyHub(request, pathname));
     }
     if (pathname.startsWith("/api/mp/")) return proxyMathpapers(request, pathname);
+    if (pathname.startsWith("/api/g/")) {
+      const proxied = await proxyGamePage(request, pathname);
+      if (proxied) return proxied;
+    }
     if (pathname.startsWith("/api/proxy/ads/")) return proxyAdScript(request, pathname);
-    if (pathname.startsWith("/api/proxy/og/") || pathname.startsWith("/api/proxy/ogc/")) return proxyExternalGame(request, pathname);
+    if (pathname.startsWith("/api/proxy/og/") || pathname.startsWith("/api/proxy/ogc/") || pathname.startsWith("/api/proxy/gh/")) return proxyExternalGame(request, pathname);
 
     return htmlAsset(request, env);
   },

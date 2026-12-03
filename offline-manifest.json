@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T00:38:03.155Z",
+  "generatedAt": "2026-12-03T01:04:08.436Z",
   "totalBytes": 328406381,
   "files": [
     {
@@ -13,15 +13,15 @@
     },
     {
       "url": "/catalog.json",
-      "bytes": 532074
+      "bytes": 531863
     },
     {
       "url": "/offline-packs.json",
-      "bytes": 21721
+      "bytes": 21704
     },
     {
       "url": "/games/config.json",
-      "bytes": 15817
+      "bytes": 15659
     },
     {
       "url": "/dist/checkout.js",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-EWYY2CH4.js",
+      "url": "/dist/chunks/ChangelogModal-NKOSMW3W.js",
       "bytes": 16531
     },
     {
@@ -40,7 +40,7 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-B2DPI67I.js",
+      "url": "/dist/chunks/SettingsModal-T4EAHLZT.js",
       "bytes": 118719
     },
     {
@@ -56,28 +56,28 @@
       "bytes": 1876
     },
     {
-      "url": "/dist/chunks/chunk-6ABDGXEZ.js",
-      "bytes": 7916
-    },
-    {
       "url": "/dist/chunks/chunk-7FCVD6PU.js",
       "bytes": 59479
-    },
-    {
-      "url": "/dist/chunks/chunk-7SFBOWSO.js",
-      "bytes": 34361
     },
     {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
       "bytes": 95
     },
     {
-      "url": "/dist/chunks/chunk-BOWNBTET.js",
+      "url": "/dist/chunks/chunk-HDFI2G67.js",
+      "bytes": 713646
+    },
+    {
+      "url": "/dist/chunks/chunk-HJPVFMQ2.js",
       "bytes": 164392
     },
     {
-      "url": "/dist/chunks/chunk-HDFI2G67.js",
-      "bytes": 713646
+      "url": "/dist/chunks/chunk-SB7YGUVN.js",
+      "bytes": 7916
+    },
+    {
+      "url": "/dist/chunks/chunk-WG4YE7TF.js",
+      "bytes": 34361
     },
     {
       "url": "/dist/chunks/chunk-WIOAAJ2Q.js",
@@ -105,11 +105,11 @@
     },
     {
       "url": "/dist/home.bundle.js",
-      "bytes": 1112832
+      "bytes": 1113142
     },
     {
       "url": "/dist/styles.css",
-      "bytes": 81359
+      "bytes": 81564
     },
     {
       "url": "/dist/vendor/video-js.min.css",
@@ -152,7 +152,7 @@
       "bytes": 7953
     },
     {
-      "url": "/games/awsome-tanks.html",
+      "url": "/games/at.html",
       "bytes": 13004819
     },
     {
@@ -168,8 +168,12 @@
       "bytes": 11794378
     },
     {
-      "url": "/games/bitlife.html",
-      "bytes": 993
+      "url": "/games/bf.html",
+      "bytes": 5238
+    },
+    {
+      "url": "/games/bl.html",
+      "bytes": 930
     },
     {
       "url": "/games/block-blast.html",
@@ -188,20 +192,12 @@
       "bytes": 7944
     },
     {
-      "url": "/games/bottle-flip.html",
-      "bytes": 5238
+      "url": "/games/cc.html",
+      "bytes": 7649666
     },
     {
       "url": "/games/clbrawlsimulator3d.html",
       "bytes": 37743
-    },
-    {
-      "url": "/games/clrun3.html",
-      "bytes": 3126
-    },
-    {
-      "url": "/games/cookie-clicker.html",
-      "bytes": 7649666
     },
     {
       "url": "/games/crossy-road.html",
@@ -212,20 +208,24 @@
       "bytes": 7690
     },
     {
+      "url": "/games/db.html",
+      "bytes": 8990667
+    },
+    {
+      "url": "/games/dl5.html",
+      "bytes": 7727
+    },
+    {
+      "url": "/games/dm.html",
+      "bytes": 5001642
+    },
+    {
       "url": "/games/doodle-jump.html",
       "bytes": 423422
     },
     {
-      "url": "/games/drift-boss.html",
-      "bytes": 8990667
-    },
-    {
       "url": "/games/drift-hunters.html",
       "bytes": 1202
-    },
-    {
-      "url": "/games/drive-mad.html",
-      "bytes": 5001642
     },
     {
       "url": "/games/duck-life-2.html",
@@ -234,10 +234,6 @@
     {
       "url": "/games/duck-life-3.html",
       "bytes": 14855688
-    },
-    {
-      "url": "/games/duck-life-5.html",
-      "bytes": 7727
     },
     {
       "url": "/games/duck-life.html",
@@ -252,8 +248,8 @@
       "bytes": 4341906
     },
     {
-      "url": "/games/geometry-dash.html",
-      "bytes": 3186
+      "url": "/games/gd.html",
+      "bytes": 3173
     },
     {
       "url": "/games/getaway-shootout.html",
@@ -280,19 +276,19 @@
       "bytes": 7959
     },
     {
-      "url": "/games/monster-track.html",
+      "url": "/games/mt.html",
       "bytes": 1573
     },
     {
-      "url": "/games/moto-x3m-winter.html",
-      "bytes": 1203
-    },
-    {
-      "url": "/games/moto-x3m.html",
+      "url": "/games/mx3.html",
       "bytes": 11676407
     },
     {
-      "url": "/games/ovo.html",
+      "url": "/games/mx3w.html",
+      "bytes": 1203
+    },
+    {
+      "url": "/games/ov.html",
       "bytes": 7270220
     },
     {
@@ -304,7 +300,11 @@
       "bytes": 7726
     },
     {
-      "url": "/games/retro-bowl.html",
+      "url": "/games/r3.html",
+      "bytes": 3126
+    },
+    {
+      "url": "/games/rb.html",
       "bytes": 7254284
     },
     {
@@ -336,8 +336,12 @@
       "bytes": 465885
     },
     {
-      "url": "/games/smash-karts.html",
+      "url": "/games/sk.html",
       "bytes": 12004
+    },
+    {
+      "url": "/games/sr.html",
+      "bytes": 1292
     },
     {
       "url": "/games/stick-rpg.html",
@@ -354,10 +358,6 @@
     {
       "url": "/games/super-smash-flash.html",
       "bytes": 7715
-    },
-    {
-      "url": "/games/survival-race.html",
-      "bytes": 1345
     },
     {
       "url": "/games/swf/age-of-war.swf",
@@ -440,16 +440,16 @@
       "bytes": 744124
     },
     {
+      "url": "/games/tf.html",
+      "bytes": 2452740
+    },
+    {
       "url": "/games/the-impossible-quiz.html",
       "bytes": 18041268
     },
     {
       "url": "/games/the-worlds-hardest-game.html",
       "bytes": 7994
-    },
-    {
-      "url": "/games/tiny-fishing.html",
-      "bytes": 2452740
     },
     {
       "url": "/games/tunnel-rush.html",

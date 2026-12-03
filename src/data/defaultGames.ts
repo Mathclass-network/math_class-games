@@ -54,7 +54,7 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-retro-bowl",
     name: "Retro Bowl",
-    url: "/games/retro-bowl.html",
+    url: "/games/rb.html",
     description: "Manage your NFL team, draft players, call the plays on offense, and win the championship in this retro football sim.",
     tags: ["Sports", "Football", "Retro", "Arcade", "Management"],
     editorsPick: true
@@ -62,7 +62,7 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-drive-mad",
     name: "Drive Mad",
-    url: "/games/drive-mad.html",
+    url: "/games/dm.html",
     description: "Navigate wild 3D obstacle courses balancing throttle, stunts, jumps, and vehicle physics.",
     tags: ["Driving", "3D Physics", "Stunts", "Obstacles"],
     editorsPick: true
@@ -70,21 +70,21 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-moto-x3m",
     name: "Moto X3M",
-    url: "/games/moto-x3m.html",
+    url: "/games/mx3.html",
     description: "Race your motorbike through hazardous stunt tracks, loops, saw blades, and explosive obstacles.",
     tags: ["Driving", "Stunts", "Racing", "Arcade"]
   },
   {
     id: "game-slope",
     name: "Slope",
-    url: "https://slope.benlaunches.icu/",
+    url: "/api/g/sl/",
     description: "Guide a ball down a fast, winding 3D slope and dodge obstacles for as long as you can.",
     tags: ["Arcade", "3D", "Skill", "Reflex"]
   },
   {
     id: "game-drift-boss",
     name: "Drift Boss",
-    url: "/games/drift-boss.html",
+    url: "/games/db.html",
     description: "Time one-touch drifts around hairpin corners along narrow sky-high roadways without falling off.",
     tags: ["Driving", "Drift", "Racing", "Skill"]
   },
@@ -98,7 +98,7 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-ovo",
     name: "OvO",
-    url: "/games/ovo.html",
+    url: "/games/ov.html",
     description: "Fast-paced parkour speedrunning platformer: slide, dive, and wall-jump through puzzle stages.",
     tags: ["Arcade", "Parkour", "Platformer", "Speedrun"]
   },
@@ -133,28 +133,28 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-tiny-fishing",
     name: "Tiny Fishing",
-    url: "/games/tiny-fishing.html",
+    url: "/games/tf.html",
     description: "Cast your hook deep into the lake, catch rare fish, and upgrade your gear for bigger catches.",
     tags: ["Casual", "Fishing", "Upgrade", "Idle"]
   },
   {
     id: "game-survival-race",
     name: "Survival Race",
-    url: "/games/survival-race.html",
+    url: "/games/sr.html",
     description: "Race a car around a collapsing hexagonal arena, dodge the falling tiles, and knock rival drivers into the hazards to be the last one standing.",
     tags: ["Driving", "Racing", "Battle", "3D", "Survival"]
   },
   {
     id: "game-bottle-flip",
     name: "Bottle Flip",
-    url: "/games/bottle-flip.html",
+    url: "/games/bf.html",
     description: "Flip a bottle off the table and land it upright: time every tap, clear the platforms, and keep the streak going.",
     tags: ["Casual", "Skill", "Physics", "Quick Play"]
   },
   {
     id: "game-cookie-clicker",
     name: "Cookie Clicker",
-    url: "/games/cookie-clicker.html",
+    url: "/games/cc.html",
     description: "Bake cookies, hire grandmas, build factories, and construct an astronomical cookie empire.",
     tags: ["Casual", "Idle", "Clicker", "Management"],
     editorsPick: true
@@ -169,7 +169,7 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-bitlife",
     name: "BitLife Simulator",
-    url: "/games/bitlife.html",
+    url: "/games/bl.html",
     description: "A branching text-based life simulator with hundreds of career, relationship, and crime paths.",
     tags: ["Casual", "Simulation", "RPG", "Choice"]
   },
@@ -183,14 +183,14 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-run3",
     name: "Run 3",
-    url: "/games/clrun3.html",
+    url: "/games/r3.html",
     description: "Jump around space tunnels, rotate gravity, and unlock alien runners across cosmic pathways.",
     tags: ["Arcade", "Runner", "Platformer", "Space", "Physics"]
   },
   {
     id: "game-awsome-tanks",
     name: "Awesome Tanks",
-    url: "/games/awsome-tanks.html",
+    url: "/games/at.html",
     description: "Command a tank, blast enemy strongholds, and buy heavy cannon and armor upgrades.",
     tags: ["Action", "Tanks", "Shooter", "Upgrades"]
   },
@@ -345,7 +345,7 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-monster-track",
     name: "Monster Track",
-    url: "https://monster.benlaunches.icu/",
+    url: "/games/mt.html",
     description: "Take a monster truck through off-road courses.",
     tags: ["Driving", "4x4", "Offroad", "Physics"]
   },
@@ -373,14 +373,14 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-super-liquid-soccer",
     name: "Super Liquid Soccer",
-    url: "https://super.benlaunches.icu/",
+    url: "/api/g/sls/",
     description: "Boot wobbling ragdoll players around a chaotic physics pitch and score wild goals in this two-player soccer brawler.",
     tags: ["Sports", "Soccer", "Physics", "2 Player", "Funny"]
   },
   {
     id: "game-geometry-dash",
     name: "Geometry Dash",
-    url: "/games/geometry-dash.html",
+    url: "/games/gd.html",
     description: "Jump, fly, and flip your way through dangerous geometric passages and spiky obstacles to the beat.",
     tags: ["Arcade", "Rhythm", "Platformer", "Skill", "Hard"],
     editorsPick: true
@@ -444,7 +444,7 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-duck-life-5",
     name: "Duck Life 5: Treasure Hunt",
-    url: "/games/duck-life-5.html",
+    url: "/games/dl5.html",
     description: "Set sail for treasure island, train your duck's running, flying, and swimming skills, and race rivals to the loot.",
     tags: ["Flash", "Casual", "Training", "Racing", "Pets", "Adventure"]
   },
