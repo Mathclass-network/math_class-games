@@ -59,13 +59,6 @@
       "category": "driving"
     },
     {
-      "subdomain": "monster-tracks-2",
-      "name": "Monster Tracks 2",
-      "url": "https://awesometank2.benlaunches.icu/",
-      "description": "Drive monster trucks through off-road courses and obstacles.",
-      "category": "driving"
-    },
-    {
       "subdomain": "super",
       "name": "Super Liquid Soccer",
       "url": "/api/g/sls/",

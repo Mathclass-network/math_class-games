@@ -350,13 +350,6 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Driving", "4x4", "Offroad", "Physics"]
   },
   {
-    id: "game-monster-tracks-2",
-    name: "Monster Tracks 2",
-    url: "https://awesometank2.benlaunches.icu/",
-    description: "Drive monster trucks through off-road courses and obstacles.",
-    tags: ["Driving", "Monster Truck", "Offroad", "Physics"]
-  },
-  {
     id: "game-hexgl",
     name: "HexGL",
     url: "https://hexgl.poly2.benlaunches.icu",
