@@ -21,6 +21,9 @@
 //
 // Secrets and vars this expects on the Worker:
 //   ADMIN_PASSWORD             gates /api/admin and badge writes
+//   HUB_INTERNAL_KEY           optional, the same value as on the
+//                              polytrack-hub-api Worker, so the hub trusts
+//                              admin requests this Worker already checked
 //   TURNSTILE_SITE_KEY         public, also in wrangler.jsonc vars
 //   TURNSTILE_SECRET_KEY       secret, `wrangler secret put`
 //   TURNSTILE_ALLOWED_HOSTNAMES  comma separated, optional
@@ -83,13 +86,28 @@ function forwarded(request, extra = {}) {
   return headers;
 }
 
-async function toHub(request, path, extraHeaders = {}, text = "") {
-  const init = { method: request.method, headers: forwarded(request, extraHeaders), cf: { cacheTtl: 0 } };
+// After this Worker has checked the admin password, the hub checks it again
+// with its own ADMIN_PASSWORD (or trusts HUB_INTERNAL_KEY). When the hub has
+// neither, it answers 401 even for the right password, which the panel used to
+// show as "wrong password". Say what is actually missing instead.
+const HUB_ADMIN_SETUP_ERROR =
+  "Your admin password is correct, but the polytrack-hub-api Worker rejected it. " +
+  "In Cloudflare, open Workers & Pages > polytrack-hub-api > Settings > Variables and Secrets " +
+  "and add ADMIN_PASSWORD with the same value as this site.";
+
+async function toHub(request, path, extraHeaders = {}, text = "", env = {}) {
+  const headers = { ...extraHeaders };
+  const adminVerified = headers["x-vercel-admin-verified"] === "1";
+  if (adminVerified && env.HUB_INTERNAL_KEY) headers["x-hub-internal-key"] = env.HUB_INTERNAL_KEY;
+  const init = { method: request.method, headers: forwarded(request, headers), cf: { cacheTtl: 0 } };
   if (request.method !== "GET" && request.method !== "HEAD") init.body = text;
   try {
     const response = await fetch(HUB_ORIGIN + path, init);
     if (!(response.headers.get("content-type") || "").includes("application/json")) {
       return fail("The hub backend returned an unexpected response.", 502);
+    }
+    if (adminVerified && response.status === 401) {
+      return fail(HUB_ADMIN_SETUP_ERROR, 502, { hubNeedsSetup: true });
     }
     return new Response(response.body, {
       status: response.status,
@@ -268,6 +286,7 @@ async function flags(request, env, method) {
     "/api/admin/flags",
     { "content-type": "application/json", "x-admin-password": auth.given, "x-vercel-admin-verified": "1" },
     text,
+    env,
   );
 }
 
@@ -291,6 +310,7 @@ async function admin(request, env) {
       "/api/admin/subscribers",
       { "content-type": "application/json", "x-admin-password": auth.given, "x-vercel-admin-verified": "1" },
       text,
+      env,
     );
   }
 
@@ -304,6 +324,7 @@ async function admin(request, env) {
     isFlags ? "/api/admin/flags" : "/api/admin/bugs",
     { "content-type": "application/json", "x-admin-password": auth.given, "x-vercel-admin-verified": "1" },
     text,
+    env,
   );
 }
 

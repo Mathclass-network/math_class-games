@@ -138,6 +138,19 @@ module.exports = async function handler(req, res) {
     });
 
     const data = await upstreamRes.json().catch(() => ({ ok: false, error: "Invalid upstream response" }));
+    // The password already matched above. A 401 here means the hub Worker has
+    // no matching ADMIN_PASSWORD (and no shared HUB_INTERNAL_KEY), so do not
+    // report it to the panel as a wrong password.
+    if (upstreamRes.status === 401) {
+      return res.status(502).json({
+        ok: false,
+        hubNeedsSetup: true,
+        error:
+          "Your admin password is correct, but the polytrack-hub-api Worker rejected it. " +
+          "In Cloudflare, open Workers & Pages > polytrack-hub-api > Settings > Variables and Secrets " +
+          "and add ADMIN_PASSWORD with the same value as in Vercel (or set the same HUB_INTERNAL_KEY in both).",
+      });
+    }
     return res.status(upstreamRes.status).json(data);
   } catch {
     return res.status(502).json({
