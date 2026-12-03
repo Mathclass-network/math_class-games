@@ -141,8 +141,15 @@ export const DEFAULT_GAMES: GameItem[] = [
     id: "game-survival-race",
     name: "Survival Race",
     url: "/games/survival-race.html",
-    description: "Weave a speeding car between oncoming traffic and roadblocks; the longer you stay on the road, the faster it gets.",
-    tags: ["Driving", "Racing", "Survival", "Arcade", "Reflex"]
+    description: "Race a car around a collapsing hexagonal arena, dodge the falling tiles, and knock rival drivers into the hazards to be the last one standing.",
+    tags: ["Driving", "Racing", "Battle", "3D", "Survival"]
+  },
+  {
+    id: "game-bottle-flip",
+    name: "Bottle Flip",
+    url: "/games/bottle-flip.html",
+    description: "Flip a bottle off the table and land it upright: time every tap, clear the platforms, and keep the streak going.",
+    tags: ["Casual", "Skill", "Physics", "Quick Play"]
   },
   {
     id: "game-cookie-clicker",
