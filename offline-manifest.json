@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedAt": "2026-12-03T14:03:36.766Z",
-  "totalBytes": 328579342,
+  "totalBytes": 328581592,
   "files": [
     {
       "url": "/index.html",
@@ -249,7 +249,7 @@
     },
     {
       "url": "/games/gd.html",
-      "bytes": 163535
+      "bytes": 165785
     },
     {
       "url": "/games/getaway-shootout.html",
