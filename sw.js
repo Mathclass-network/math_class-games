@@ -20,7 +20,7 @@ try {
 // Offline copy
 // ---------------------------------------------------------------------------
 
-const SW_VERSION = "1.7.12";
+const SW_VERSION = "1.7.13";
 // The cache version is part of the name so a release that fixes artwork starts
 // from a clean copy. Before this, a returning visitor kept the cached cover of a
 // game that had since been corrected, and saw the old, wrong art every time.

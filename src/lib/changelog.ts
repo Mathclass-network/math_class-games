@@ -14,7 +14,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "1.7.13",
     date: "December 2026",
-    title: "Five more 3D games, all through the proxy",
+    title: "Five more games, all through the proxy",
     changes: [
       "Paper.io 2, Dune Dash, Real Pool 3D, Snow Rider 3D and Only Up are on the hub, so there is more to play without opening another site.",
       "Each one loads its engine and Unity build through this site's own /api/proxy names, so a school network that blocks cdn.jsdelivr.net can still play them.",

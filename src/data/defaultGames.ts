@@ -453,7 +453,7 @@ export const DEFAULT_GAMES: GameItem[] = [
     name: "Paper.io 2",
     url: "/games/paper-io-2.html",
     description: "Grow your paint trail, loop back to claim territory, and bite enemy tails before they bite yours.",
-    tags: ["Arcade", "Io", "Multiplayer", "Area Control", "Skill"]
+    tags: ["Arcade", "Io", "Area Control", "Skill", "Reflex"]
   },
   {
     id: "game-dune-dash",
