@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedAt": "2026-12-03T14:03:36.766Z",
-  "totalBytes": 328587752,
+  "totalBytes": 328587984,
   "files": [
     {
       "url": "/index.html",
@@ -285,7 +285,7 @@
     },
     {
       "url": "/games/mx3w.html",
-      "bytes": 1203
+      "bytes": 1435
     },
     {
       "url": "/games/ov.html",
