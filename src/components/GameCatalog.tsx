@@ -77,6 +77,7 @@ export const CATEGORY_FILTERS = [
   { id: "verified", label: "Verified" },
   { id: "hidden", label: "Hidden" },
   { id: "trending", label: "Trending" },
+  { id: "quality", label: "Some Quality Games" },
   { id: "offline", label: "Offline" },
   { id: "flash", label: "Flash" },
   { id: "action", label: "Action" },
@@ -132,6 +133,30 @@ const GENRE_SHELVES = [
   "tools",
 ] as const;
 
+// The hand-picked shelf under Top 10 today. It is a fixed list, so the order
+// here is the order on the page, and no play counts decide what makes it.
+const QUALITY_GAME_IDS = [
+  "game-retro-bowl",
+  "game-awsome-tanks",
+  "game-drift-boss",
+  "game-drive-mad",
+  "game-moto-x3m",
+  "game-monster-track",
+  "game-duck-life-5",
+  "game-super-liquid-soccer",
+  "og-dublix",
+  "game-slope",
+  "game-ovo",
+  "hf-vex5",
+  "game-run3",
+  "game-bitlife",
+  "game-cookie-clicker",
+  "game-tiny-fishing",
+  "polytrack-050",
+  "game-survival-race",
+] as const;
+const QUALITY_GAME_ID_SET: ReadonlySet<string> = new Set(QUALITY_GAME_IDS);
+
 // Each genre gets its own accent colour so cards and chips read as distinct categories.
 const CATEGORY_ACCENTS: Record<string, string> = {
   flash: "#f97316",
@@ -167,6 +192,7 @@ const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>
   strategy: Swords,
   idle: Hourglass,
   tools: Wrench,
+  quality: Sparkles,
   platformer: Footprints,
   adventure: Compass,
   sandbox: Boxes,
@@ -451,6 +477,7 @@ const CATEGORY_NAMES: Record<CategoryId, string> = {
   verified: "Verified",
   hidden: "Hidden games",
   trending: "Trending",
+  quality: "Some Quality Games",
   offline: "Offline",
   flash: "Flash",
   action: "Action",
@@ -660,6 +687,8 @@ function matchesCategory(game: GameItem, categoryId: CategoryId): boolean {
   const nameLower = game.name.toLowerCase();
 
   switch (categoryId) {
+    case "quality":
+      return QUALITY_GAME_ID_SET.has(game.id);
     case "flash":
       return (
         tagsLower.includes("flash") ||
@@ -2251,6 +2280,13 @@ export function GameCatalog({
     if (showAllGames) allGamesSectionRef.current?.scrollIntoView({ block: "start" });
   }, [showAllGames]);
 
+  const qualityGames = React.useMemo(() => {
+    const byId = new Map(playableGames.map((game) => [game.id, game]));
+    return QUALITY_GAME_IDS.map((id) => byId.get(id)).filter(
+      (game): game is GameItem => !!game
+    );
+  }, [playableGames]);
+
   const genreShelves = React.useMemo(() => {
     if (isFiltered) return [];
     return GENRE_SHELVES.map((id) => {
@@ -2685,6 +2721,18 @@ export function GameCatalog({
 
           {selectedCategory === "trending" && !searching && trendingGames.length > 0 && (
             <TopTenChart games={trendingGames} onLaunch={launchGame} />
+          )}
+
+          {!isFiltered && qualityGames.length > 0 && (
+            <GameRail
+              id="quality"
+              title={CATEGORY_NAMES.quality}
+              icon={CATEGORY_ICONS.quality}
+              total={qualityGames.length}
+              games={qualityGames}
+              onSeeAll={() => seeAllCategory("quality")}
+              renderGame={(game) => renderGameCard(game)}
+            />
           )}
 
           {!isFiltered && genreShelves.length > 0 && (

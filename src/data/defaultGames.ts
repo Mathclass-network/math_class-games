@@ -138,6 +138,13 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Casual", "Fishing", "Upgrade", "Idle"]
   },
   {
+    id: "game-survival-race",
+    name: "Survival Race",
+    url: "/games/survival-race.html",
+    description: "Weave a speeding car between oncoming traffic and roadblocks; the longer you stay on the road, the faster it gets.",
+    tags: ["Driving", "Racing", "Survival", "Arcade", "Reflex"]
+  },
+  {
     id: "game-cookie-clicker",
     name: "Cookie Clicker",
     url: "/games/cookie-clicker.html",

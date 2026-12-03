@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-02T23:46:28.170Z",
-  "totalBytes": 341609211,
+  "generatedAt": "2026-12-03T00:01:11.520Z",
+  "totalBytes": 341624336,
   "files": [
     {
       "url": "/index.html",
@@ -13,15 +13,15 @@
     },
     {
       "url": "/catalog.json",
-      "bytes": 531495
+      "bytes": 531768
     },
     {
       "url": "/offline-packs.json",
-      "bytes": 21562
+      "bytes": 21725
     },
     {
       "url": "/games/config.json",
-      "bytes": 15077
+      "bytes": 15447
     },
     {
       "url": "/dist/checkout.js",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-JIYMIUQ5.js",
+      "url": "/dist/chunks/ChangelogModal-6KQB7M4J.js",
       "bytes": 16531
     },
     {
@@ -40,7 +40,7 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-6G5PDRPE.js",
+      "url": "/dist/chunks/SettingsModal-Z6PF7GMM.js",
       "bytes": 118719
     },
     {
@@ -56,28 +56,28 @@
       "bytes": 1876
     },
     {
-      "url": "/dist/chunks/chunk-6LIALHBG.js",
+      "url": "/dist/chunks/chunk-55GZQ4EN.js",
       "bytes": 7916
+    },
+    {
+      "url": "/dist/chunks/chunk-5FS2XQ7M.js",
+      "bytes": 164392
     },
     {
       "url": "/dist/chunks/chunk-7FCVD6PU.js",
       "bytes": 59479
     },
     {
+      "url": "/dist/chunks/chunk-AJNXSXXB.js",
+      "bytes": 34361
+    },
+    {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
       "bytes": 95
     },
     {
-      "url": "/dist/chunks/chunk-FAXQZTTS.js",
-      "bytes": 164392
-    },
-    {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
       "bytes": 713646
-    },
-    {
-      "url": "/dist/chunks/chunk-KZN66A3E.js",
-      "bytes": 34361
     },
     {
       "url": "/dist/chunks/chunk-WIOAAJ2Q.js",
@@ -105,7 +105,7 @@
     },
     {
       "url": "/dist/home.bundle.js",
-      "bytes": 951616
+      "bytes": 952324
     },
     {
       "url": "/dist/styles.css",
@@ -338,6 +338,10 @@
     {
       "url": "/games/super-smash-flash.html",
       "bytes": 7715
+    },
+    {
+      "url": "/games/survival-race.html",
+      "bytes": 13611
     },
     {
       "url": "/games/swf/age-of-war.swf",
