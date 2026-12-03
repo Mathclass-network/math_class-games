@@ -449,6 +449,41 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Arcade", "Parkour", "Platformer", "Skill", "Stickman"]
   },
   {
+    id: "game-paper-io-2",
+    name: "Paper.io 2",
+    url: "/games/paper-io-2.html",
+    description: "Grow your paint trail, loop back to claim territory, and bite enemy tails before they bite yours.",
+    tags: ["Arcade", "Io", "Multiplayer", "Area Control", "Skill"]
+  },
+  {
+    id: "game-dune-dash",
+    name: "Dune Dash",
+    url: "/games/dune-dash.html",
+    description: "Tear across the dunes, dodge the obstacles in your path, and keep your run alive in this 3D dash.",
+    tags: ["Driving", "3D", "Racing", "Obstacles", "Reflex"]
+  },
+  {
+    id: "game-real-pool-3d",
+    name: "Real Pool 3D",
+    url: "/games/real-pool-3d.html",
+    description: "Line up your cue, read the angles, and sink every ball on the table in this 3D pool sim.",
+    tags: ["Sports", "Billiards", "3D", "Physics", "Skill"]
+  },
+  {
+    id: "game-snow-rider-3d",
+    name: "Snow Rider 3D",
+    url: "/games/snow-rider.html",
+    description: "Sled down snowy slopes, dodge giant snowballs and yetis, and collect gifts to unlock new sleds.",
+    tags: ["Driving", "3D", "Winter", "Obstacles", "Skill"]
+  },
+  {
+    id: "game-only-up",
+    name: "Only Up",
+    url: "/games/only-up.html",
+    description: "Climb a towering maze of floating structures, time every jump, and try not to look down.",
+    tags: ["Arcade", "Parkour", "3D", "Climbing", "Hard"]
+  },
+  {
     id: "game-ducklings",
 
     name: "Ducklings.io",

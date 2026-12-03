@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T23:16:50.133Z",
-  "totalBytes": 328588774,
+  "generatedAt": "2026-12-03T23:21:22.929Z",
+  "totalBytes": 328642381,
   "files": [
     {
       "url": "/index.html",
@@ -13,15 +13,15 @@
     },
     {
       "url": "/catalog.json",
-      "bytes": 531628
+      "bytes": 532829
     },
     {
       "url": "/offline-packs.json",
-      "bytes": 22112
+      "bytes": 22861
     },
     {
       "url": "/games/config.json",
-      "bytes": 15406
+      "bytes": 17269
     },
     {
       "url": "/dist/checkout.js",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-VUPSHMUL.js",
+      "url": "/dist/chunks/ChangelogModal-D2F7TCCR.js",
       "bytes": 16531
     },
     {
@@ -40,16 +40,16 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-NDWDHOZJ.js",
+      "url": "/dist/chunks/SettingsModal-33RETMG3.js",
       "bytes": 118787
+    },
+    {
+      "url": "/dist/chunks/chunk-2EZOLQCN.js",
+      "bytes": 166218
     },
     {
       "url": "/dist/chunks/chunk-44T34U4P.js",
       "bytes": 20188
-    },
-    {
-      "url": "/dist/chunks/chunk-4RJFKFBG.js",
-      "bytes": 165685
     },
     {
       "url": "/dist/chunks/chunk-4W74JGIW.js",
@@ -60,10 +60,6 @@
       "bytes": 1097
     },
     {
-      "url": "/dist/chunks/chunk-6EYIQ36T.js",
-      "bytes": 7916
-    },
-    {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
       "bytes": 95
     },
@@ -72,16 +68,20 @@
       "bytes": 82238
     },
     {
+      "url": "/dist/chunks/chunk-EL2AIB3I.js",
+      "bytes": 7916
+    },
+    {
+      "url": "/dist/chunks/chunk-FKTZBQSI.js",
+      "bytes": 35149
+    },
+    {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
       "bytes": 713646
     },
     {
       "url": "/dist/chunks/chunk-SACOS7XB.js",
       "bytes": 59945
-    },
-    {
-      "url": "/dist/chunks/chunk-TS5JE3D4.js",
-      "bytes": 35149
     },
     {
       "url": "/dist/chunks/chunk-USDRW3I2.js",
@@ -240,6 +240,10 @@
       "bytes": 7950
     },
     {
+      "url": "/games/dune-dash.html",
+      "bytes": 11707
+    },
+    {
       "url": "/games/fancy-pants-adventures.html",
       "bytes": 7730
     },
@@ -288,12 +292,20 @@
       "bytes": 1435
     },
     {
+      "url": "/games/only-up.html",
+      "bytes": 14178
+    },
+    {
       "url": "/games/ov.html",
       "bytes": 7270220
     },
     {
       "url": "/games/papas-pizzeria.html",
       "bytes": 7967
+    },
+    {
+      "url": "/games/paper-io-2.html",
+      "bytes": 4221
     },
     {
       "url": "/games/portal-flash.html",
@@ -306,6 +318,10 @@
     {
       "url": "/games/rb.html",
       "bytes": 7254284
+    },
+    {
+      "url": "/games/real-pool-3d.html",
+      "bytes": 12669
     },
     {
       "url": "/games/riddle-school-3.html",
@@ -338,6 +354,10 @@
     {
       "url": "/games/sk.html",
       "bytes": 11675
+    },
+    {
+      "url": "/games/snow-rider.html",
+      "bytes": 6486
     },
     {
       "url": "/games/sr.html",

@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.12";
+export const SITE_VERSION = "1.7.13";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.13",
+    date: "December 2026",
+    title: "Five more 3D games, all through the proxy",
+    changes: [
+      "Paper.io 2, Dune Dash, Real Pool 3D, Snow Rider 3D and Only Up are on the hub, so there is more to play without opening another site.",
+      "Each one loads its engine and Unity build through this site's own /api/proxy names, so a school network that blocks cdn.jsdelivr.net can still play them.",
+      "Snow Rider's build JSON points straight at the CDN, so its build paths are set on the page instead and every request stays on this origin.",
+    ],
+  },
   {
     version: "1.7.12",
     date: "December 2026",

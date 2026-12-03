@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- Paper.io 2 — self-contained copy. The engine, its styles, images and the
+     language pack all live on jsDelivr, so every one of them is requested from
+     this origin's proxy instead of the CDN, and a school network that blocks
+     cdn.jsdelivr.net still plays the game. The base href is the proxied build
+     root because the engine resolves its own relative asset paths against it. -->
+<html>
+  <head>
+  <base href="/api/proxy/jsd/gh/234sd4w5w45wers5tr-645758574456456/435345345346@main/">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <meta charset="utf-8" />
+    <meta name="theme-color" content="#2d3331" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>Paper.io 2</title>
+    <link rel="manifest" href="/api/proxy/jsd/gh/234sd4w5w45wers5tr-645758574456456/435345345346@main/manifest.json" />
+    <link rel="icon" type="image/png" href="/api/proxy/jsd/gh/234sd4w5w45wers5tr-645758574456456/435345345346@main/images/icon192.png" />
+    <link rel="stylesheet" href="/api/proxy/jsd/gh/234sd4w5w45wers5tr-645758574456456/435345345346@main/css/fonts.css" />
+    <link rel="stylesheet" href="/api/proxy/jsd/gh/234sd4w5w45wers5tr-645758574456456/435345345346@main/css/style3.css" />
+
+  <style>#ad-container{display:none!important}</style>
+</head>
+  <body>
+    <!-- window.js hands the game's ad API to the page that hosts it. This copy
+         is that page, so the hand-off resolves to a no-op instead of throwing. -->
+    <script>window.maeExportApis_ = window.maeExportApis_ || function () {};</script>
+    <!-- The engine asks for its language pack from an absolute jsDelivr URL of
+         its own, so every fetch to the CDN is pointed at this origin's proxy
+         instead and a network that blocks the CDN still gets its translations. -->
+    <script>
+      (function () {
+        var CDN = "https://cdn.jsdelivr.net/";
+        var PROXY = "/api/proxy/jsd/";
+        var realFetch = window.fetch;
+        if (!realFetch) return;
+        window.fetch = function (input, init) {
+          var url = typeof input === "string" ? input : input && input.url;
+          if (typeof url === "string" && url.indexOf(CDN) === 0) {
+            var target = PROXY + url.slice(CDN.length);
+            input = typeof input === "string" ? target : new Request(target, input);
+          }
+          return realFetch.call(this, input, init);
+        };
+      })();
+    </script>
+    <script type="text/javascript" src="/api/proxy/jsd/gh/234sd4w5w45wers5tr-645758574456456/435345345346@main/js/window.js"></script>
+    <script type="text/javascript" src="/api/proxy/jsd/gh/234sd4w5w45wers5tr-645758574456456/435345345346@main/js/loader.js"></script>
+    <script type="text/javascript" src="/api/proxy/jsd/gh/234sd4w5w45wers5tr-645758574456456/435345345346@main/js/app-new-gm.js"></script>
+    <div id="game">
+      <canvas class="fadein" id="view" width="922" height="888"></canvas>
+      <div id="ui_overlay"></div>
+      <div id="ui" class="">
+        <div id="left_side"></div>
+        <div class="uibox">
+          <div class="logo"><img src="/api/proxy/jsd/gh/234sd4w5w45wers5tr-645758574456456/435345345346@main/images/logo.png" /></div>
+          <div class="tips"><div class="tip">Bite enemy tails but don't let them bite yours!</div></div>
+          <form class="play"><input type="text" id="nick" name="nick" autocomplete="off" placeholder="Your name" maxlength="12" /><button id="play" name="play" class="yellow">PLAY</button></form>
+        </div>
+      </div>
+      <div id="footer">
+        <ul id="lng">
+          <li class="active">EN</li>
+          <li class="">RU</li>
+          <li class="">TR</li>
+          <li class="">SP</li>
+          <li class="">FR</li>
+          <li class="">NL</li>
+          <li class="">PT</li>
+          <li class="">DE</li>
+          <li class="">IT</li>
+        </ul>
+      </div>
+      <div id="overlay"></div>
+    </div>
+    <div id="imaContainer" style="position: absolute; z-index: 10000; top: 0px; left: 0px; width: 100%; height: 100%; background-color: rgb(0, 0, 0); visibility: hidden; overflow: hidden;"><video id="imaVideo"></video></div>
+
+  </body>
+</html>
