@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T00:01:11.520Z",
-  "totalBytes": 341624336,
+  "generatedAt": "2026-12-03T00:05:55.570Z",
+  "totalBytes": 341613848,
   "files": [
     {
       "url": "/index.html",
@@ -13,15 +13,15 @@
     },
     {
       "url": "/catalog.json",
-      "bytes": 531768
+      "bytes": 532049
     },
     {
       "url": "/offline-packs.json",
-      "bytes": 21725
+      "bytes": 21562
     },
     {
       "url": "/games/config.json",
-      "bytes": 15447
+      "bytes": 15817
     },
     {
       "url": "/dist/checkout.js",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-6KQB7M4J.js",
+      "url": "/dist/chunks/ChangelogModal-PAHFO7BJ.js",
       "bytes": 16531
     },
     {
@@ -40,7 +40,7 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-Z6PF7GMM.js",
+      "url": "/dist/chunks/SettingsModal-BQMFTI23.js",
       "bytes": 118719
     },
     {
@@ -56,20 +56,12 @@
       "bytes": 1876
     },
     {
-      "url": "/dist/chunks/chunk-55GZQ4EN.js",
-      "bytes": 7916
-    },
-    {
-      "url": "/dist/chunks/chunk-5FS2XQ7M.js",
+      "url": "/dist/chunks/chunk-5TUHKOWB.js",
       "bytes": 164392
     },
     {
       "url": "/dist/chunks/chunk-7FCVD6PU.js",
       "bytes": 59479
-    },
-    {
-      "url": "/dist/chunks/chunk-AJNXSXXB.js",
-      "bytes": 34361
     },
     {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
@@ -78,6 +70,14 @@
     {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
       "bytes": 713646
+    },
+    {
+      "url": "/dist/chunks/chunk-OPKEHMBU.js",
+      "bytes": 34361
+    },
+    {
+      "url": "/dist/chunks/chunk-OTYNXGUQ.js",
+      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-WIOAAJ2Q.js",
@@ -186,6 +186,10 @@
     {
       "url": "/games/bloxorz.html",
       "bytes": 7944
+    },
+    {
+      "url": "/games/bottle-flip.html",
+      "bytes": 1290
     },
     {
       "url": "/games/clbrawlsimulator3d.html",
@@ -341,7 +345,7 @@
     },
     {
       "url": "/games/survival-race.html",
-      "bytes": 13611
+      "bytes": 1345
     },
     {
       "url": "/games/swf/age-of-war.swf",
