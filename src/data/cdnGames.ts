@@ -43,7 +43,7 @@ export const CDN_GAMES: GameItem[] = [
   {
     id: "cdn-drift-hunters",
     name: "Drift Hunters",
-    url: "https://hfmanor.com/drift-hunters",
+    url: "/games/drift-hunters.html",
     description: "Build a drift car, chain corners on the track and spend your points on upgrades and new rides.",
     tags: ["Driving", "Drift", "Racing"],
   },
