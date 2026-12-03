@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T00:25:35.610Z",
-  "totalBytes": 328229191,
+  "generatedAt": "2026-12-03T00:27:59.328Z",
+  "totalBytes": 328233139,
   "files": [
     {
       "url": "/index.html",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-AROMXWIB.js",
+      "url": "/dist/chunks/ChangelogModal-B2TV3P46.js",
       "bytes": 16531
     },
     {
@@ -40,16 +40,12 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-RSL4N7HL.js",
+      "url": "/dist/chunks/SettingsModal-OFBY3O2L.js",
       "bytes": 118719
     },
     {
       "url": "/dist/chunks/chunk-44T34U4P.js",
       "bytes": 20188
-    },
-    {
-      "url": "/dist/chunks/chunk-4TGWZSSS.js",
-      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-4TTQBVAU.js",
@@ -64,16 +60,24 @@
       "bytes": 59479
     },
     {
+      "url": "/dist/chunks/chunk-B6GKPDPT.js",
+      "bytes": 7916
+    },
+    {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
       "bytes": 95
     },
     {
-      "url": "/dist/chunks/chunk-F3SAYPX7.js",
-      "bytes": 34361
-    },
-    {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
       "bytes": 713646
+    },
+    {
+      "url": "/dist/chunks/chunk-IFQ65AXJ.js",
+      "bytes": 164392
+    },
+    {
+      "url": "/dist/chunks/chunk-SANWXJIE.js",
+      "bytes": 34361
     },
     {
       "url": "/dist/chunks/chunk-WIOAAJ2Q.js",
@@ -82,10 +86,6 @@
     {
       "url": "/dist/chunks/chunk-Y6SLVHK3.js",
       "bytes": 544
-    },
-    {
-      "url": "/dist/chunks/chunk-YM7IBRSB.js",
-      "bytes": 164392
     },
     {
       "url": "/dist/chunks/chunk-ZRIRO3HF.js",
@@ -189,7 +189,7 @@
     },
     {
       "url": "/games/bottle-flip.html",
-      "bytes": 1290
+      "bytes": 5238
     },
     {
       "url": "/games/clbrawlsimulator3d.html",
