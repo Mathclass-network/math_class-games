@@ -1224,10 +1224,7 @@ export function App() {
                   className="hidden h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 text-[11px] font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 active:scale-[0.98] md:inline-flex lg:h-9 lg:gap-1.5 lg:px-2.5 lg:text-xs"
                 >
                   <Flame aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />
-                  <span className="whitespace-nowrap tabular-nums">
-                    <span className="lg:hidden">{streak.current}</span>
-                    <span className="hidden lg:inline">{streak.current}-day streak</span>
-                  </span>
+                  <span className="whitespace-nowrap tabular-nums">{streak.current}</span>
                 </button>
               )}
               <NotificationsButton
@@ -1282,7 +1279,7 @@ export function App() {
                         className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition-colors hover:bg-white/[0.06] md:hidden"
                       >
                         <Flame aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />
-                        <span className="tabular-nums">{streak.current}-day streak</span>
+                        <span className="tabular-nums">{streak.current}</span>
                       </button>
                     )}
                     <button

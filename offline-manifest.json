@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T01:04:08.436Z",
-  "totalBytes": 328406381,
+  "generatedAt": "2026-12-03T01:22:24.949Z",
+  "totalBytes": 328412648,
   "files": [
     {
       "url": "/index.html",
@@ -28,36 +28,36 @@
       "bytes": 266172
     },
     {
-      "url": "/dist/chunks/AdminPanelModal-Z6LFXP4Q.js",
+      "url": "/dist/chunks/AdminPanelModal-OEMRHJBK.js",
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-NKOSMW3W.js",
+      "url": "/dist/chunks/ChangelogModal-XVB3NGXL.js",
       "bytes": 16531
     },
     {
-      "url": "/dist/chunks/NewsletterPopup-PIIVEYXP.js",
+      "url": "/dist/chunks/NewsletterPopup-XDHSY3Z6.js",
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-T4EAHLZT.js",
-      "bytes": 118719
+      "url": "/dist/chunks/SettingsModal-4VBHTDED.js",
+      "bytes": 118713
     },
     {
       "url": "/dist/chunks/chunk-44T34U4P.js",
       "bytes": 20188
     },
     {
-      "url": "/dist/chunks/chunk-4TTQBVAU.js",
-      "bytes": 1097
-    },
-    {
       "url": "/dist/chunks/chunk-4W74JGIW.js",
       "bytes": 1876
     },
     {
-      "url": "/dist/chunks/chunk-7FCVD6PU.js",
-      "bytes": 59479
+      "url": "/dist/chunks/chunk-5CHVYLMZ.js",
+      "bytes": 1097
+    },
+    {
+      "url": "/dist/chunks/chunk-5W777TGP.js",
+      "bytes": 164392
     },
     {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
@@ -68,19 +68,19 @@
       "bytes": 713646
     },
     {
-      "url": "/dist/chunks/chunk-HJPVFMQ2.js",
-      "bytes": 164392
-    },
-    {
-      "url": "/dist/chunks/chunk-SB7YGUVN.js",
+      "url": "/dist/chunks/chunk-LADUZIZT.js",
       "bytes": 7916
     },
     {
-      "url": "/dist/chunks/chunk-WG4YE7TF.js",
+      "url": "/dist/chunks/chunk-RZM5UXVM.js",
       "bytes": 34361
     },
     {
-      "url": "/dist/chunks/chunk-WIOAAJ2Q.js",
+      "url": "/dist/chunks/chunk-SACOS7XB.js",
+      "bytes": 59945
+    },
+    {
+      "url": "/dist/chunks/chunk-USDRW3I2.js",
       "bytes": 4268
     },
     {
@@ -105,11 +105,11 @@
     },
     {
       "url": "/dist/home.bundle.js",
-      "bytes": 1113142
+      "bytes": 1118877
     },
     {
       "url": "/dist/styles.css",
-      "bytes": 81564
+      "bytes": 81636
     },
     {
       "url": "/dist/vendor/video-js.min.css",

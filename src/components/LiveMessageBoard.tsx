@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Send, Radio, RefreshCw, AlertTriangle, ArrowDown, Sparkles, X, ImagePlus, Loader2 } from "lucide-react";
+import { Send, Radio, RefreshCw, AlertTriangle, ArrowDown, Sparkles, X, ImagePlus, Loader2, Smile } from "lucide-react";
 import {
   HubMessage,
   directChatImageUrl,
@@ -15,6 +15,7 @@ import { notifyNewChatMessage } from "@/lib/chatNotifications";
 import { isChatVerified } from "@/lib/turnstile";
 import { TurnstileGate } from "./TurnstileGate";
 import { GifPicker } from "./GifPicker";
+import { EmojiPicker } from "./EmojiPicker";
 import { AdRow } from "./BidvertiserAd";
 import { formatChatText } from "@/lib/chatFormat";
 import { useOnlineCount } from "@/lib/presence";
@@ -206,12 +207,14 @@ export function LiveMessageBoard({
   const [pendingImage, setPendingImage] = React.useState<{ blob: Blob; url: string } | null>(null);
   const [preparingImage, setPreparingImage] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const messageInputRef = React.useRef<HTMLInputElement>(null);
   const [loading, setLoading] = React.useState(true);
   const [sending, setSending] = React.useState(false);
   const [error, setError] = React.useState("");
   const [refreshing, setRefreshing] = React.useState(false);
   const [showEmojiBar, setShowEmojiBar] = React.useState(false);
   const [showGifPicker, setShowGifPicker] = React.useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = React.useState(false);
   const [isScrolledUp, setIsScrolledUp] = React.useState(false);
   const [unreadCount, setUnreadCount] = React.useState(0);
   const [quickReactions] = React.useState(pickQuickReactions);
@@ -244,6 +247,7 @@ export function LiveMessageBoard({
 
   const handleChatVerified = React.useCallback(() => setChatVerified(true), []);
   const closeGifPicker = React.useCallback(() => setShowGifPicker(false), []);
+  const closeEmojiPicker = React.useCallback(() => setShowEmojiPicker(false), []);
 
   React.useEffect(() => {
     // Turning ads off stops the cycle and unloads whatever widget is on screen.
@@ -464,6 +468,27 @@ export function LiveMessageBoard({
   const handleGifPicked = React.useCallback((gif: Blob) => {
     setError("");
     setPendingImage({ blob: gif, url: URL.createObjectURL(gif) });
+  }, []);
+
+  // Picks land at the caret, so an emoji can be added inside a sentence, and
+  // the picker stays open for the next one.
+  const handleEmojiPicked = React.useCallback((emoji: string) => {
+    const input = messageInputRef.current;
+    setInputText((current) => {
+      const start = input?.selectionStart ?? current.length;
+      const end = input?.selectionEnd ?? start;
+      const room = Math.max(0, 280 - (current.length - Math.max(0, end - start)));
+      const insert = emoji.slice(0, room);
+      const next = `${current.slice(0, start)}${insert}${current.slice(end)}`;
+      const caret = start + insert.length;
+      window.requestAnimationFrame(() => {
+        const field = messageInputRef.current;
+        if (!field) return;
+        field.focus();
+        field.setSelectionRange(caret, caret);
+      });
+      return next;
+    });
   }, []);
 
   const handleSendMessage = async (event?: React.FormEvent) => {
@@ -866,7 +891,10 @@ export function LiveMessageBoard({
         <button
           type="button"
           data-gif-toggle
-          onClick={() => setShowGifPicker((open) => !open)}
+          onClick={() => {
+            setShowEmojiPicker(false);
+            setShowGifPicker((open) => !open);
+          }}
           disabled={!chatVerified || sending}
           aria-label="Search GIFs"
           aria-expanded={showGifPicker}
@@ -878,6 +906,25 @@ export function LiveMessageBoard({
           }`}
         >
           GIF
+        </button>
+        <button
+          type="button"
+          data-emoji-toggle
+          onClick={() => {
+            setShowGifPicker(false);
+            setShowEmojiPicker((open) => !open);
+          }}
+          disabled={!chatVerified || sending}
+          aria-label="Insert an emoji"
+          aria-expanded={showEmojiPicker}
+          title="Add an emoji"
+          className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
+            showEmojiPicker
+              ? "border-white/25 bg-white/[0.12] text-white"
+              : "border-white/[0.12] text-zinc-300 hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+          }`}
+        >
+          <Smile aria-hidden="true" className="h-3 w-3" />
         </button>
         {reactionsEnabled && (
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
@@ -928,6 +975,10 @@ export function LiveMessageBoard({
         <GifPicker onPick={handleGifPicked} onClose={closeGifPicker} />
       )}
 
+      {showEmojiPicker && (
+        <EmojiPicker onPick={handleEmojiPicked} onClose={closeEmojiPicker} />
+      )}
+
       {/* Input Form with Enter-to-send */}
       <form
         data-tour-target="chat-composer"
@@ -962,6 +1013,7 @@ export function LiveMessageBoard({
           </label>
           <input
             id="chat-message"
+            ref={messageInputRef}
             name="message"
             type="text"
             value={inputText}

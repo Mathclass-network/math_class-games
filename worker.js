@@ -27,6 +27,11 @@ const EXTERNAL_GAME_ALIASES = {
 };
 const MATHPAPERS_ALIASES = { vx: "vex5" };
 
+// The chat emoji picker's list. GitHub's gemoji database is free and needs no
+// key; the browser reads this Worker's normalised copy instead of GitHub.
+const EMOJI_SOURCE = "https://raw.githubusercontent.com/github/gemoji/master/db/emoji.json";
+let emojiCache = null;
+
 // The in-page ad script is loaded through this origin (index.html). Without
 // this route the Worker answered that script request with the SPA HTML, so the
 // ad unit never ran and none of its impressions or clicks reached the network.
@@ -135,6 +140,41 @@ async function proxyExternalGame(request, pathname) {
   return fetch(forwardedRequest(request, target));
 }
 
+function normalizeEmojiList(entries) {
+  const seen = new Set();
+  const emojis = [];
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    const emoji = typeof entry?.emoji === "string" ? entry.emoji : "";
+    if (!emoji || seen.has(emoji)) continue;
+    seen.add(emoji);
+    const aliases = Array.isArray(entry.aliases) ? entry.aliases : [];
+    const tags = Array.isArray(entry.tags) ? entry.tags : [];
+    emojis.push({
+      emoji,
+      name: typeof entry.description === "string" && entry.description ? entry.description : emoji,
+      category: typeof entry.category === "string" && entry.category ? entry.category : "Other",
+      keywords: [...aliases, ...tags].filter(Boolean).join(" "),
+    });
+  }
+  return emojis;
+}
+
+async function emojiResponse() {
+  if (!emojiCache) {
+    const upstream = await fetch(EMOJI_SOURCE, {
+      headers: { Accept: "application/json", "User-Agent": "math-class-hub/1.0" },
+    });
+    if (!upstream.ok) throw new Error(`Emoji source returned ${upstream.status}`);
+    emojiCache = normalizeEmojiList(await upstream.json());
+  }
+  return new Response(JSON.stringify({ ok: true, emojis: emojiCache }), {
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "public, max-age=3600, s-maxage=604800, stale-while-revalidate=86400",
+    },
+  });
+}
+
 async function proxyGamePage(request, pathname) {
   const match = pathname.match(/^\/api\/g\/([a-z0-9]+)(\/.*)?$/);
   if (!match || (match[2] || "").includes("..")) return null;
@@ -233,6 +273,16 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
 
+    if (pathname === "/api/emojis" || pathname === "/api/emojis/") {
+      try {
+        return await emojiResponse();
+      } catch {
+        return new Response(JSON.stringify({ ok: false, error: "The emoji list could not be loaded." }), {
+          status: 502,
+          headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      }
+    }
     if (pathname === "/api/cover") return coverResponse(request);
     if (pathname === "/api/version" || pathname === "/api/version/") {
       return env.ASSETS.fetch(new Request(new URL("/version.json", request.url), request));
