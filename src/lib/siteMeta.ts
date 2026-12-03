@@ -6,6 +6,11 @@ const SITE_META_KEY = "polytrack_site_meta";
 
 export const DEFAULT_BUILT_BY = "SS";
 
+// The one feedback form for bugs, game requests and feature ideas. Tablets open
+// it in a new tab, and so does the chat's GIF bar, so the form stays open
+// beside the page it is about.
+export const BUG_REPORT_FORM_URL = "https://forms.gle/VwegAyC9aj9rFTkq8";
+
 export interface SiteMeta {
   // Display text for the footer's "Updated …" line.
   updatedAt: string;

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Send, Radio, RefreshCw, AlertTriangle, ArrowDown, Sparkles, X, ImagePlus, Loader2, Smile } from "lucide-react";
+import { Send, Radio, RefreshCw, AlertTriangle, ArrowDown, Sparkles, X, ImagePlus, Loader2, Smile, Bug } from "lucide-react";
 import {
   HubMessage,
   directChatImageUrl,
@@ -20,6 +20,7 @@ import { AdRow } from "./BidvertiserAd";
 import { formatChatText } from "@/lib/chatFormat";
 import { useOnlineCount } from "@/lib/presence";
 import { posthog } from "@/lib/posthog";
+import { BUG_REPORT_FORM_URL } from "@/lib/siteMeta";
 
 export interface ChatMessage extends HubMessage {
   from: "user" | "assistant" | "system" | "racer";
@@ -945,6 +946,16 @@ export function LiveMessageBoard({
         <span className="text-[11px] text-zinc-500 font-mono shrink-0 pl-1">
           {remainingChars <= 40 ? `${remainingChars} left` : ""}
         </span>
+        <a
+          href={BUG_REPORT_FORM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Report a bug or request a feature"
+          title="Report a bug or request a feature"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/[0.12] text-zinc-300 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+        >
+          <Bug aria-hidden="true" className="h-3 w-3" />
+        </a>
       </div>
 
       {pendingImage && (
