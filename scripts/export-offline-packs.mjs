@@ -29,7 +29,6 @@ const skipped = [];
 const OPTIONAL_REMOTE = [
   /^https?:\/\/cloud\.umami\.is\//i,
   /^https?:\/\/gateway\.umami\.is\//i,
-  /^https?:\/\/cdn\.jsdelivr\.net\/npm\/@vercel\/analytics/i,
   /^https?:\/\/cdn\.jsdelivr\.net\/npm\/@ruffle-rs\/ruffle/i,
   /^https?:\/\/unpkg\.com\/@ruffle-rs\/ruffle/i,
   /^https?:\/\/fonts\.(googleapis|gstatic)\.com\//i,

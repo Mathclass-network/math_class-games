@@ -29,30 +29,6 @@ export function loadGameOfTheDayId(): string {
   return loadGameOfTheDay()?.gameId || "";
 }
 
-export function saveGameOfTheDay(gameId: string): void {
-  if (!gameId) return;
-  try {
-    localStorage.setItem(
-      GAME_OF_THE_DAY_KEY,
-      JSON.stringify({ gameId, setAt: new Date().toISOString() })
-    );
-    dispatchChange();
-  } catch {}
-}
-
-export function clearGameOfTheDay(): void {
-  try {
-    localStorage.removeItem(GAME_OF_THE_DAY_KEY);
-    dispatchChange();
-  } catch {}
-}
-
-function dispatchChange() {
-  try {
-    window.dispatchEvent(new CustomEvent(GAME_OF_THE_DAY_EVENT));
-  } catch {}
-}
-
 export function onGameOfTheDayChange(callback: (game: GameOfTheDay | null) => void): () => void {
   if (typeof window === "undefined") return () => {};
   const handler = () => callback(loadGameOfTheDay());

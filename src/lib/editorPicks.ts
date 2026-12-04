@@ -88,25 +88,3 @@ export async function fetchEditorPicks(): Promise<Set<string> | null> {
   }
   throw new Error("Editor's picks are unavailable");
 }
-
-/** Admin save: replace the shared list with these ids. */
-export async function saveEditorPicksRemote(password: string, ids: Iterable<string>): Promise<string[]> {
-  const picks = cleanIds(Array.from(ids));
-  const response = await fetch(EDITOR_PICKS_ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Admin-Password": password,
-    },
-    body: JSON.stringify({ picks }),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(
-      typeof data?.error === "string" ? data.error : "Could not save Editor's picks."
-    );
-  }
-  const saved = cleanIds(data?.picks ?? picks);
-  saveEditorPicks(saved);
-  return saved;
-}

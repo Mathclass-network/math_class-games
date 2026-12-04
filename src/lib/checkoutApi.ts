@@ -23,24 +23,6 @@ export interface CheckoutOrder {
   cardLast4: string;
 }
 
-export interface CheckoutOrderRecord {
-  id: string;
-  createdAt: string;
-  name: string;
-  email: string;
-  method: string;
-  amountCents: number;
-  cardName: string;
-  cardLast4: string;
-  status: string;
-}
-
-export interface CheckoutOrdersPage {
-  total: number;
-  users: number;
-  items: CheckoutOrderRecord[];
-}
-
 function readToken(): string {
   try {
     return localStorage.getItem(TOKEN_KEY) || "";
@@ -160,35 +142,4 @@ export async function placeCheckoutOrder(payment: CheckoutPayment): Promise<Chec
     body: JSON.stringify(payment),
   });
   return data.order as CheckoutOrder;
-}
-
-export async function loadCheckoutOrdersForAdmin(
-  password: string
-): Promise<CheckoutOrdersPage> {
-  const options: RequestInit = {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      "X-Admin-Password": password,
-    },
-    body: JSON.stringify({ action: "list", password }),
-    cache: "no-store",
-  };
-
-  let response = await fetch(`${HUB_API}/admin/checkout-orders`, options);
-  if (isMissingProxyRoute(response)) {
-    response = await fetch(`${WORKER_ORIGIN}/api/admin/checkout-orders`, options);
-  }
-
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || data.ok === false) {
-    throw new Error(data.error || "Could not load checkout orders.");
-  }
-
-  return {
-    total: Number(data.total || 0),
-    users: Number(data.users || 0),
-    items: Array.isArray(data.items) ? data.items : [],
-  };
 }
