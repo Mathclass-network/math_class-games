@@ -72,6 +72,8 @@ npm run build
 
 Two hosts serve this one repo. Vercel runs the functions in `api/` and the rewrites in `vercel.json`; Cloudflare serves the same build through `worker.js` (`wrangler deploy`, configured by `wrangler.jsonc`).
 
+Game files under `/api/mp/*` are served by that Worker on both hosts: Vercel proxies the path to it with a rewrite, so the largest traffic path does not run a Vercel Function at all. The rewrite caches those responses with `CDN-Cache-Control`, and a Worker change to that route needs `npx wrangler deploy` to reach the proxy.
+
 The Worker answers the routes that would otherwise only exist as Vercel functions or rewrites, so the Cloudflare mirror is a full site and not just static files:
 
 | Route | Served by |

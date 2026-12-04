@@ -250,7 +250,16 @@ async function proxyMathpapers(request, pathname) {
     });
   }
   const output = new Response(upstream.body, upstream);
-  output.headers.set("Cache-Control", /\.html?$/i.test(suffix) ? "public, max-age=300" : "public, max-age=86400");
+  // Game files never change under a given path, so the CDN (Vercel's, when this
+  // Worker answers a rewrite from there) holds assets for a week and the entry
+  // document only briefly. s-maxage is what lets that edge cache at all; the
+  // browser keeps the shorter max-age.
+  output.headers.set(
+    "Cache-Control",
+    /\.html?$/i.test(suffix)
+      ? "public, max-age=300, s-maxage=60, stale-while-revalidate=600"
+      : "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
+  );
   return output;
 }
 
