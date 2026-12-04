@@ -35,6 +35,28 @@ try {
   const games = JSON.parse(json);
   if (!Array.isArray(games) || games.length === 0) throw new Error("Catalog is empty");
 
+  // The hand list and the imported feeds are merged by id, so the same game can
+  // arrive twice under two ids: that is what happened when a self-hosted copy
+  // landed next to the import it replaced. Two cards with one name is always a
+  // mistake, so the build stops and names them instead of shipping the pair.
+  const byName = new Map();
+  for (const game of games) {
+    const key = String(game?.name ?? "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "");
+    if (!key) continue;
+    if (!byName.has(key)) byName.set(key, []);
+    byName.get(key).push(game.id);
+  }
+  const duplicates = [...byName.entries()].filter(([, ids]) => ids.length > 1);
+  if (duplicates.length) {
+    throw new Error(
+      `Catalog has duplicate game names: ${duplicates
+        .map(([name, ids]) => `${name} (${ids.join(", ")})`)
+        .join("; ")}. Retire the import or rename the local copy.`,
+    );
+  }
+
   fs.writeFileSync(path.join(root, "catalog.json"), `${JSON.stringify(games)}\n`);
   // The search route reads the same list, so client and server never drift.
   fs.writeFileSync(path.join(root, "api", "_catalog.json"), `${JSON.stringify(games, null, 2)}\n`);

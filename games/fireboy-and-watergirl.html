@@ -105,6 +105,27 @@
       font-size: 13px;
       pointer-events: none;
     }
+    /* The SWF opens on its old ad gate: a blank panel with PLAY underneath.
+       This chip says what to do until the first click reaches the player. */
+    #start-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e4e4e7;
+      font-size: 12px;
+      line-height: 1.2;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.25s ease;
+      z-index: 2;
+    }
+    #start-hint.gone {
+      opacity: 0;
+    }
     .spinner {
       width: 32px;
       height: 32px;
@@ -141,6 +162,7 @@
       <div class="spinner"></div>
       <div id="status-text">Loading game...</div>
     </div>
+    <div id="start-hint">Click PLAY to start</div>
   </div>
   <script>
     const PANIC_KEY = "polytrack_panic_url";
@@ -186,6 +208,11 @@
       "https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle"
     ];
 
+    function hideStartHint() {
+      const hint = document.getElementById("start-hint");
+      if (hint) hint.classList.add("gone");
+    }
+
     function loadScript(src) {
       return new Promise((resolve, reject) => {
         const s = document.createElement("script");
@@ -226,6 +253,7 @@
         player.id = "flash-player";
         const container = document.getElementById("game-container");
         container.appendChild(player);
+        container.addEventListener("pointerdown", hideStartHint, { once: true });
 
         await player.load({
           url: "/games/swf/fbwg.swf",

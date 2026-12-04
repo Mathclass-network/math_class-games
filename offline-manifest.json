@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T00:49:57.100Z",
-  "totalBytes": 340244519,
+  "generatedAt": "2026-12-04T00:58:28.931Z",
+  "totalBytes": 340244641,
   "files": [
     {
       "url": "/index.html",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-FSBHSUR5.js",
+      "url": "/dist/chunks/ChangelogModal-LBH3HL3N.js",
       "bytes": 16531
     },
     {
@@ -40,8 +40,12 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-36GBN7VP.js",
+      "url": "/dist/chunks/SettingsModal-6DI7QFYL.js",
       "bytes": 118787
+    },
+    {
+      "url": "/dist/chunks/chunk-3Y5JKRPA.js",
+      "bytes": 166657
     },
     {
       "url": "/dist/chunks/chunk-44T34U4P.js",
@@ -56,28 +60,24 @@
       "bytes": 1097
     },
     {
-      "url": "/dist/chunks/chunk-AMPDW7TG.js",
-      "bytes": 166657
-    },
-    {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
       "bytes": 95
-    },
-    {
-      "url": "/dist/chunks/chunk-C3WDIQLF.js",
-      "bytes": 35149
     },
     {
       "url": "/dist/chunks/chunk-E443E2HP.js",
       "bytes": 82534
     },
     {
-      "url": "/dist/chunks/chunk-H4PTIFVL.js",
+      "url": "/dist/chunks/chunk-HDFI2G67.js",
+      "bytes": 713646
+    },
+    {
+      "url": "/dist/chunks/chunk-HOJFVSM6.js",
       "bytes": 7916
     },
     {
-      "url": "/dist/chunks/chunk-HDFI2G67.js",
-      "bytes": 713646
+      "url": "/dist/chunks/chunk-JVW575RI.js",
+      "bytes": 35149
     },
     {
       "url": "/dist/chunks/chunk-SACOS7XB.js",
@@ -181,7 +181,7 @@
     },
     {
       "url": "/games/basketball-legends/assets/css/CfCrackBold.css",
-      "bytes": 464
+      "bytes": 184
     },
     {
       "url": "/games/basketball-legends/assets/css/app.css",
@@ -189,11 +189,11 @@
     },
     {
       "url": "/games/basketball-legends/assets/css/impact.css",
-      "bytes": 408
+      "bytes": 172
     },
     {
       "url": "/games/basketball-legends/assets/css/impact2.css",
-      "bytes": 413
+      "bytes": 174
     },
     {
       "url": "/games/basketball-legends/assets/data/Players.json",
@@ -477,7 +477,7 @@
     },
     {
       "url": "/games/fireboy-and-watergirl.html",
-      "bytes": 7565
+      "bytes": 8442
     },
     {
       "url": "/games/flappy-bird.html",
