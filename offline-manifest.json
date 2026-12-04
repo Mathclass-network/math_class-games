@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T00:19:11.653Z",
-  "totalBytes": 328625269,
+  "generatedAt": "2026-12-04T00:39:41.062Z",
+  "totalBytes": 340245142,
   "files": [
     {
       "url": "/index.html",
@@ -13,26 +13,26 @@
     },
     {
       "url": "/catalog.json",
-      "bytes": 532824
+      "bytes": 533406
     },
     {
       "url": "/offline-packs.json",
-      "bytes": 21702
+      "bytes": 26823
     },
     {
       "url": "/games/config.json",
-      "bytes": 17269
+      "bytes": 18110
     },
     {
       "url": "/dist/checkout.js",
       "bytes": 266172
     },
     {
-      "url": "/dist/chunks/AdminPanelModal-YYVHXVBA.js",
+      "url": "/dist/chunks/AdminPanelModal-U4CA6AUJ.js",
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-LCMIWOY6.js",
+      "url": "/dist/chunks/ChangelogModal-R4WDWUJL.js",
       "bytes": 16531
     },
     {
@@ -40,7 +40,7 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-2CM3OH5Y.js",
+      "url": "/dist/chunks/SettingsModal-AGBDZF2U.js",
       "bytes": 118787
     },
     {
@@ -60,20 +60,24 @@
       "bytes": 95
     },
     {
-      "url": "/dist/chunks/chunk-DCUQJ3TP.js",
-      "bytes": 166215
+      "url": "/dist/chunks/chunk-BSC57A3A.js",
+      "bytes": 166657
     },
     {
-      "url": "/dist/chunks/chunk-DH7SBTV6.js",
+      "url": "/dist/chunks/chunk-D2GPMKKM.js",
       "bytes": 35149
+    },
+    {
+      "url": "/dist/chunks/chunk-E443E2HP.js",
+      "bytes": 82534
     },
     {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
       "bytes": 713646
     },
     {
-      "url": "/dist/chunks/chunk-MKX5W4LD.js",
-      "bytes": 82300
+      "url": "/dist/chunks/chunk-NH63CKEI.js",
+      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-SACOS7XB.js",
@@ -86,10 +90,6 @@
     {
       "url": "/dist/chunks/chunk-Y6SLVHK3.js",
       "bytes": 544
-    },
-    {
-      "url": "/dist/chunks/chunk-YPC7FLOQ.js",
-      "bytes": 7916
     },
     {
       "url": "/dist/chunks/video.es-MNKDCNUF.js",
@@ -105,7 +105,7 @@
     },
     {
       "url": "/dist/home.bundle.js",
-      "bytes": 1120607
+      "bytes": 1121570
     },
     {
       "url": "/dist/styles.css",
@@ -162,6 +162,234 @@
     {
       "url": "/games/basket-random.html",
       "bytes": 5055989
+    },
+    {
+      "url": "/games/basketball-legends/assets/atlases/gameplay.json",
+      "bytes": 9403
+    },
+    {
+      "url": "/games/basketball-legends/assets/atlases/gameplay.png",
+      "bytes": 178125
+    },
+    {
+      "url": "/games/basketball-legends/assets/atlases/interface.json",
+      "bytes": 12175
+    },
+    {
+      "url": "/games/basketball-legends/assets/atlases/interface.png",
+      "bytes": 605384
+    },
+    {
+      "url": "/games/basketball-legends/assets/css/CfCrackBold.css",
+      "bytes": 464
+    },
+    {
+      "url": "/games/basketball-legends/assets/css/app.css",
+      "bytes": 1946
+    },
+    {
+      "url": "/games/basketball-legends/assets/css/impact.css",
+      "bytes": 408
+    },
+    {
+      "url": "/games/basketball-legends/assets/css/impact2.css",
+      "bytes": 413
+    },
+    {
+      "url": "/games/basketball-legends/assets/data/Players.json",
+      "bytes": 16979
+    },
+    {
+      "url": "/games/basketball-legends/assets/data/sk.json",
+      "bytes": 73690
+    },
+    {
+      "url": "/games/basketball-legends/assets/data/sk2.json",
+      "bytes": 187740
+    },
+    {
+      "url": "/games/basketball-legends/assets/data/texture.json",
+      "bytes": 8788
+    },
+    {
+      "url": "/games/basketball-legends/assets/data/texture2.json",
+      "bytes": 10314
+    },
+    {
+      "url": "/games/basketball-legends/assets/fonts/CfCrackBold/cfcrackandbold.woff",
+      "bytes": 14184
+    },
+    {
+      "url": "/games/basketball-legends/assets/fonts/Impact/impact.woff",
+      "bytes": 8980
+    },
+    {
+      "url": "/games/basketball-legends/assets/fonts/Impact2/impact.woff",
+      "bytes": 44456
+    },
+    {
+      "url": "/games/basketball-legends/assets/images/logo.png",
+      "bytes": 9552
+    },
+    {
+      "url": "/games/basketball-legends/assets/images/rotate.png",
+      "bytes": 2609
+    },
+    {
+      "url": "/games/basketball-legends/assets/images/texture.png",
+      "bytes": 436623
+    },
+    {
+      "url": "/games/basketball-legends/assets/images/texture2.png",
+      "bytes": 145921
+    },
+    {
+      "url": "/games/basketball-legends/assets/lib/BlurX.js",
+      "bytes": 1810
+    },
+    {
+      "url": "/games/basketball-legends/assets/lib/BlurY.js",
+      "bytes": 1809
+    },
+    {
+      "url": "/games/basketball-legends/assets/lib/dragonBones.min.js",
+      "bytes": 189336
+    },
+    {
+      "url": "/games/basketball-legends/assets/lib/easeljs-0.8.2.combined.js",
+      "bytes": 457756
+    },
+    {
+      "url": "/games/basketball-legends/assets/lib/jquery-3.1.1.min.js",
+      "bytes": 86709
+    },
+    {
+      "url": "/games/basketball-legends/assets/lib/nape.min.js",
+      "bytes": 1775999
+    },
+    {
+      "url": "/games/basketball-legends/assets/lib/phaser-cachebuster.min.js",
+      "bytes": 969
+    },
+    {
+      "url": "/games/basketball-legends/assets/lib/phaser-super-storage.min.js",
+      "bytes": 10717
+    },
+    {
+      "url": "/games/basketball-legends/assets/lib/phaser.min.js",
+      "bytes": 791196
+    },
+    {
+      "url": "/games/basketball-legends/assets/lib/pksl.js",
+      "bytes": 1019
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/10_B_Ring.ogg",
+      "bytes": 13730
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/11_P_MegaStart.ogg",
+      "bytes": 20178
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/12_M_Lost.ogg",
+      "bytes": 43770
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/13_P_Shield.ogg",
+      "bytes": 17988
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/14_P_FloorStand.ogg",
+      "bytes": 6582
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/15_P_FloorRun.ogg",
+      "bytes": 7170
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/16_B_Bounce.ogg",
+      "bytes": 7451
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/17_P_Dash.ogg",
+      "bytes": 16542
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/18_P_SuperDash.ogg",
+      "bytes": 17680
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/19_M_Countdown.ogg",
+      "bytes": 11033
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/1_M_Win.ogg",
+      "bytes": 79194
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/20_ButtonSnd.ogg",
+      "bytes": 4637
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/21_B_NET.ogg",
+      "bytes": 6851
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/22_B_Brick.ogg",
+      "bytes": 54979
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/23_B_Basket.ogg",
+      "bytes": 7179
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/24_TrackSnd.ogg",
+      "bytes": 2671894
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/2_M_Whistle.ogg",
+      "bytes": 7319
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/3_M_Tribune.ogg",
+      "bytes": 442943
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/4_P_Teleport.ogg",
+      "bytes": 7738
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/5_P_Swoosh.ogg",
+      "bytes": 6493
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/6_P_Energy.ogg",
+      "bytes": 20380
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/7_P_Stunned.ogg",
+      "bytes": 9958
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/8_B_Steel.ogg",
+      "bytes": 14495
+    },
+    {
+      "url": "/games/basketball-legends/assets/sound/9_M_Buzzer.ogg",
+      "bytes": 28514
+    },
+    {
+      "url": "/games/basketball-legends/basketball_legends_2020.min.js",
+      "bytes": 1132039
+    },
+    {
+      "url": "/games/basketball-legends/index.html",
+      "bytes": 1371
+    },
+    {
+      "url": "/games/basketball-legends/patch/js/poki-sdk.js",
+      "bytes": 4571
     },
     {
       "url": "/games/basketball-stars.html",
@@ -246,6 +474,10 @@
     {
       "url": "/games/fancy-pants-adventures.html",
       "bytes": 7730
+    },
+    {
+      "url": "/games/fireboy-and-watergirl.html",
+      "bytes": 7565
     },
     {
       "url": "/games/flappy-bird.html",
@@ -414,6 +646,10 @@
     {
       "url": "/games/swf/fancy-pants-adventures.swf",
       "bytes": 2672568
+    },
+    {
+      "url": "/games/swf/fbwg.swf",
+      "bytes": 1855972
     },
     {
       "url": "/games/swf/henry-stickmin-breaking-the-bank.swf",

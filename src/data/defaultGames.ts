@@ -484,6 +484,20 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Arcade", "Parkour", "3D", "Climbing", "Hard"]
   },
   {
+    id: "game-fireboy-and-watergirl",
+    name: "Fireboy and Watergirl",
+    url: "/games/fireboy-and-watergirl.html",
+    description: "Guide the fire and water twins through the Forest Temple: split up, hit switches, and reach the doors together.",
+    tags: ["Flash", "Puzzle", "Platformer", "2 Player", "Co-op"]
+  },
+  {
+    id: "game-basketball-legends",
+    name: "Basketball Legends",
+    url: "/games/basketball-legends/index.html",
+    description: "Pick a legend, pick a team, and play fast 1v1 or 2v2 streetball with dunks, blocks, and three-pointers.",
+    tags: ["Sports", "Basketball", "2 Player", "Physics", "Arcade"]
+  },
+  {
     id: "game-ducklings",
 
     name: "Ducklings.io",

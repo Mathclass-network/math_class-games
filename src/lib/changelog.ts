@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.13";
+export const SITE_VERSION = "1.7.14";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.14",
+    date: "December 2026",
+    title: "Fireboy and Watergirl and Basketball Legends join the hub",
+    changes: [
+      "Fireboy and Watergirl: The Forest Temple runs here in the site's own Flash player, with the game file served from this origin.",
+      "Basketball Legends is mirrored on the site, so 1v1 and 2v2 streetball loads from here instead of another tab.",
+      "The five games from 1.7.13, plus these two, now lead the Some Quality Games shelf.",
+    ],
+  },
   {
     version: "1.7.13",
     date: "December 2026",
