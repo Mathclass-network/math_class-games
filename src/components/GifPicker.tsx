@@ -175,7 +175,7 @@ export function GifPicker({
 
       <div
         onScroll={handleListScroll}
-        className="h-[min(15rem,42vh)] overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.15)_transparent]"
+        className="h-[min(15rem,42vh)] touch-pan-y overflow-y-auto overscroll-contain p-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.15)_transparent]"
       >
         {error ? (
           <div role="alert" className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
@@ -210,18 +210,19 @@ export function GifPicker({
                 disabled={addingId !== null}
                 aria-label={`Send GIF${gif.title ? `: ${gif.title}` : ""}`}
                 title={gif.title}
-                className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-lg bg-white/[0.04] transition-transform active:scale-95 disabled:cursor-wait"
+                className="group relative aspect-[4/3] cursor-pointer touch-pan-y select-none overflow-hidden rounded-lg bg-white/[0.04] transition-transform active:scale-95 disabled:cursor-wait"
               >
                 <img
                   src={gif.previewUrl}
                   alt=""
                   loading="lazy"
+                  draggable={false}
                   onError={(event) => {
                     // The proxy is the first choice; GIPHY's own link is the fallback.
                     const direct = gif.directPreviewUrl;
                     if (direct && event.currentTarget.src !== direct) event.currentTarget.src = direct;
                   }}
-                  className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-105"
+                  className="pointer-events-none h-full w-full object-cover transition-transform duration-150 group-hover:scale-105"
                 />
                 {addingId === gif.id && (
                   <span className="absolute inset-0 flex items-center justify-center bg-black/60">

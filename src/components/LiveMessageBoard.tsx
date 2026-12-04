@@ -892,6 +892,8 @@ export function LiveMessageBoard({
       <div className="relative shrink-0">
       {/* Quick Reactions Bar (Expandable or always subtle) */}
       <div className="px-3 pt-2 pb-1 border-t border-white/[0.06] flex items-center justify-between gap-1 shrink-0 bg-white/[0.01]">
+        {/* GIF and emoji sit together so the emoji button stays right beside GIF. */}
+        <div className="flex shrink-0 items-center gap-1">
         <button
           type="button"
           data-gif-toggle
@@ -930,6 +932,7 @@ export function LiveMessageBoard({
         >
           <Smile aria-hidden="true" className="h-3 w-3" />
         </button>
+        </div>
         {reactionsEnabled && (
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {quickReactions.map((emoji) => (
@@ -955,9 +958,10 @@ export function LiveMessageBoard({
           rel="noopener noreferrer"
           aria-label="Report a bug or request a feature"
           title="Report a bug or request a feature"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/[0.12] text-zinc-300 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+          className="flex h-6 shrink-0 items-center justify-center gap-1 rounded-md border border-red-500/60 bg-red-600/90 px-1.5 text-[10px] font-semibold leading-none text-white transition-colors hover:border-red-400 hover:bg-red-500"
         >
           <Bug aria-hidden="true" className="h-3 w-3" />
+          <span>Bug</span>
         </a>
       </div>
 
