@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T00:58:28.931Z",
-  "totalBytes": 340244641,
+  "generatedAt": "2026-12-04T01:09:04.388Z",
+  "totalBytes": 340245000,
   "files": [
     {
       "url": "/index.html",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-LBH3HL3N.js",
+      "url": "/dist/chunks/ChangelogModal-VC2HYYNN.js",
       "bytes": 16531
     },
     {
@@ -40,12 +40,8 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-6DI7QFYL.js",
+      "url": "/dist/chunks/SettingsModal-E25ZRBS5.js",
       "bytes": 118787
-    },
-    {
-      "url": "/dist/chunks/chunk-3Y5JKRPA.js",
-      "bytes": 166657
     },
     {
       "url": "/dist/chunks/chunk-44T34U4P.js",
@@ -60,6 +56,10 @@
       "bytes": 1097
     },
     {
+      "url": "/dist/chunks/chunk-7B2XSMAJ.js",
+      "bytes": 35149
+    },
+    {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
       "bytes": 95
     },
@@ -72,12 +72,8 @@
       "bytes": 713646
     },
     {
-      "url": "/dist/chunks/chunk-HOJFVSM6.js",
-      "bytes": 7916
-    },
-    {
-      "url": "/dist/chunks/chunk-JVW575RI.js",
-      "bytes": 35149
+      "url": "/dist/chunks/chunk-LDHR4LUA.js",
+      "bytes": 166657
     },
     {
       "url": "/dist/chunks/chunk-SACOS7XB.js",
@@ -90,6 +86,10 @@
     {
       "url": "/dist/chunks/chunk-Y6SLVHK3.js",
       "bytes": 544
+    },
+    {
+      "url": "/dist/chunks/chunk-ZROQ2GX3.js",
+      "bytes": 7916
     },
     {
       "url": "/dist/chunks/video.es-MNKDCNUF.js",
@@ -477,7 +477,7 @@
     },
     {
       "url": "/games/fireboy-and-watergirl.html",
-      "bytes": 8442
+      "bytes": 8801
     },
     {
       "url": "/games/flappy-bird.html",

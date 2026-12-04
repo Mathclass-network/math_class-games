@@ -253,7 +253,13 @@
         player.id = "flash-player";
         const container = document.getElementById("game-container");
         container.appendChild(player);
-        container.addEventListener("pointerdown", hideStartHint, { once: true });
+        // Only a click down in the PLAY band means the game is starting: the
+        // first click anywhere else is usually Ruffle's unmute sheet, after
+        // which the hint is still the only thing explaining the ad gate.
+        container.addEventListener("pointerdown", (event) => {
+          const rect = container.getBoundingClientRect();
+          if (event.clientY >= rect.top + rect.height * 0.72) hideStartHint();
+        });
 
         await player.load({
           url: "/games/swf/fbwg.swf",
