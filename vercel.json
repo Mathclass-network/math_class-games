@@ -182,6 +182,14 @@
       "destination": "https://polytrack-hub-api.sawyerbobk563.workers.dev/api/messages"
     },
     {
+      "source": "/api/hub/chat/username",
+      "destination": "https://polytrack-hub-api.sawyerbobk563.workers.dev/api/chat/username"
+    },
+    {
+      "source": "/api/hub/chat/username/",
+      "destination": "https://polytrack-hub-api.sawyerbobk563.workers.dev/api/chat/username"
+    },
+    {
       "source": "/api/hub/views",
       "destination": "https://polytrack-hub-api.sawyerbobk563.workers.dev/api/views"
     },

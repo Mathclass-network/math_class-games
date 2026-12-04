@@ -2,10 +2,12 @@ import * as React from "react";
 import { Send, Radio, RefreshCw, AlertTriangle, ArrowDown, Sparkles, X, ImagePlus, Loader2, Smile, Bug } from "lucide-react";
 import {
   HubMessage,
+  claimChatName,
   directChatImageUrl,
   loadMessages,
   loadReactions,
   proxiedChatImageUrl,
+  sameChatName,
   sendMessage,
   sendReaction,
   uploadChatImage,
@@ -206,6 +208,10 @@ export function LiveMessageBoard({
   // How many people are on the site right now, straight from the hub.
   const onlineCount = useOnlineCount();
   const [nickname, setNickname] = React.useState(() => localStorage.getItem("polytrack_nickname") || `Racer_${Math.floor(100 + Math.random() * 900)}`);
+  // What's typed in the name box. It only becomes the chat name once the hub
+  // confirms nobody else has it; a taken name snaps back to the current one.
+  const [nameDraft, setNameDraft] = React.useState(nickname);
+  const [checkingName, setCheckingName] = React.useState(false);
   const [inputText, setInputText] = React.useState("");
   // A picked photo is shown as a preview until it goes out with the message.
   const [pendingImage, setPendingImage] = React.useState<{ blob: Blob; url: string } | null>(null);
@@ -598,9 +604,39 @@ export function LiveMessageBoard({
     } catch {}
   }, [reactions]);
 
-  const handleNicknameChange = (value: string) => {
-    setNickname(value);
-    localStorage.setItem("polytrack_nickname", value);
+  // Names are first come, first served: switching to a name someone else
+  // already has is refused, so every name in the chat belongs to one person.
+  const commitNickname = async () => {
+    const wanted = nameDraft.trim().slice(0, 24);
+    if (!wanted) {
+      setNameDraft(nickname);
+      return;
+    }
+    if (wanted === nickname.trim() || checkingName) {
+      setNameDraft(nickname);
+      return;
+    }
+    setCheckingName(true);
+    try {
+      const result = await claimChatName(wanted);
+      // An older hub can't check names itself, so fall back to the names
+      // other people are already using in the chat.
+      const usedHere =
+        result.ok &&
+        !result.checked &&
+        messages.some((message) => message.from !== "user" && message.author && sameChatName(message.author, wanted));
+      if (!result.ok || usedHere) {
+        setNameDraft(nickname);
+        setError(result.ok ? "That name is already taken. Pick a new one." : result.error);
+        return;
+      }
+      setNickname(wanted);
+      setNameDraft(wanted);
+      localStorage.setItem("polytrack_nickname", wanted);
+      setError("");
+    } finally {
+      setCheckingName(false);
+    }
   };
 
   const visibleMessages = React.useMemo(
@@ -1010,10 +1046,22 @@ export function LiveMessageBoard({
           id="chat-name"
           name="nickname"
           type="text"
-          value={nickname}
-          onChange={(event) => handleNicknameChange(event.target.value)}
+          value={nameDraft}
+          onChange={(event) => setNameDraft(event.target.value)}
+          onBlur={() => void commitNickname()}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              void commitNickname();
+              messageInputRef.current?.focus();
+            } else if (event.key === "Escape") {
+              setNameDraft(nickname);
+            }
+          }}
+          disabled={checkingName}
+          aria-busy={checkingName}
           placeholder="Nickname"
-          title="Your display name in chat"
+          title="Your display name in chat. Names are unique: you can't switch to one someone else already has."
           maxLength={24}
           autoComplete="nickname"
           spellCheck={false}

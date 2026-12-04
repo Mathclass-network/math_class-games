@@ -127,11 +127,68 @@ export async function loadMessages(limit = 50): Promise<HubMessage[]> {
   return Array.isArray(data.messages) ? data.messages.map(normalizeMessage) : [];
 }
 
+const CHAT_OWNER_KEY = "polytrack_chat_owner";
+
+/**
+ * A random token that proves this browser owns its chat name. It never leaves
+ * the hub's name check and is kept for good, so the name stays this browser's.
+ */
+export function chatOwnerToken(): string {
+  try {
+    const saved = localStorage.getItem(CHAT_OWNER_KEY);
+    if (saved && /^[a-zA-Z0-9-]{16,128}$/.test(saved)) return saved;
+    const token =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? `${crypto.randomUUID()}-${crypto.randomUUID()}`
+        : Array.from({ length: 48 }, () => Math.floor(Math.random() * 36).toString(36)).join("");
+    localStorage.setItem(CHAT_OWNER_KEY, token);
+    return token;
+  } catch {
+    return "";
+  }
+}
+
+/** Compares names the way the hub does: capitals and extra spaces don't count. */
+export function sameChatName(a: string, b: string): boolean {
+  const key = (v: string) => v.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+  return key(a) === key(b);
+}
+
+export type ClaimResult = { ok: true; checked: boolean } | { ok: false; taken: boolean; error: string };
+
+/**
+ * Asks the hub for a chat name. Names are first come, first served: once a
+ * name belongs to someone, nobody else can switch to it.
+ */
+export async function claimChatName(name: string): Promise<ClaimResult> {
+  let response: Response;
+  try {
+    response = await hubRequest(`/chat/username`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ name, owner: chatOwnerToken() }),
+    });
+  } catch {
+    return { ok: false, taken: false, error: "Couldn't check that name. Try again." };
+  }
+  // A hub that predates name claiming has no such route; the message check and
+  // the names already in the chat still apply there.
+  if (response.status === 404 || response.status === 405) return { ok: true, checked: false };
+  const data = await response.json().catch(() => ({}));
+  if (response.ok) return { ok: true, checked: true };
+  return {
+    ok: false,
+    taken: response.status === 409,
+    error: data.error || (response.status === 409 ? "That name is already taken. Pick a new one." : "Couldn't check that name. Try again."),
+  };
+}
+
 export async function sendMessage(author: string, text: string, image?: string): Promise<HubMessage> {
+  const owner = chatOwnerToken();
   const response = await hubRequest(`/messages`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(image ? { author, text, image } : { author, text }),
+    body: JSON.stringify(image ? { author, text, image, owner } : { author, text, owner }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.message) throw new Error(data.error || "Message could not be sent");

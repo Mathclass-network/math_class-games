@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T15:55:52.768Z",
-  "totalBytes": 3179648,
+  "generatedAt": "2026-12-04T17:01:55.469Z",
+  "totalBytes": 3181253,
   "files": [
     {
       "url": "/index.html",
@@ -14,10 +14,6 @@
     {
       "url": "/offline-packs.json",
       "bytes": 66
-    },
-    {
-      "url": "/dist/chunks/AdminPanelModal-WEBCD2AE.js",
-      "bytes": 59103
     },
     {
       "url": "/dist/chunks/ChangelogModal-4FA7Y5JO.js",
@@ -34,10 +30,6 @@
     {
       "url": "/dist/chunks/chunk-AT445VP2.js",
       "bytes": 41470
-    },
-    {
-      "url": "/dist/chunks/chunk-E443E2HP.js",
-      "bytes": 82534
     },
     {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
@@ -73,7 +65,7 @@
     },
     {
       "url": "/dist/home.bundle.js",
-      "bytes": 1119350
+      "bytes": 1119926
     },
     {
       "url": "/dist/styles.css",
@@ -94,6 +86,14 @@
     {
       "url": "https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap",
       "bytes": 0
+    },
+    {
+      "url": "/dist/chunks/AdminPanelModal-6VKJIUJ4.js",
+      "bytes": 59103
+    },
+    {
+      "url": "/dist/chunks/chunk-RZH6OQOX.js",
+      "bytes": 83563
     }
   ]
 }

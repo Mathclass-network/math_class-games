@@ -458,6 +458,9 @@ function schema(e) {
         "CREATE TABLE IF NOT EXISTS chat_messages(id TEXT PRIMARY KEY,created_at TEXT NOT NULL,author TEXT NOT NULL,text TEXT NOT NULL,ip_hash TEXT NOT NULL DEFAULT '')"
       ),
       e.DB.prepare(
+        "CREATE TABLE IF NOT EXISTS chat_usernames(name_key TEXT PRIMARY KEY,name TEXT NOT NULL,owner_hash TEXT NOT NULL,created_at TEXT NOT NULL)"
+      ),
+      e.DB.prepare(
         "CREATE TABLE IF NOT EXISTS chat_reactions(message_id TEXT NOT NULL,emoji TEXT NOT NULL,author TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(message_id,emoji,author))"
       ),
       e.DB.prepare(
@@ -608,6 +611,55 @@ async function sweepChatImages(e) {
   }
 }
 
+// Chat names are first come, first served. The first browser to use a name
+// owns it (by a random token it keeps in localStorage), and nobody else can
+// switch to that name afterwards, whatever its capitals or spacing.
+const usernameKey = (name) =>
+  String(name || "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
+const ownerToken = (v) => {
+  const t = clean(v, 128);
+  return /^[a-zA-Z0-9-]{16,128}$/.test(t) ? t : "";
+};
+
+// Returns "owned" when this owner holds the name (claiming it if it was free),
+// "taken" when someone else does, and "free" for a request with no owner token
+// on a name nobody has claimed yet.
+async function claimName(e, name, owner) {
+  const key = usernameKey(name);
+  if (!key) return "taken";
+  if (!owner) {
+    const row = await e.DB.prepare("SELECT owner_hash FROM chat_usernames WHERE name_key = ?").bind(key).first();
+    return row ? "taken" : "free";
+  }
+  const ownerHash = await digest("chat-owner:" + owner);
+  await e.DB.prepare(
+    "INSERT OR IGNORE INTO chat_usernames (name_key,name,owner_hash,created_at) VALUES(?,?,?,?)"
+  )
+    .bind(key, name, ownerHash, new Date().toISOString())
+    .run();
+  const row = await e.DB.prepare("SELECT owner_hash FROM chat_usernames WHERE name_key = ?").bind(key).first();
+  return row && row.owner_hash === ownerHash ? "owned" : "taken";
+}
+
+async function chatUsername(r, e) {
+  if (r.method !== "POST") return fail(r, "Use POST to pick a chat name.", 405);
+  const b = await read(r);
+  const name = clean(b?.name, 24);
+  const owner = ownerToken(b?.owner);
+  if (!name) return fail(r, "Pick a name first.", 422);
+  if (!owner) return fail(r, "Missing owner token.", 422);
+  const rl = await checkRateLimit(e.DB, "chat_name:" + (await digest(ip(r))), 20, 600);
+  if (!rl.allowed) return fail(r, "Too many name changes. Try again in a few minutes.", 429, { resetIn: rl.resetIn });
+  const result = await claimName(e, name, owner);
+  if (result !== "owned") return fail(r, "That name is already taken. Pick a new one.", 409, { code: "name_taken" });
+  return json(r, { ok: true, name });
+}
+
 async function messages(r, e) {
   if (r.method === "GET") {
     await sweepChatImages(e);
@@ -628,6 +680,10 @@ async function messages(r, e) {
   const author = clean(b?.author, 32, "Guest");
   const image = await resolveChatImage(e, b?.image);
   if (!text && !image) return fail(r, "Write a message or add a photo first.", 422);
+  // Someone else's name can't be used to post, even by an old cached client.
+  if ((await claimName(e, author, ownerToken(b?.owner))) === "taken") {
+    return fail(r, "That name is already taken. Pick a new one.", 409, { code: "name_taken" });
+  }
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
   await e.DB.prepare(
@@ -1206,6 +1262,7 @@ export default {
       }
       await schema(e);
       if (p === "/api/messages") return messages(r, e);
+      if (p === "/api/chat/username") return chatUsername(r, e);
       if (p === "/api/chat/images") return uploadChatImage(r, e);
       const chatImage = p.match(CHAT_IMAGE_PATH);
       if (chatImage) return serveChatImage(r, e, chatImage[1]);
