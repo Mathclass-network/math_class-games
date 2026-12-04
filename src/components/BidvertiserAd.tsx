@@ -292,8 +292,9 @@ export function BidvertiserAd({
   return (
     <div
       className="relative inline-flex max-w-full"
-      style={closed ? { display: "none" } : undefined}
-      aria-hidden={closed || undefined}
+      // With no widget and no feed ad there is nothing to show, so the slot hides.
+      style={closed || fallback === "house" ? { display: "none" } : undefined}
+      aria-hidden={closed || fallback === "house" || undefined}
     >
       <div ref={hostRef} id={widgetId} data-ad-slot={slot} className={className} />
       {fallback === "feed" && feedAds.length > 0 && (
@@ -314,16 +315,6 @@ export function BidvertiserAd({
             </a>
           ))}
         </div>
-      )}
-      {fallback === "house" && (
-        <a
-          href="/checkout"
-          title="Ads keep the games free. Ultra is $1 and removes them."
-          className="inline-flex shrink-0 items-baseline gap-1 whitespace-nowrap text-[11px] text-zinc-400 transition-colors hover:text-zinc-200"
-        >
-          <span className="font-medium text-zinc-200">Ultra</span>
-          <span>$1 · no ads</span>
-        </a>
       )}
       {showClose && (
         <button

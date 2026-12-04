@@ -18,6 +18,7 @@ import { GifPicker } from "./GifPicker";
 import { EmojiPicker } from "./EmojiPicker";
 import { AdRow } from "./BidvertiserAd";
 import { formatChatText } from "@/lib/chatFormat";
+import { censorChatText, useChatBlockedWords } from "@/lib/chatBlockedWords";
 import { useOnlineCount } from "@/lib/presence";
 import { posthog } from "@/lib/posthog";
 import { BUG_REPORT_FORM_URL } from "@/lib/siteMeta";
@@ -199,6 +200,8 @@ export function LiveMessageBoard({
   reactionsEnabled?: boolean;
   onClose?: () => void;
 }) {
+  // Re-render once the live blocked word list (chatblockedwordlist.txt) loads.
+  useChatBlockedWords();
   const [messages, setMessages] = React.useState<ChatMessage[]>(fallbackMessages);
   // How many people are on the site right now, straight from the hub.
   const onlineCount = useOnlineCount();
@@ -745,7 +748,7 @@ export function LiveMessageBoard({
               >
                 <div className="flex items-center gap-1.5 px-1 mb-1 text-[11px]">
                   <span className="font-semibold text-zinc-300">
-                    {message.author}
+                    {censorChatText(message.author)}
                   </span>
                   <span className="text-zinc-500 text-[11px]">
                     {message.timestamp}

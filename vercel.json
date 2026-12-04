@@ -118,14 +118,6 @@
       "destination": "/index.html"
     },
     {
-      "source": "/checkout",
-      "destination": "/checkout/index.html"
-    },
-    {
-      "source": "/checkout/",
-      "destination": "/checkout/index.html"
-    },
-    {
       "source": "/settings",
       "destination": "/index.html"
     },
@@ -244,10 +236,6 @@
     {
       "source": "/api/turnstile/",
       "destination": "/api/subscribe?mode=turnstile"
-    },
-    {
-      "source": "/api/newsletter/subscribe",
-      "destination": "/api/subscribe"
     },
     {
       "source": "/api/hub/:path*",

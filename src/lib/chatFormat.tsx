@@ -1,4 +1,5 @@
 import * as React from "react";
+import { censorChatText } from "./chatBlockedWords";
 
 // Chat messages are plain text from the hub, so formatting is parsed into React
 // nodes instead of HTML. Supported: **bold**, *italic*, ~~strike~~, `code`,
@@ -45,7 +46,7 @@ export function formatChatText(text: string): React.ReactNode {
 
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(text))) {
-    if (match.index > lastIndex) nodes.push(text.slice(lastIndex, match.index));
+    if (match.index > lastIndex) nodes.push(censorChatText(text.slice(lastIndex, match.index)));
     const key = `fmt-${tokenIndex++}`;
 
     if (match[1] !== undefined) {
@@ -63,7 +64,7 @@ export function formatChatText(text: string): React.ReactNode {
     } else if (match[3] !== undefined) {
       nodes.push(
         <code key={key} className="rounded bg-black/35 px-1 py-0.5 font-mono text-[11px] text-amber-200">
-          {match[3]}
+          {censorChatText(match[3])}
         </code>
       );
     } else if (match[4] !== undefined) {
@@ -73,7 +74,7 @@ export function formatChatText(text: string): React.ReactNode {
         </em>
       );
     } else if (match[5] !== undefined && match[6] !== undefined) {
-      nodes.push(renderLink(match[6], match[5], key));
+      nodes.push(renderLink(match[6], censorChatText(match[5]), key));
     } else if (match[7] !== undefined) {
       const trailing = match[7].match(TRAILING_PUNCTUATION)?.[0] ?? "";
       const clean = trailing ? match[7].slice(0, -trailing.length) : match[7];
@@ -84,6 +85,6 @@ export function formatChatText(text: string): React.ReactNode {
     lastIndex = match.index + match[0].length;
   }
 
-  if (lastIndex < text.length) nodes.push(text.slice(lastIndex));
+  if (lastIndex < text.length) nodes.push(censorChatText(text.slice(lastIndex)));
   return nodes;
 }

@@ -62,6 +62,7 @@ for (const file of testFiles) {
       target: "node18",
       jsx: "automatic",
       alias: { "@": path.join(root, "src") },
+      loader: { ".txt": "text" },
       define: { "process.env.NODE_ENV": '"test"' },
       logLevel: "warning",
     });

@@ -1,3 +1,4 @@
+import { censorChatText } from "./chatBlockedWords";
 import { deliverNotification } from "./gameNotifications";
 
 export const CHAT_NOTIFICATIONS_KEY = "polytrack_chat_notifications";
@@ -22,8 +23,9 @@ export function notifyNewChatMessage(author: string, text: string): void {
 
   // Delivered even while this tab is focused: the point is to hear about chat
   // while browsing the hub, not only when the tab is hidden.
+  text = censorChatText(text);
   void deliverNotification(
-    `New chat message from ${author}`,
+    `New chat message from ${censorChatText(author)}`,
     text.length > 120 ? text.slice(0, 117) + "…" : text,
     "polytrack-chat-msg"
   );
