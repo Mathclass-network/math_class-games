@@ -110,6 +110,10 @@ function pageFiles(pathname) {
   if (REMOTE_GAME_REF.test(html)) return null;
 
   let needsRuffle = false;
+  // A page whose assets are streamed through /api/* cannot boot from a
+  // downloaded pack: the worker never caches those responses. The page itself
+  // would download, then fail with no connection, so it stays out of the list.
+  let needsProxy = false;
   for (const reference of references) {
     if (!reference || reference.startsWith("#")) continue;
     if (reference.startsWith("data:") || reference.startsWith("mailto:") || reference.startsWith("javascript:")) continue;
@@ -121,7 +125,10 @@ function pageFiles(pathname) {
     }
 
     const resolved = new URL(reference, `https://local.invalid${pathname}`).pathname;
-    if (resolved.startsWith("/api/")) continue;
+    if (resolved.startsWith("/api/")) {
+      needsProxy = true;
+      continue;
+    }
     if (/(^|\/)ruffle(\/|\.|$)/i.test(resolved)) needsRuffle = true;
 
     const target = path.join(root, resolved.replace(/^\//, ""));
@@ -131,6 +138,10 @@ function pageFiles(pathname) {
   // Ruffle's loader pulls hashed core/wasm files at runtime, so ship its folder.
   if (needsRuffle) walk(files, seen, "games/ruffle");
 
+  // The page itself is the only thing a pack can hold when everything else it
+  // loads is streamed through /api/*: nothing else is cacheable, so the
+  // download would be a page that cannot start without a connection.
+  if (needsProxy && files.length === 1) return null;
   return files.length > 1 || files[0].bytes > 1024 ? files : null;
 }
 

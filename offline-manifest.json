@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T00:10:30.136Z",
-  "totalBytes": 328626422,
+  "generatedAt": "2026-12-04T00:19:11.653Z",
+  "totalBytes": 328625269,
   "files": [
     {
       "url": "/index.html",
@@ -17,7 +17,7 @@
     },
     {
       "url": "/offline-packs.json",
-      "bytes": 22855
+      "bytes": 21702
     },
     {
       "url": "/games/config.json",
@@ -32,7 +32,7 @@
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-6TLGUKH5.js",
+      "url": "/dist/chunks/ChangelogModal-LCMIWOY6.js",
       "bytes": 16531
     },
     {
@@ -40,12 +40,8 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-6Z7UX7YF.js",
+      "url": "/dist/chunks/SettingsModal-2CM3OH5Y.js",
       "bytes": 118787
-    },
-    {
-      "url": "/dist/chunks/chunk-2YQX3A5B.js",
-      "bytes": 35149
     },
     {
       "url": "/dist/chunks/chunk-44T34U4P.js",
@@ -64,16 +60,20 @@
       "bytes": 95
     },
     {
+      "url": "/dist/chunks/chunk-DCUQJ3TP.js",
+      "bytes": 166215
+    },
+    {
+      "url": "/dist/chunks/chunk-DH7SBTV6.js",
+      "bytes": 35149
+    },
+    {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
       "bytes": 713646
     },
     {
       "url": "/dist/chunks/chunk-MKX5W4LD.js",
       "bytes": 82300
-    },
-    {
-      "url": "/dist/chunks/chunk-OOJQQ4XQ.js",
-      "bytes": 7916
     },
     {
       "url": "/dist/chunks/chunk-SACOS7XB.js",
@@ -88,8 +88,8 @@
       "bytes": 544
     },
     {
-      "url": "/dist/chunks/chunk-ZBBEWTL5.js",
-      "bytes": 166215
+      "url": "/dist/chunks/chunk-YPC7FLOQ.js",
+      "bytes": 7916
     },
     {
       "url": "/dist/chunks/video.es-MNKDCNUF.js",
