@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T23:35:44.500Z",
-  "totalBytes": 328627287,
+  "generatedAt": "2026-12-04T00:10:30.136Z",
+  "totalBytes": 328626422,
   "files": [
     {
       "url": "/index.html",
@@ -28,11 +28,11 @@
       "bytes": 266172
     },
     {
-      "url": "/dist/chunks/AdminPanelModal-WAHOHZXM.js",
+      "url": "/dist/chunks/AdminPanelModal-YYVHXVBA.js",
       "bytes": 60025
     },
     {
-      "url": "/dist/chunks/ChangelogModal-6KLEGQET.js",
+      "url": "/dist/chunks/ChangelogModal-6TLGUKH5.js",
       "bytes": 16531
     },
     {
@@ -40,12 +40,12 @@
       "bytes": 9781
     },
     {
-      "url": "/dist/chunks/SettingsModal-7PI7KPMK.js",
+      "url": "/dist/chunks/SettingsModal-6Z7UX7YF.js",
       "bytes": 118787
     },
     {
-      "url": "/dist/chunks/chunk-3GWL5XR4.js",
-      "bytes": 82400
+      "url": "/dist/chunks/chunk-2YQX3A5B.js",
+      "bytes": 35149
     },
     {
       "url": "/dist/chunks/chunk-44T34U4P.js",
@@ -60,10 +60,6 @@
       "bytes": 1097
     },
     {
-      "url": "/dist/chunks/chunk-ALDCVZ2W.js",
-      "bytes": 166215
-    },
-    {
       "url": "/dist/chunks/chunk-B7OAR6QT.js",
       "bytes": 95
     },
@@ -72,11 +68,11 @@
       "bytes": 713646
     },
     {
-      "url": "/dist/chunks/chunk-R665UUNP.js",
-      "bytes": 35149
+      "url": "/dist/chunks/chunk-MKX5W4LD.js",
+      "bytes": 82300
     },
     {
-      "url": "/dist/chunks/chunk-S2YDCEW3.js",
+      "url": "/dist/chunks/chunk-OOJQQ4XQ.js",
       "bytes": 7916
     },
     {
@@ -92,6 +88,10 @@
       "bytes": 544
     },
     {
+      "url": "/dist/chunks/chunk-ZBBEWTL5.js",
+      "bytes": 166215
+    },
+    {
       "url": "/dist/chunks/video.es-MNKDCNUF.js",
       "bytes": 90
     },
@@ -105,7 +105,7 @@
     },
     {
       "url": "/dist/home.bundle.js",
-      "bytes": 1120931
+      "bytes": 1120607
     },
     {
       "url": "/dist/styles.css",
@@ -293,7 +293,7 @@
     },
     {
       "url": "/games/only-up.html",
-      "bytes": 9993
+      "bytes": 9854
     },
     {
       "url": "/games/ov.html",
@@ -321,7 +321,7 @@
     },
     {
       "url": "/games/real-pool-3d.html",
-      "bytes": 8489
+      "bytes": 8187
     },
     {
       "url": "/games/riddle-school-3.html",

@@ -70,10 +70,6 @@ var loading_bar_fill = document.querySelector('.loading_bar_fill');
 var spinner = document.querySelector('.spinner');
 var loading = document.querySelector('.loading');
 
-// Force desktop & English
-var isDeviceTouch = false;
-var isDeviceNavigator = false;
-
 document.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('pointerdown', () => { window.focus(); canvas.focus(); });
 
@@ -97,12 +93,6 @@ function Update() {
 Update();
 window.addEventListener('resize', Update);
 
-// --- ATinstance bridge ---
-var ATinstance = null;
-function ATinstanceEnable(cb) {
-  (function check() { ATinstance ? cb() : setTimeout(check, 1000); })();
-}
-
 // --- Mock YSDK (all functions return empty/noop) ---
 var ysdk = null;
 var player = null;
@@ -110,7 +100,6 @@ var leaderboard = null;
 var payments = null;
 var myGameInstance = null;
 var initGame = false;
-var nowFullAdOpen = false;
 
 function FullAdShow() {}
 function RewardedShow(id) {
@@ -226,7 +215,6 @@ async function startGame() {
       loading_bar_fill.style.width = (111.2 * progress) + '%';
     }).then(function(instance) {
       myGameInstance = instance;
-      ATinstance = instance;
       loading_bg.style.display = 'none';
       Update();
     }).catch(function(err) {

@@ -45,9 +45,6 @@ var promptCanShow  = false;
 var reviewCanShow  = false;
 var initSDK        = true;   /* stub: true right away */
 var initGame       = false;
-var photoSizeForInit;
-var scopesForInit;
-var firstAd        = true;
 var myGameInstance = null;
 
 /* ysdk stub — also published as window.ysdk */
@@ -134,9 +131,7 @@ function FocusGame() { window.focus(); canvas.focus(); }
 /* InitSDK — called from Unity, it starts the game */
 function InitSDK(photoSize, scopes) {
     console.log('Init GAME');
-    initGame       = true;
-    photoSizeForInit = photoSize;
-    scopesForInit    = scopes;
+    initGame = true;
 
     ysdk.features.LoadingAPI?.ready();
     /* Player stub — lite mode */
