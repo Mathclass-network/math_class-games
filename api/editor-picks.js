@@ -122,6 +122,9 @@ module.exports = async function handler(req, res) {
         error: "Editor's picks are temporarily unavailable.",
       });
     }
+    // The list only changes from the admin panel, so let the CDN hold it for a
+    // minute rather than reading the backend for every visitor.
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
     return res.status(200).json({
       ok: true,
       configured: data.configured,

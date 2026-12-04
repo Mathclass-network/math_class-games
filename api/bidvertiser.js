@@ -165,7 +165,7 @@ async function serveWidget(res) {
   try {
     const body = await loadWidget();
     res.setHeader("Content-Type", "application/javascript; charset=utf-8");
-    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=3600");
+    res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
     return res.status(200).send(body);
   } catch {
     return res.status(502).send("/* BidVertiser widget unavailable */");
@@ -241,7 +241,7 @@ async function servePush(res) {
     if (!upstream.ok) throw new Error("BidVertiser push loader returned " + upstream.status);
     const body = await upstream.text();
     res.setHeader("Content-Type", "application/javascript; charset=utf-8");
-    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=3600");
+    res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
     return res.status(200).send(body);
   } catch {
     return res.status(502).send("/* BidVertiser push loader unavailable */");

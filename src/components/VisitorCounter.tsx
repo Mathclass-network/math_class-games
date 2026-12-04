@@ -1,9 +1,9 @@
 import * as React from "react";
 import { loadPageViews, recordPageView } from "@/lib/hubApi";
 
-// The chip re-reads the total once a minute, so an open tab follows other
-// visitors without sending a heartbeat or counting another visit.
-const VIEW_REFRESH_MS = 60_000;
+// The chip re-reads the total every few minutes, so an open tab still follows
+// other visitors without a request for every tab on every minute of the day.
+const VIEW_REFRESH_MS = 300_000;
 
 // Seven-segment layout: each entry is a 7-bit mask, one bit per segment in SEGMENT_PATHS order.
 const SEGMENT_MAP: number[] = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];

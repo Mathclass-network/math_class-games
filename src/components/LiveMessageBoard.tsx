@@ -159,8 +159,15 @@ const CHAT_AD_SLOTS = ["chat-bar-1", "chat-bar-2", "chat-bar-3"] as const;
 
 const INITIAL_VISIBLE_MESSAGES = 25;
 const OLDER_PAGE_SIZE = 25;
-const FETCH_LIMIT = 50;
-const POLL_LIMIT = 25;
+// Only the newest slice is ever requested: a page big enough to fill the panel
+// on open, then a shorter tail on each poll instead of the whole backlog.
+const FETCH_LIMIT = 30;
+const POLL_LIMIT = 15;
+// A minute is plenty for a chat panel, and polling pauses entirely while the
+// tab is hidden rather than reading the backlog all day.
+const POLL_MS = 60_000;
+// Reaction chips move on their own slower rhythm instead of riding every poll.
+const REACTIONS_REFRESH_MS = 180_000;
 
 // The chat ad cycles instead of sitting there: it loads once, then shows for a
 // short window every few minutes so it never crowds the conversation.
@@ -234,6 +241,7 @@ export function LiveMessageBoard({
   // serialized per message so rapid taps reach the hub in the same order.
   const reactionRevisionRef = React.useRef<Record<string, number>>({});
   const reactionWritesRef = React.useRef<Map<string, Promise<void>>>(new Map());
+  const lastReactionsAtRef = React.useRef(0);
   const [visibleCount, setVisibleCount] = React.useState(INITIAL_VISIBLE_MESSAGES);
   const [chatVerified, setChatVerified] = React.useState(isChatVerified);
   // Mounted on the first showing and kept mounted: the tag loads exactly once.
@@ -348,10 +356,14 @@ export function LiveMessageBoard({
         }
         return next;
       });
-      // Reactions come from the hub with every refresh, so chips match on every
-      // device. A hub without the endpoint leaves the local copy alone.
+      // Reactions still come from the hub, but on a slower rhythm than messages:
+      // reading them on every poll doubles a tab's requests for data that has
+      // usually not changed. A hub without the endpoint leaves the local copy.
       const reactionIds = loaded.map((message) => message.id);
-      if (reactionIds.length > 0) {
+      const reactionsDue =
+        mode === "full" || Date.now() - lastReactionsAtRef.current >= REACTIONS_REFRESH_MS;
+      if (reactionsDue && reactionIds.length > 0) {
+        lastReactionsAtRef.current = Date.now();
         const requestedRevisions = new Map(
           reactionIds.map((id) => [id, reactionRevisionRef.current[id] || 0])
         );
@@ -388,8 +400,10 @@ export function LiveMessageBoard({
 
   React.useEffect(() => {
     const interval = window.setInterval(() => {
+      // Presence keeps a hidden tab counted; it does not need chat reads.
+      if (document.visibilityState === "hidden") return;
       void refreshMessages("poll");
-    }, 30_000);
+    }, POLL_MS);
     return () => window.clearInterval(interval);
   }, [refreshMessages]);
 

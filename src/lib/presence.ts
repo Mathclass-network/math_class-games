@@ -4,9 +4,10 @@ import { reportPresence } from "./hubApi";
 // Live "online now" presence. Every open tab pings the Cloudflare hub with a
 // random session id, and the hub answers with the number of sessions seen in
 // the last minute and a half. One shared heartbeat serves every subscriber, so
-// the page never sends more than it has to.
+// the page never sends more than it has to. A ping a minute keeps this tab
+// inside that window while sending well under half the requests a 25s beat did.
 const SESSION_KEY = "polytrack_presence_session";
-const HEARTBEAT_MS = 25_000;
+const HEARTBEAT_MS = 60_000;
 
 function readSessionId(): string {
   try {

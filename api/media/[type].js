@@ -175,7 +175,9 @@ async function serveCover(req, res) {
       return res.status(502).json({ ok: false, error: "The cover was empty or too large." });
     }
     res.setHeader("Content-Type", type);
-    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
+    // A cover is captured once and then stable for weeks; holding it at the
+    // edge keeps the screenshot service off the function quota.
+    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800");
     return res.status(200).send(bytes);
   } catch {
     return res.status(504).json({ ok: false, error: "The cover service did not answer." });

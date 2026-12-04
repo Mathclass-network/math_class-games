@@ -101,9 +101,15 @@ module.exports = async function handler(req, res) {
     const value = upstream.headers.get(header);
     if (value) res.setHeader(header, value);
   }
+  // Game files never change under a given path, so the CDN keeps them instead
+  // of streaming every asset from this function on every visit. s-maxage is
+  // what lets Vercel's edge cache a function response at all; the entry
+  // document is short-lived so a re-published game is picked up.
   res.setHeader(
     "Cache-Control",
-    /\.html?$/i.test(target.split("?")[0]) ? "public, max-age=300" : "public, max-age=86400",
+    /\.html?$/i.test(target.split("?")[0])
+      ? "public, max-age=0, s-maxage=60, stale-while-revalidate=600"
+      : "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
   );
 
   if (req.method === "HEAD" || !upstream.body) {

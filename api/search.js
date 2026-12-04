@@ -23,8 +23,9 @@ module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  // Search is stable for a short while and safe to serve from the edge cache.
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+  // The catalog only changes on deploy, so one edge copy serves every visitor
+  // for minutes instead of filtering the list in a function per keystroke.
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600");
 
   if (req.method === "OPTIONS") {
     return res.status(204).end();

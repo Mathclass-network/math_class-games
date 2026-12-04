@@ -137,11 +137,13 @@ export function NotificationsButton({
   }, []);
 
   // Keep the message count current while the page is open, chat panel or not.
+  // A few minutes between reads is enough for a notification badge and keeps
+  // every open tab from polling chat once a minute all day.
   React.useEffect(() => {
     void refreshMessages();
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") void refreshMessages();
-    }, 60_000);
+    }, 300_000);
     return () => window.clearInterval(interval);
   }, [refreshMessages]);
 

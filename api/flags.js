@@ -1,6 +1,10 @@
 const WORKER_ORIGIN = "https://polytrack-hub-api.sawyerbobk563.workers.dev";
 const FLAGS_TITLE = "__POLYTRACK_GAME_FLAGS__";
 
+// Badges change only when an admin edits them, so every visitor's read can come
+// from the CDN for a minute instead of costing a function call each time.
+const FLAGS_CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=300";
+
 // The Worker only trusts the proxy shortcut when this shared key matches.
 const internalKey = () => process.env.HUB_INTERNAL_KEY || "";
 const adminPassword = () =>
@@ -136,6 +140,13 @@ module.exports = async function handler(req, res) {
     return res.status(204).end();
   }
 
+  // A HEAD is the client's offline probe, not a read: answer it here so a
+  // connection check never runs the two upstream requests a real read needs.
+  if (req.method === "HEAD") {
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=30");
+    return res.status(200).end();
+  }
+
   // 1. GET requests (Public read for all visitors & devices)
   if (req.method === "GET") {
     // Try upstream Worker /api/games/flags first
@@ -145,6 +156,7 @@ module.exports = async function handler(req, res) {
       });
       if (upRes.ok) {
         const data = await upRes.json();
+        res.setHeader("Cache-Control", FLAGS_CACHE);
         return res.status(200).json({
           ok: true,
           verified: Array.isArray(data.verified) ? data.verified : [],
@@ -163,6 +175,7 @@ module.exports = async function handler(req, res) {
         error: "Game badges are temporarily unavailable.",
       });
     }
+    res.setHeader("Cache-Control", FLAGS_CACHE);
     return res.status(200).json({
       ok: true,
       verified: d1Data.verified,
