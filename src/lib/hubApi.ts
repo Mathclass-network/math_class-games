@@ -1,6 +1,3 @@
-import { loadNotMobileGameIds } from "./notMobileGames";
-import { loadBlockedGameIds } from "./blockedGames";
-
 const HUB_API = "/api/hub";
 const WORKER_ORIGIN = "https://polytrack-hub-api.sawyerbobk563.workers.dev";
 // Matches both the Worker's own path and the same path already routed through
@@ -58,17 +55,6 @@ function normalizeMessage(message: any): HubMessage {
   };
 }
 
-// A backend deployed before the "not mobile optimized" tag existed omits it from
-// its responses, so keep the tags already stored on this device instead of
-// wiping them on every read or save.
-function readNotMobileFlags(data: any): string[] {
-  return Array.isArray(data?.notMobile) ? data.notMobile : Array.from(loadNotMobileGameIds());
-}
-
-function readBlockedFlags(data: any): string[] {
-  return Array.isArray(data?.blocked) ? data.blocked : Array.from(loadBlockedGameIds());
-}
-
 /**
  * The proxy answers a missing route with an empty 404, while the Worker's own
  * 404s are JSON; that tells the two apart without reading the body.
@@ -110,13 +96,6 @@ export interface GameStats {
   name: string;
   url: string;
   clicks: number;
-}
-
-export interface GameFlagsData {
-  verified: string[];
-  buggy: string[];
-  notMobile: string[];
-  blocked: string[];
 }
 
 export async function loadMessages(limit = 50): Promise<HubMessage[]> {
@@ -314,91 +293,4 @@ export async function recordGameClick(game: { id: string; name: string; url: str
   return data.game || null;
 }
 
-export interface GameSubmissionInput {
-  name: string;
-  url: string;
-  category?: string;
-  description?: string;
-  submittedBy?: string;
-  website?: string;
-  pageUrl?: string;
-}
 
-/**
- * Sends a game request through the Vercel proxy, which stores it with the
- * bug reports so the admin panel can review it.
- */
-export async function submitGameRequest(input: GameSubmissionInput): Promise<void> {
-  const endpoints = ["/api/hub/submit-game", "/api/submissions"];
-  let lastError: Error | null = null;
-
-  for (const endpoint of endpoints) {
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(input),
-      });
-      const data = await response.json().catch(() => ({}));
-
-      if (response.ok && data.ok !== false) return;
-
-      // A missing proxy route is worth retrying through the direct function;
-      // a validation or rate-limit error is final.
-      if (response.status === 404 || response.status === 405) {
-        lastError = new Error(data.error || "Submission endpoint unavailable");
-        continue;
-      }
-
-      throw new Error(data.error || "Could not send the game request");
-    } catch (error) {
-      lastError = error instanceof Error ? error : new Error("Could not send the game request");
-    }
-  }
-
-  throw lastError || new Error("Could not send the game request");
-}
-
-/**
- * Loads game flags (verified and bug-tagged) via the Vercel serverless proxy.
- * Works reliably on school networks because requests stay on the site's own domain.
- */
-export async function loadGameFlags(): Promise<GameFlagsData> {
-  // 1. Try Vercel /api/flags
-  try {
-    const res = await fetch("/api/flags", {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        verified: Array.isArray(data.verified) ? data.verified : [],
-        buggy: Array.isArray(data.buggy) ? data.buggy : [],
-        notMobile: readNotMobileFlags(data),
-        blocked: readBlockedFlags(data),
-      };
-    }
-  } catch {}
-
-  // 2. Try rewritten /api/hub/games/flags
-  try {
-    const res = await fetch(`${HUB_API}/games/flags`, {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        verified: Array.isArray(data.verified) ? data.verified : [],
-        buggy: Array.isArray(data.buggy) ? data.buggy : [],
-        notMobile: readNotMobileFlags(data),
-        blocked: readBlockedFlags(data),
-      };
-    }
-  } catch {}
-
-  // Throw instead of returning empty lists: callers keep the badges already
-  // stored on this device rather than clearing them on a failed read.
-  throw new Error("Game badges are unavailable from the backend");
-}

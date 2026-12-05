@@ -4,7 +4,6 @@ import { checkForUpdate, applyUpdate, type CheckUpdateResult } from "@/lib/updat
 import { CHANGELOG, SITE_VERSION } from "@/lib/changelog";
 import { useDialogFocus } from "@/lib/dialogFocus";
 import { GitHubActivityGrid } from "./GitHubActivityGrid";
-import { UptimeMonitor } from "./UptimeMonitor";
 import { getUpdateHistoryDays } from "@/lib/updateHistory";
 
 interface ChangelogModalProps {
@@ -156,8 +155,6 @@ export function ChangelogModal({ isOpen, onClose }: ChangelogModalProps) {
               </div>
             ) : null}
           </div>
-
-          <UptimeMonitor />
 
           {/* GitHub Activity Grid component */}
           <div>

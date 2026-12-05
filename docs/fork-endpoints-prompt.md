@@ -99,9 +99,6 @@ must go**. Verified list (line numbers in the current file):
 | `/api/hub/views`, `.../` | `.../api/views` |
 | `/api/hub/bugs`, `.../` | `.../api/bugs` |
 | `/api/hub/admin/bugs`, `.../` | `.../api/admin/bugs` |
-| `/api/hub/games/flags`, `.../` | `.../api/games/flags` |
-| `/api/hub/admin/flags`, `.../` | `.../api/admin/flags` |
-| `/api/hub/submit-game`, `.../` | `.../api/submit-game` |
 | `/api/hub/:path*` | `.../api/:path*` |
 | `/api/mp/:path*` | `polytrack.sawyerbobk563.workers.dev/api/mp/:path*` |
 | `/api/g/sl`, `/api/g/sl/:path*` | `slope.benlaunches.icu` |
@@ -132,10 +129,7 @@ ads, `unpkg.com`, `gstatic`, etc.) exactly as they are.
 | `worker.js` | 3 | `HUB_ORIGIN = "https://polytrack-hub-api.sawyerbobk563.workers.dev"` | `config.hub.apiBase` |
 | `worker.js` | 24–27 | `GAME_ORIGINS.sl/sls/bl` | `config.mirrors.*` |
 | `worker.js` | 58–60 | `VERIFICATION_HOSTS` | `config.ads.verification` |
-| `api/flags.js` | 1 | `WORKER_ORIGIN` | `require("./_config").hubApiBase` |
 | `api/editor-picks.js` | 6 | same | same |
-| `api/submissions.js` | 1 | same | same |
-| `api/subscribe.js` | 1 | same | same |
 | `src/lib/hubApi.ts` | 5 | `WORKER_ORIGIN` fallback | `instanceConfig.hub.apiBase` |
 | `src/lib/checkoutApi.ts` | 2 | same | same |
 | `src/lib/chatImageUrl.test.ts` | 5 | test constant | import from config so the test cannot drift |

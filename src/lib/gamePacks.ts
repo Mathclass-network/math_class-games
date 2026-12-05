@@ -106,7 +106,7 @@ export async function detectOffline(): Promise<boolean> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 2500);
   try {
-    await fetch("/api/flags", { method: "HEAD", cache: "no-store", signal: controller.signal });
+    await fetch("/version.json", { method: "HEAD", cache: "no-store", signal: controller.signal });
     return false;
   } catch {
     return true;

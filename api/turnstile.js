@@ -1,4 +1,9 @@
-const WORKER_ORIGIN = "https://polytrack-hub-api.sawyerbobk563.workers.dev";
+// Cloudflare Turnstile for chat posting and the startup bot check.
+//
+// GET returns the public site key (the browser never sees the secret) and POST
+// verifies a token with Cloudflare. This route used to share api/subscribe.js
+// with the newsletter signup; that half is gone, so Turnstile has this function
+// to itself.
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 const attempts = new Map();
@@ -98,40 +103,6 @@ async function handleTurnstile(req, res) {
   }
 }
 
-async function handleSubscribe(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("Cache-Control", "no-store");
-
-  if (req.method === "OPTIONS") {
-    return res.status(204).end();
-  }
-
-  if (req.method !== "POST") {
-    return res.status(405).json({ ok: false, error: "Use POST to subscribe." });
-  }
-
-  try {
-    const upstream = await fetch(new URL("/api/newsletter/subscribe", WORKER_ORIGIN).toString(), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-      },
-      body: typeof req.body === "string" ? req.body : JSON.stringify(req.body || {}),
-    });
-
-    const data = await upstream.json().catch(() => ({}));
-    return res.status(upstream.status).json(data);
-  } catch {
-    return res.status(502).json({ ok: false, error: "Could not reach newsletter backend." });
-  }
-}
-
 module.exports = async function handler(req, res) {
-  if (req.query?.mode === "turnstile") {
-    return handleTurnstile(req, res);
-  }
-  return handleSubscribe(req, res);
+  return handleTurnstile(req, res);
 };

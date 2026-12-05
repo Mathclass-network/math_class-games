@@ -46,7 +46,7 @@ Math Class brings hundreds of browser games and PolyTrack builds together in one
 | **Detailed stats** | Track session time, launches, games played, and most-played titles locally. |
 | **Privacy controls** | Set a tab cloak, panic redirect, Site Lock password, and blocked-search behavior. |
 | **Offline ready** | Download the hub and selected games for cache-first play during a schedule. |
-| **Built-in moderation** | Report bugs and submissions through a password-protected admin dashboard. |
+| **Built-in moderation** | Report bugs through a password-protected admin dashboard. |
 
 ## Live mirrors
 
@@ -79,12 +79,10 @@ The Worker answers the routes that would otherwise only exist as Vercel function
 | Route | Served by |
 | --- | --- |
 | `/api/hub/*` | the D1 hub Worker (`polytrack-hub-api`) |
-| `/api/flags` (GET/POST), `/api/games/flags`, `/api/hub/games/flags`, `/api/hub/admin/flags` | game badges from that Worker, written with `ADMIN_PASSWORD` |
 | `/api/admin` | bug reports and badge changes, gated by `ADMIN_PASSWORD` |
-| `/api/submissions`, `/api/hub/submit-game` | game requests stored as titled bug reports |
-| `/api/turnstile` | Cloudflare Turnstile siteverify |
+| `/api/turnstile` | its own Vercel function: Cloudflare Turnstile site key and siteverify |
 | `/api/avatar` | DiceBear proxy with an offline SVG fallback |
-| `/api/editor-picks`, `/api/share-email`, `/api/uptime`, `/api/gifs`, `/api/media/gifs` | forwarded to `VERCEL_ORIGIN`, which owns those integrations' keys |
+| `/api/editor-picks`, `/api/gifs`, `/api/media/gifs` | forwarded to `VERCEL_ORIGIN`, which owns those integrations' keys |
 | `/api/bidvertiser`, `/adserv/*`, `/imasdk/*` | served by `worker-api.js` on the Worker itself, so ad requests stay same-origin and do not need `VERCEL_ORIGIN` |
 | `/api/media/gif`, `/api/media/ftg` | forwarded to `VERCEL_ORIGIN`: GIPHY pictures and sandboxed FreeToGame game pages, so blocked media and publisher hosts still load |
 | `/api/cover`, `/api/version`, `/api/mp/*`, `/api/proxy/og*` | `worker.js` |
@@ -98,6 +96,8 @@ npx wrangler secret put VERCEL_ORIGIN   # optional, e.g. https://math-class.verc
 ```
 
 `TURNSTILE_SITE_KEY` and `TURNSTILE_ALLOWED_HOSTNAMES` are public and live in `wrangler.jsonc`. Without `VERCEL_ORIGIN` the forwarded integration routes answer with a JSON `503` instead of the page, and the app degrades to its built-in fallbacks.
+
+On Vercel, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are the only integrations the browser still needs: chat posts and the startup bot check verify against `/api/turnstile`, which is its own function. The newsletter signup, share-by-email and uptime endpoints are gone, so their env vars (`EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY`, `UPTIMEROBOT_API_KEY`) and the Worker's newsletter route are no longer used by this site.
 
 ## Improvement plan: retention, quality, satisfaction, ad revenue
 
@@ -117,7 +117,7 @@ Every card opens the game in a new tab today. That means one pageview per visit,
 The chat reports several dead games. In this category a kid who hits two broken games assumes the whole site is dead and does not come back.
 
 - [ ] Nightly job (GitHub Action + Playwright) that loads each game at 1366×768, 1920×1080 and 390×844, clicks the start control, and asserts that something rendered.
-- [ ] On failure, clear the verified badge and drop the game from "Most played". Write the result through the existing flags API (`/api/games/flags`, `/api/hub/admin/flags`) so the admin panel and the site never disagree.
+- [ ] On failure, clear the verified badge and drop the game from "Most played". Write the result through the Worker's own flag routes (`/api/games/flags`, `/api/hub/admin/flags`); this site no longer reads them, so badges stay device-local until a shared read comes back.
 - [ ] Re-check these first, reported by users: Retro Bowl (start button clipped), Basket Random, BitLife, Tiny Fishing (blocked), Flappy Bird, Slope, Moto X3M (keyboard stops working after switching tabs).
 - [ ] Attach the last check result to bug reports, so a report arrives with a verdict already on it.
 
@@ -140,7 +140,7 @@ Favourites are device-local (`localStorage`) today, and this audience moves betw
 It is the only genuinely alive part of the site, and it is already where bug reports and game requests arrive.
 
 - [ ] Per-game rooms, plus "N playing now" on the card (presence via the hub worker).
-- [ ] Public "you asked, it's live" replies on requests — the pipeline already exists (`/api/submissions`, `/api/hub/submit-game`).
+- [ ] Public "you asked, it's live" replies on requests — the Worker's own `/api/hub/submit-game` route still stores requests, though this site no longer has a submit form.
 - [ ] Show the most recently fixed bug on the home page. It is visible proof the site is maintained.
 
 ### 6. Harden the panic and cloak path

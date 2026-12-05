@@ -345,14 +345,6 @@
       "destination": "/version.json"
     },
     {
-      "source": "/api/games/flags",
-      "destination": "/api/flags"
-    },
-    {
-      "source": "/api/games/flags/",
-      "destination": "/api/flags"
-    },
-    {
       "source": "/api/hub/messages",
       "destination": "https://polytrack-hub-api.sawyerbobk563.workers.dev/api/messages"
     },
@@ -391,38 +383,6 @@
     {
       "source": "/api/hub/admin/bugs/",
       "destination": "https://polytrack-hub-api.sawyerbobk563.workers.dev/api/admin/bugs"
-    },
-    {
-      "source": "/api/hub/games/flags",
-      "destination": "/api/flags"
-    },
-    {
-      "source": "/api/hub/games/flags/",
-      "destination": "/api/flags"
-    },
-    {
-      "source": "/api/hub/admin/flags",
-      "destination": "/api/flags"
-    },
-    {
-      "source": "/api/hub/admin/flags/",
-      "destination": "/api/flags"
-    },
-    {
-      "source": "/api/hub/submit-game",
-      "destination": "/api/submissions"
-    },
-    {
-      "source": "/api/hub/submit-game/",
-      "destination": "/api/submissions"
-    },
-    {
-      "source": "/api/turnstile",
-      "destination": "/api/subscribe?mode=turnstile"
-    },
-    {
-      "source": "/api/turnstile/",
-      "destination": "/api/subscribe?mode=turnstile"
     },
     {
       "source": "/api/hub/:path*",
