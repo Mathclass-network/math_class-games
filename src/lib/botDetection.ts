@@ -2,7 +2,9 @@
 // network calls: monitoring is off, so nothing about the visitor leaves the
 // browser. The check runs once per page load, started while the glass logo
 // reveal plays.
-import { load } from "@fingerprintjs/botd";
+//
+// The detector itself is imported when the check starts, not with the bundle:
+// it is a sizeable download that most visitors never need on the critical path.
 
 export interface BotCheckResult {
   suspected: boolean;
@@ -19,7 +21,8 @@ let checkPromise: Promise<BotCheckResult> | null = null;
  */
 export function startStartupBotCheck(): Promise<BotCheckResult> {
   if (!checkPromise) {
-    checkPromise = load({ monitoring: false })
+    checkPromise = import("@fingerprintjs/botd")
+      .then(({ load }) => load({ monitoring: false }))
       .then((botd) => botd.detect())
       .then((result): BotCheckResult =>
         result.bot ? { suspected: true, botKind: result.botKind } : { suspected: false }

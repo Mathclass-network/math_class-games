@@ -1,6 +1,6 @@
 import * as React from "react";
 import { gameCoverUrl } from "@/lib/gameCovers";
-import { gameCoverMeta } from "@/lib/gameCoverMeta";
+import { gameCoverMeta, loadGameCoverMeta } from "@/lib/gameCoverMeta";
 
 // The same cover is used by the catalog cards, the recently played row and the
 // game of the day banner: the game's own artwork at its largest stored
@@ -158,7 +158,20 @@ export function GameCoverArt({
   const [failedCover, setFailedCover] = React.useState("");
   const [shotIndex, setShotIndex] = React.useState(0);
   const imageRef = React.useRef<HTMLImageElement | null>(null);
-  const meta = React.useMemo(() => gameCoverMeta(game.id), [game.id]);
+  // The cover map is fetched after the first paint. Until it arrives the card
+  // draws the same artwork from gameCoverUrl(), so all the fetch adds is the
+  // srcset order and the blur-up placeholder.
+  const [meta, setMeta] = React.useState(() => gameCoverMeta(game.id));
+  React.useEffect(() => {
+    if (gameCoverMeta(game.id)) return;
+    let active = true;
+    loadGameCoverMeta().then(() => {
+      if (active) setMeta(gameCoverMeta(game.id));
+    });
+    return () => {
+      active = false;
+    };
+  }, [game.id]);
   const screenshotUrls = React.useMemo(() => gameScreenshotUrls(game.url), [game.url]);
   const screenshotUrl = screenshotUrls[shotIndex] ?? "";
   const coverUrl = meta?.src || gameCoverUrl(game.id) || LOCAL_GAME_COVERS[game.id] || "";
@@ -219,6 +232,7 @@ export function GameCoverArt({
           alt=""
           loading="lazy"
           decoding="async"
+          fetchPriority="low"
           className={`pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center blur-xl transition-opacity duration-200 ease-out ${
             loaded ? "opacity-0" : "opacity-100"
           }`}
@@ -233,7 +247,7 @@ export function GameCoverArt({
           alt=""
           loading={eager ? "eager" : "lazy"}
           decoding="async"
-          fetchPriority={eager ? "high" : "auto"}
+          fetchPriority={eager ? "high" : "low"}
           onLoad={() => setLoadedSource(activeSource)}
           onError={() => setFailedCover(coverUrl)}
           className={`${imageClass} ${loaded ? "opacity-100" : "opacity-0"}`}
@@ -245,7 +259,7 @@ export function GameCoverArt({
           alt=""
           loading={eager ? "eager" : "lazy"}
           decoding="async"
-          fetchPriority={eager ? "high" : "auto"}
+          fetchPriority={eager ? "high" : "low"}
           onLoad={() => setLoadedSource(activeSource)}
           onError={() => setShotIndex((index) => index + 1)}
           className={`${imageClass} ${loaded ? "opacity-100" : "opacity-0"}`}

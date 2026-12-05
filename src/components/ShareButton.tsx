@@ -1,8 +1,6 @@
 import * as React from "react";
 import { Check, Copy, QrCode, Share2, X } from "lucide-react";
-import qrcode from "qrcode-generator";
 import { useDialogFocus } from "@/lib/dialogFocus";
-import { posthog } from "@/lib/posthog";
 
 type ShareState = "idle" | "copied" | "error";
 
@@ -37,23 +35,45 @@ const ICON_BUTTON_STYLE: React.CSSProperties = {
   boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 0 0 rgba(255, 255, 255, 0.06)",
 };
 
+type QrModules = { path: string; size: number };
+
+// qrcode-generator is only needed once the QR panel is opened, so it is
+// imported at that point instead of shipping in the main bundle.
+async function buildQrModules(url: string): Promise<QrModules> {
+  const { default: qrcode } = await import("qrcode-generator");
+  const qr = qrcode(0, "M");
+  qr.addData(url);
+  qr.make();
+  const count = qr.getModuleCount();
+  const margin = 2;
+  let path = "";
+  for (let row = 0; row < count; row += 1) {
+    for (let column = 0; column < count; column += 1) {
+      if (qr.isDark(row, column)) path += `M${column + margin} ${row + margin}h1v1h-1z`;
+    }
+  }
+  return { path, size: count + margin * 2 };
+}
+
 // Drawn from the QR modules instead of an image request, so the code works
 // offline and stays crisp at any size.
 function QrGraphic({ url }: { url: string }) {
-  const code = React.useMemo(() => {
-    const qr = qrcode(0, "M");
-    qr.addData(url);
-    qr.make();
-    const count = qr.getModuleCount();
-    const margin = 2;
-    let path = "";
-    for (let row = 0; row < count; row += 1) {
-      for (let column = 0; column < count; column += 1) {
-        if (qr.isDark(row, column)) path += `M${column + margin} ${row + margin}h1v1h-1z`;
-      }
-    }
-    return { path, size: count + margin * 2 };
+  const [code, setCode] = React.useState<QrModules | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    buildQrModules(url)
+      .then((modules) => {
+        if (active) setCode(modules);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [url]);
+
+  // The placeholder holds the panel's size so nothing jumps when the code lands.
+  if (!code) return <div aria-hidden="true" className="h-40 w-40 sm:h-44 sm:w-44" />;
 
   return (
     <svg
@@ -100,7 +120,6 @@ export function ShareButton() {
   const handleCopy = async () => {
     try {
       await copyText(url);
-      posthog.capture("share_completed", { method: "copy_link" });
       setState("copied");
     } catch {
       setState("error");
@@ -111,7 +130,6 @@ export function ShareButton() {
     if (!canUseNativeShare) return;
     try {
       await navigator.share({ title: document.title, text: "Free browser games for study breaks", url });
-      posthog.capture("share_completed", { method: "native_share" });
       setIsOpen(false);
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) setState("error");

@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-04T21:14:37.060Z",
-  "totalBytes": 339870325,
+  "generatedAt": "2026-12-05T00:08:41.872Z",
+  "totalBytes": 339278235,
   "files": [
     {
       "url": "/index.html",
-      "bytes": 20137
+      "bytes": 20206
     },
     {
       "url": "/manifest.json",
@@ -24,32 +24,40 @@
       "bytes": 18110
     },
     {
-      "url": "/dist/chunks/ChangelogModal-XDSSAMJ4.js",
+      "url": "/dist/chunks/ChangelogModal-DXI6DJUR.js",
       "bytes": 24236
     },
     {
-      "url": "/dist/chunks/SettingsModal-7BIH74GC.js",
+      "url": "/dist/chunks/SettingsModal-WFGJI5IF.js",
       "bytes": 107886
     },
     {
-      "url": "/dist/chunks/chunk-3W3U4VKG.js",
-      "bytes": 168799
+      "url": "/dist/chunks/botd.esm-HD2TBL53.js",
+      "bytes": 12236
     },
     {
-      "url": "/dist/chunks/chunk-BEQGZ6OU.js",
-      "bytes": 76530
+      "url": "/dist/chunks/chunk-2X5BOR32.js",
+      "bytes": 168799
     },
     {
       "url": "/dist/chunks/chunk-HDFI2G67.js",
       "bytes": 713646
     },
     {
-      "url": "/dist/chunks/chunk-KVHDK3FY.js",
+      "url": "/dist/chunks/chunk-JHGHVH63.js",
+      "bytes": 76530
+    },
+    {
+      "url": "/dist/chunks/chunk-SMB6ZNFN.js",
       "bytes": 41437
     },
     {
       "url": "/dist/chunks/chunk-Y6SLVHK3.js",
       "bytes": 544
+    },
+    {
+      "url": "/dist/chunks/qrcode-XLFAVLCH.js",
+      "bytes": 21383
     },
     {
       "url": "/dist/chunks/video.es-MNKDCNUF.js",
@@ -65,7 +73,7 @@
     },
     {
       "url": "/dist/home.bundle.js",
-      "bytes": 1201048
+      "bytes": 575270
     },
     {
       "url": "/dist/styles.css",

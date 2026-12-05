@@ -2,7 +2,6 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { X, Bug, AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import { useDialogFocus } from "@/lib/dialogFocus";
-import { posthog } from "@/lib/posthog";
 import { describeReportDevice } from "@/lib/siteMeta";
 
 interface BugReportModalProps {
@@ -104,7 +103,6 @@ export function BugReportModal({ isOpen, onClose, sourcePath, initialGame }: Bug
         return;
       }
 
-      posthog.capture("bug_report_submitted");
       setSuccess(true);
       setTitle("");
       setDescription("");

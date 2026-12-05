@@ -18,3 +18,6 @@ LICENSE
 *.log
 .vscode/
 .idea/
+
+# Stale feed dump that no code reads; it must never be uploaded again.
+games.json

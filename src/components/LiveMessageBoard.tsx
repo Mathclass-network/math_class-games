@@ -22,7 +22,6 @@ import { AdRow } from "./BidvertiserAd";
 import { formatChatText } from "@/lib/chatFormat";
 import { censorChatText, useChatBlockedWords } from "@/lib/chatBlockedWords";
 import { useOnlineCount } from "@/lib/presence";
-import { posthog } from "@/lib/posthog";
 import { BUG_REPORT_FORM_URL } from "@/lib/siteMeta";
 
 export interface ChatMessage extends HubMessage {
@@ -544,7 +543,6 @@ export function LiveMessageBoard({
       lastSendAtRef.current = Date.now();
       sendTimesRef.current = [...sendTimesRef.current, Date.now()];
       const message = toChatMessage(saved, "user");
-      posthog.capture("chat_message_sent");
       persistSentMessage(message);
       setMessages((current) => mergeMessages(current, [message]));
       setInputText("");
