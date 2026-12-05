@@ -5,16 +5,6 @@
     <!-- Bidvertiser2108105 -->
     <!-- Site verification for this mirror. games.mathclass.uk is a separate
          publisher property; worker.js gives that host its own code. -->
-    <!-- Ask the browser to check for the latest service worker on each visit. -->
-    <script>
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(registrations) {
-          registrations.forEach(function(registration) {
-            registration.update().catch(function() {});
-          });
-        }).catch(function() {});
-      }
-    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Keep the install prompt until a button asks for it; it can only be used once. -->
     <script>

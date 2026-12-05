@@ -137,14 +137,30 @@ export function NotificationsButton({
   }, []);
 
   // Keep the message count current while the page is open, chat panel or not.
-  // Ten minutes between reads is enough for a notification badge and keeps
-  // every open tab from polling chat every few minutes all day.
+  // Half an hour between reads is enough for a notification badge, and coming
+  // back to the tab refreshes it right away when the last read is old.
+  const lastRefreshAtRef = React.useRef(0);
   React.useEffect(() => {
-    void refreshMessages();
+    const refresh = () => {
+      lastRefreshAtRef.current = Date.now();
+      void refreshMessages();
+    };
+    refresh();
     const interval = window.setInterval(() => {
-      if (document.visibilityState === "visible") void refreshMessages();
-    }, 600_000);
-    return () => window.clearInterval(interval);
+      if (document.visibilityState === "visible") refresh();
+    }, 1_800_000);
+    const refreshIfStale = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastRefreshAtRef.current < 300_000) return;
+      refresh();
+    };
+    document.addEventListener("visibilitychange", refreshIfStale);
+    window.addEventListener("focus", refreshIfStale);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshIfStale);
+      window.removeEventListener("focus", refreshIfStale);
+    };
   }, [refreshMessages]);
 
   const positionPanel = React.useCallback(() => {

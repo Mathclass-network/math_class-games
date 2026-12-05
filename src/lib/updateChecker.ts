@@ -70,12 +70,11 @@ export async function checkForUpdate(): Promise<CheckUpdateResult> {
 
   // 2. Fetch server version metadata
   try {
-    const res = await fetch(`/version.json?t=${Date.now()}`, {
-      cache: "no-store",
-      headers: {
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        Pragma: "no-cache",
-      },
+    // No cache-buster: a revalidation or the edge's minute-old copy is enough,
+    // and a unique query string would make every visitor a separate entry.
+    const res = await fetch("/version.json", {
+      cache: "no-cache",
+      headers: { Accept: "application/json" },
     });
     if (res.ok) {
       const data = await res.json();
@@ -101,7 +100,7 @@ export async function checkForUpdate(): Promise<CheckUpdateResult> {
   } catch {
     // Fallback: /api/version
     try {
-      const res2 = await fetch(`/api/version?t=${Date.now()}`, { cache: "no-store" });
+      const res2 = await fetch("/api/version", { cache: "no-cache" });
       if (res2.ok) {
         const data2 = await res2.json();
         if (data2?.version && data2.version !== SITE_VERSION) {

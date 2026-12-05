@@ -14,7 +14,6 @@ import { SiteLock } from "./components/SiteLock";
 import { BugReportModal } from "./components/BugReportModal";
 import { ReferralNudgeToast } from "./components/ReferralNudgeToast";
 import { useTour } from "./lib/useTour";
-import { GlassReveal21st } from "./components/ui/liquid-glass-logo-reveal";
 import {
   Bug,
   Car,
@@ -128,35 +127,6 @@ function bugReportOpenFromUrl() {
 }
 
 const SETTINGS_PATH = "/settings";
-const LOAD_REVEAL_SESSION_KEY = "polytrack_load_reveal_played";
-
-// The glass reveal is a welcome, not a page transition: it plays on the first
-// load of a tab and then stays out of the way. A refresh, a back/forward step,
-// or coming back from another page of the hub in the same tab skips it.
-function isRepeatNavigation() {
-  try {
-    const entry = performance.getEntriesByType("navigation")[0] as
-      | PerformanceNavigationTiming
-      | undefined;
-    return entry?.type === "reload" || entry?.type === "back_forward";
-  } catch {
-    return false;
-  }
-}
-
-function hasPlayedLoadReveal() {
-  try {
-    return sessionStorage.getItem(LOAD_REVEAL_SESSION_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function markLoadRevealPlayed() {
-  try {
-    sessionStorage.setItem(LOAD_REVEAL_SESSION_KEY, "1");
-  } catch {}
-}
 
 function settingsOpenFromUrl() {
   try {
@@ -170,26 +140,6 @@ function settingsOpenFromUrl() {
 export function App() {
   // Presence moved into the chat panel: it beats only while the live online
   // count is on screen, so visitors who never open chat send no heartbeat.
-  // The startup animation is off unless the visitor turns it on in Settings.
-  const [loadingRevealEnabled, setLoadingRevealEnabled] = React.useState(() => {
-    try {
-      return localStorage.getItem("polytrack_loading_reveal_enabled") === "true";
-    } catch {
-      return false;
-    }
-  });
-  // Skip the intro unless it is on in Settings; also skip it on a repeat load
-  // or when the page was already usable. If the page has actually been waiting,
-  // let it play through.
-  const [showLoadReveal, setShowLoadReveal] = React.useState(() => {
-    try {
-      if (localStorage.getItem("polytrack_loading_reveal_enabled") !== "true") {
-        return false;
-      }
-    } catch {}
-    if (hasPlayedLoadReveal() || isRepeatNavigation()) return false;
-    return typeof performance !== "undefined" && performance.now() > 250;
-  });
   const [settingsOpen, setSettingsOpen] = React.useState(settingsOpenFromUrl);
   const [commandPaletteOpen, setCommandPaletteOpen] = React.useState(false);
   const [installAvailable, setInstallAvailable] = React.useState(canInstall);
@@ -340,8 +290,6 @@ export function App() {
 
   React.useEffect(() => {
     document.getElementById("boot-loader")?.remove();
-    // Whatever this load decided, later loads in this tab are not a first visit.
-    markLoadRevealPlayed();
   }, []);
 
   React.useEffect(() => {
@@ -368,8 +316,13 @@ export function App() {
       } catch {}
     };
 
-    // Check shortly after boot once the catalog and UI are responsive
-    const initTimer = window.setTimeout(() => void runCheck(true), 2500);
+    // Check once the first paint and the catalog are out of the way: an idle
+    // callback keeps the update request off the critical path.
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const cic = (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+    const initTimer = ric
+      ? ric(() => void runCheck(true), { timeout: 8000 })
+      : window.setTimeout(() => void runCheck(true), 8000);
     // Then poll every half hour, and never from a hidden tab.
     const intervalTimer = window.setInterval(() => {
       if (document.visibilityState === "hidden") return;
@@ -397,7 +350,8 @@ export function App() {
 
     return () => {
       isMounted = false;
-      window.clearTimeout(initTimer);
+      if (ric && cic) cic(initTimer);
+      else window.clearTimeout(initTimer);
       window.clearInterval(intervalTimer);
       window.removeEventListener("focus", handleFocus);
       if (handleControllerChange && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
@@ -918,7 +872,6 @@ export function App() {
       className="relative h-[100dvh] w-full font-sans text-zinc-100 overflow-hidden"
       style={{ background: "#09090b" }}
     >
-      {loadingRevealEnabled && showLoadReveal && <GlassReveal21st onComplete={() => setShowLoadReveal(false)} />}
       {isLocked && <SiteLock onUnlock={() => setIsUnlocked(true)} />}
 
       <div
@@ -1449,14 +1402,6 @@ export function App() {
         isOpen={settingsOpen}
         updateReady={updateReady}
         onUpdateReadyChange={setUpdateReady}
-        loadingRevealEnabled={loadingRevealEnabled}
-        onLoadingRevealChange={(enabled) => {
-          try {
-            localStorage.setItem("polytrack_loading_reveal_enabled", enabled ? "true" : "false");
-          } catch {}
-          setLoadingRevealEnabled(enabled);
-          if (!enabled) setShowLoadReveal(false);
-        }}
         onClose={closeSettings}
         onLockNow={() => setIsUnlocked(false)}
         onReportBug={() => {

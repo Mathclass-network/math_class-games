@@ -55,8 +55,6 @@ interface SettingsModalProps {
   onTabCloakChange: (settings: TabCloakSettings) => void;
   sideChatEnabled: boolean;
   onSideChatChange: (enabled: boolean) => void;
-  loadingRevealEnabled?: boolean;
-  onLoadingRevealChange?: (enabled: boolean) => void;
   footerHidden?: boolean;
   onFooterHiddenChange?: (hidden: boolean) => void;
   sideNavHidden?: boolean;
@@ -87,7 +85,7 @@ type DesktopTab = "general" | "install" | "shortcuts" | "stats" | "security" | "
 
 const DESKTOP_NAV: { heading: string; items: { id: DesktopTab; label: string; icon: React.ComponentType<{ className?: string }>; keywords: string }[] }[] = [
   { heading: "General", items: [
-    { id: "general", label: "Layout & startup", icon: LayoutGrid, keywords: "loading animation side chat side nav navigation sidebar menu visitor counter layout startup updates version check for update update now" },
+    { id: "general", label: "Layout & startup", icon: LayoutGrid, keywords: "side chat side nav navigation sidebar menu visitor counter layout startup updates version check for update update now" },
     { id: "install", label: "Install app", icon: Download, keywords: "install app pwa home screen desktop standalone add to home screen" },
     { id: "shortcuts", label: "Keyboard shortcuts", icon: Keyboard, keywords: "keyboard shortcuts hotkeys keys command palette ctrl k meta k search panic escape enter" },
     { id: "stats", label: "Your stats", icon: BarChart3, keywords: "play time clicks most played games stats" },
@@ -159,8 +157,6 @@ export function SettingsModal({
   onTabCloakChange,
   sideChatEnabled,
   onSideChatChange,
-  loadingRevealEnabled = false,
-  onLoadingRevealChange,
   footerHidden = false,
   onFooterHiddenChange,
   sideNavHidden = false,
@@ -978,23 +974,7 @@ export function SettingsModal({
         <section className="flex flex-col gap-3 border-t border-white/[0.08] pt-3" aria-labelledby="layout-controls-title">
           <div>
             <h3 id="layout-controls-title" className="hidden text-base font-medium text-zinc-100 md:block">Layout & startup</h3>
-            <p className="mt-0.5 text-xs text-zinc-400">The loading animation, side navigation, side chat and footer.</p>
-          </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <div>
-              <div className="text-sm font-medium text-zinc-200">Startup loading animation</div>
-              <div className="text-xs text-zinc-500">Play the 3D glass logo reveal when loading the site</div>
-            </div>
-            <button
-              type="button"
-              onClick={() => onLoadingRevealChange?.(!loadingRevealEnabled)}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ease-out ${loadingRevealEnabled ? "bg-emerald-600" : "bg-zinc-700"}`}
-              role="switch"
-              aria-checked={loadingRevealEnabled}
-              aria-label="Startup loading animation"
-            >
-              <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-150 ease-out ${loadingRevealEnabled ? "translate-x-5" : "translate-x-0"}`} />
-            </button>
+            <p className="mt-0.5 text-xs text-zinc-400">The side navigation, side chat and footer.</p>
           </div>
           <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
             <div>

@@ -226,11 +226,33 @@ export async function reportPresence(sessionId: string): Promise<number> {
   return Number(data.online || 0);
 }
 
+// Click counts change slowly and three places ask for them (catalog mount, a
+// closed game, and after a click), so one read a minute serves them all.
+const GAME_STATS_TTL_MS = 60_000;
+let gameStatsCache: { at: number; promise: Promise<GameStats[]> } | null = null;
+
+/** Drops the cached counts so the next read is fresh (after a click). */
+export function invalidateGameStats(): void {
+  gameStatsCache = null;
+}
+
 export async function loadGameStats(): Promise<GameStats[]> {
-  const response = await hubRequest(`/games/stats`, { headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error("Game stats unavailable");
-  const data = await response.json();
-  return Array.isArray(data.games) ? data.games : [];
+  const now = Date.now();
+  if (gameStatsCache && now - gameStatsCache.at < GAME_STATS_TTL_MS) {
+    return gameStatsCache.promise;
+  }
+  const promise = (async () => {
+    const response = await hubRequest(`/games/stats`, { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("Game stats unavailable");
+    const data = await response.json();
+    return Array.isArray(data.games) ? data.games : [];
+  })();
+  gameStatsCache = { at: now, promise };
+  // A failed read is not cached, so the next caller retries.
+  promise.catch(() => {
+    if (gameStatsCache?.promise === promise) gameStatsCache = null;
+  });
+  return promise;
 }
 
 export async function recordGameClick(game: { id: string; name: string; url: string }): Promise<GameStats | null> {
@@ -241,6 +263,8 @@ export async function recordGameClick(game: { id: string; name: string; url: str
   });
   if (!response.ok) throw new Error("Game click could not be recorded");
   const data = await response.json();
+  // The count just changed, so the next stats read must not reuse the old list.
+  invalidateGameStats();
   return data.game || null;
 }
 

@@ -18,6 +18,7 @@ import { AdRow } from "./BidvertiserAd";
 import { formatChatText } from "@/lib/chatFormat";
 import { censorChatText, useChatBlockedWords } from "@/lib/chatBlockedWords";
 import { useOnlineCount } from "@/lib/presence";
+import { useOnScreen } from "@/lib/useOnScreen";
 import { BUG_REPORT_FORM_URL } from "@/lib/siteMeta";
 
 export interface ChatMessage extends HubMessage {
@@ -159,23 +160,11 @@ export function LiveMessageBoard({
   // Re-render once the live blocked word list (chatblockedwordlist.txt) loads.
   useChatBlockedWords();
   const [messages, setMessages] = React.useState<ChatMessage[]>(fallbackMessages);
-  // The online count only beats while this panel is actually on screen: the
-  // mobile Games tab and a closed desktop column keep it display:none, and a
-  // hidden chat must not spend a presence request every minute.
+  // The panel is also the visibility probe for the online count and the chat
+  // poll: behind the mobile Games tab it is display:none and off screen, and a
+  // hidden chat must not spend requests.
   const panelRef = React.useRef<HTMLDivElement>(null);
-  const [panelOnScreen, setPanelOnScreen] = React.useState(
-    () => typeof IntersectionObserver === "undefined"
-  );
-  React.useEffect(() => {
-    const panel = panelRef.current;
-    if (!panel || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => setPanelOnScreen(entries[entries.length - 1]?.isIntersecting ?? false),
-      { threshold: 0 }
-    );
-    observer.observe(panel);
-    return () => observer.disconnect();
-  }, []);
+  const panelOnScreen = useOnScreen(panelRef);
   // How many people are on the site right now, straight from the hub.
   const onlineCount = useOnlineCount(panelOnScreen);
   const [nickname, setNickname] = React.useState(() => localStorage.getItem("polytrack_nickname") || `Racer_${Math.floor(100 + Math.random() * 900)}`);
@@ -317,14 +306,27 @@ export function LiveMessageBoard({
     void refreshMessages();
   }, [refreshMessages]);
 
+  // The interval reads through a ref: scrolling or renaming recreates
+  // refreshMessages, and that must not restart the timer or add a poll.
+  const refreshMessagesRef = React.useRef(refreshMessages);
   React.useEffect(() => {
+    refreshMessagesRef.current = refreshMessages;
+  }, [refreshMessages]);
+
+  // Only read while the panel is on screen. The mount above already loaded the
+  // log, so a later reveal catches up at once and then settles into the poll.
+  const seenOnScreenRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!panelOnScreen) return;
+    if (seenOnScreenRef.current) void refreshMessagesRef.current("poll");
+    seenOnScreenRef.current = true;
     const interval = window.setInterval(() => {
       // Presence keeps a hidden tab counted; it does not need chat reads.
       if (document.visibilityState === "hidden") return;
-      void refreshMessages("poll");
+      void refreshMessagesRef.current("poll");
     }, POLL_MS);
     return () => window.clearInterval(interval);
-  }, [refreshMessages]);
+  }, [panelOnScreen]);
 
   // The first paint jumps to the newest message; everything after that glides
   // down, so a poll never snaps the log out from under the reader.

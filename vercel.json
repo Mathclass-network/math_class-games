@@ -127,7 +127,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
+          "value": "public, max-age=0, s-maxage=60, stale-while-revalidate=300"
         },
         {
           "key": "Access-Control-Allow-Origin",
@@ -375,6 +375,19 @@
         {
           "key": "CDN-Cache-Control",
           "value": "public, s-maxage=600, stale-while-revalidate=3600"
+        }
+      ]
+    },
+    {
+      "source": "/api/hub/games/stats",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "1"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, s-maxage=30, stale-while-revalidate=120"
         }
       ]
     }

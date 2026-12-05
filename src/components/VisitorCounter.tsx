@@ -1,5 +1,6 @@
 import * as React from "react";
 import { loadPageViews, recordPageView } from "@/lib/hubApi";
+import { useOnScreen } from "@/lib/useOnScreen";
 
 // The chip re-reads the total every fifteen minutes, so an open tab still
 // follows other visitors without a request from every tab every few minutes.
@@ -98,6 +99,8 @@ const CHIP_STYLE: React.CSSProperties = {
 export function VisitorCounter() {
   const [count, setCount] = React.useState<number | null>(null);
   const [offline, setOffline] = React.useState(false);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(rootRef);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -110,21 +113,34 @@ export function VisitorCounter() {
         setOffline(true);
         setCount(Number(sessionStorage.getItem("polytrack_last_view_count") || 1));
       });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-    const refresh = window.setInterval(() => {
+  // Only re-read while the chip is on screen. The visit was already counted
+  // above, so the first reveal does not read again; a later one catches up and
+  // then keeps the interval.
+  const seenOnScreenRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!onScreen) return;
+    let cancelled = false;
+    const read = () => {
       if (document.visibilityState === "hidden") return;
       loadPageViews()
         .then((total) => {
           if (!cancelled) setCount(total);
         })
         .catch(() => {});
-    }, VIEW_REFRESH_MS);
-
+    };
+    if (seenOnScreenRef.current) read();
+    seenOnScreenRef.current = true;
+    const refresh = window.setInterval(read, VIEW_REFRESH_MS);
     return () => {
       cancelled = true;
       window.clearInterval(refresh);
     };
-  }, []);
+  }, [onScreen]);
 
   React.useEffect(() => {
     if (count !== null) sessionStorage.setItem("polytrack_last_view_count", String(count));
@@ -132,6 +148,7 @@ export function VisitorCounter() {
 
   return (
     <div
+      ref={rootRef}
       className="solid-3d-panel w-full px-4 py-3 flex items-center justify-between gap-3"
       style={{
         background: "#1d1d1d",
