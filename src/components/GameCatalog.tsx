@@ -20,6 +20,7 @@ import { loadGameCardLayout, onGameCardLayoutChange, type GameCardLayout } from 
 import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { GameCoverArt } from "./GameCoverArt";
 import { AdRow, BidvertiserAd } from "./BidvertiserAd";
+import { GameLaunchAd } from "./GameLaunchAd";
 import { PanicButton } from "./PanicButton";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
 import { CONTINUE_GAME_EVENT } from "./NotificationsButton";
@@ -1297,6 +1298,10 @@ export function GameCatalog({
       if (launcherCloseTimerRef.current) window.clearTimeout(launcherCloseTimerRef.current);
     };
   }, []);
+  // A game click is parked here while the ad popup is up; the game opens when
+  // the visitor continues through (or closes) the popup.
+  const [pendingLaunch, setPendingLaunch] = React.useState<GameItem | null>(null);
+  const pendingLaunchRef = React.useRef<GameItem | null>(null);
   // Occasional one-tap "Did this work?" after a game has actually loaded.
   const [feedbackPrompt, setFeedbackPrompt] = React.useState(false);
   // Closing the sponsor slot only pauses it; it comes back after 30 seconds.
@@ -1797,18 +1802,36 @@ export function GameCatalog({
       .catch(() => {});
   };
 
+  const completePendingLaunch = () => {
+    const game = pendingLaunchRef.current;
+    pendingLaunchRef.current = null;
+    setPendingLaunch(null);
+    if (!game) return;
+    handleGameClick(game);
+    openLauncher(game);
+  };
+
+  const cancelPendingLaunch = () => {
+    pendingLaunchRef.current = null;
+    setPendingLaunch(null);
+  };
+
   // Every card click, shuffle and notification launch goes through here. A
-  // playable game opens in the launcher straight away: there is no ad gate in
-  // front of the catalog, so a click on a game never opens an ad instead.
+  // playable game waits behind the ad popup, whose Continue button opens it in
+  // the launcher; cancelling the popup leaves the catalog as it was.
   const launchGame = (game: GameItem, event?: React.MouseEvent) => {
     // A playable game always opens in the launcher, so the anchor never gets
     // the chance to open a tab. Disabled cards keep their plain link.
     const embed = !game.disabled;
-    if (embed) event?.preventDefault();
+    if (!embed) {
+      handleGameClick(game);
+      return false;
+    }
+    event?.preventDefault();
     rememberCatalogScroll();
-    handleGameClick(game);
-    if (embed) openLauncher(game);
-    return false;
+    pendingLaunchRef.current = game;
+    setPendingLaunch(game);
+    return true;
   };
 
   // The shuffle button in the header asks for a random game; the catalog owns
@@ -3180,6 +3203,17 @@ export function GameCatalog({
                 </p>
               </div>
             </div>,
+            document.body
+          )
+        : null}
+
+      {pendingLaunch && typeof document !== "undefined"
+        ? createPortal(
+            <GameLaunchAd
+              game={pendingLaunch}
+              onComplete={completePendingLaunch}
+              onCancel={cancelPendingLaunch}
+            />,
             document.body
           )
         : null}
