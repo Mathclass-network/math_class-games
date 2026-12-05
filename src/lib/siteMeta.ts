@@ -1,6 +1,6 @@
 import { formatLastUpdated } from "./lastUpdated";
 
-// Small, admin-editable override for the footer credit lines. It lives in this
+// Small, site-editable override for the footer credit lines. It lives in this
 // browser: the site is static, so there is no server field to write to.
 const SITE_META_KEY = "polytrack_site_meta";
 

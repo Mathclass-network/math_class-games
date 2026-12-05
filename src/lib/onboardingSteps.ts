@@ -28,7 +28,7 @@ export function getOnboardingSteps(isPhone: boolean): TourStep[] {
     steps.push({
       target: 'nav[aria-label="Game navigation"]',
       title: "Everything is a rail away",
-      content: "Genres, favorites, AIs and outside games live here. Collapse it for more screen.",
+      content: "Genres, favorites and filters live here. Collapse it for more screen.",
       placement: "right",
       padding: 10,
       hint: "Favorites and history stay on this device.",

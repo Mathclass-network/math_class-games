@@ -46,7 +46,7 @@ Math Class brings hundreds of browser games and PolyTrack builds together in one
 | **Detailed stats** | Track session time, launches, games played, and most-played titles locally. |
 | **Privacy controls** | Set a tab cloak, panic redirect, Site Lock password, and blocked-search behavior. |
 | **Offline ready** | Download the hub and selected games for cache-first play during a schedule. |
-| **Bug reports** | Send a bug report from the in-app form to the hub; no admin dashboard is bundled. |
+| **Bug reports** | Send a bug report from the in-app form to the hub. |
 
 ## Live mirrors
 
@@ -129,7 +129,7 @@ Build scripts also accept optional, build-only variables such as `COVER_SCREENSH
 - **Static hosting:** serves `index.html`, the client bundle, covers, games and every other asset, including the SPA fallback for `/games`, `/game/*`, `/bug` and `/settings`.
 - **Per-domain HTML:** for the hostnames in `VERIFICATION_HOSTS`, rewrites the HTML response so BidVertiser sees only that domain's verification comment. The response is `no-store` because it depends on the hostname.
 - **Hub proxy:** forwards `/api/hub/*` to the D1-backed hub Worker at `https://polytrack-hub-api.sawyerbobk563.workers.dev`. That separate Worker owns chat, presence, page views, play counts, game clicks, bug reports, newsletter signups, game flags and the temporary checkout tables.
-- **Site APIs:** handles `/api/submissions`, `/api/gifs`, `/api/media/gifs`, `/api/media/gif`, `/api/media/ftg` and `/api/bidvertiser`. GIPHY and FreeToGame are served here directly, so the Worker does not depend on another deployment's origin. There is no admin panel and no `/api/admin` route.
+- **Site APIs:** handles `/api/submissions`, `/api/gifs`, `/api/media/gifs`, `/api/media/gif`, `/api/media/ftg` and `/api/bidvertiser`. GIPHY and FreeToGame are served here directly, so the Worker does not depend on another deployment's origin.
 - **Game proxies:** forwards `/api/mp/*` to `games.mathpapers.org`, `/api/g/*` to the configured external game hosts, `/api/proxy/*` to the listed CDNs, and `/api/cover` to the screenshot service. Vercel rewrites `/api/mp/*` to the Cloudflare game Worker at `https://polytrack.sawyerbobk563.workers.dev`, so the largest game traffic path does not run a Vercel Function and is cached at the edge.
 - **Unknown APIs:** returns JSON `404` for an unknown `/api/*` path instead of `index.html`, so API clients never receive HTML.
 - **Bindings:** only `ASSETS`. It does not own a database; the hub Worker's D1 database (`polytrack-hub-db`) is separate. `GIPHY_API_KEY` is the only optional Worker secret.

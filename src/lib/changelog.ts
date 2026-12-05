@@ -211,7 +211,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "The larger ad unit now appears further down the home game grid instead of above it.",
       "Opening a category from the side navigation only loads the top banner ad, not the larger unit.",
       "Ad scripts load through the site's own proxy, so they also appear on networks that block the ad hosts.",
-      "Admins can change which games are Editor's picks, and the choice applies to every device.",
+      "Editor's picks are stored with the catalog, so a choice applies to every device.",
     ],
   },
   {
@@ -286,7 +286,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       "Offline mode can now download one game at a time: search for a game in Settings and save just that pack.",
       "While the browser has no connection, the catalog shows an Offline filter with the games you saved.",
-      "Settings, the admin panel and the change log now load on first open instead of shipping in the main bundle.",
+      "Settings and the change log now load on first open instead of shipping in the main bundle.",
       "The game catalog is fetched as JSON, so the hub shell starts before the list of games arrives.",
       "Games occasionally ask a one-tap \"Did this work?\"; answering No opens the bug report with the game name filled in.",
     ],
@@ -308,7 +308,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       "Reporting a bug from inside a game now fills in that game's name for you.",
       "Recently played games show their own cover art instead of a generic icon.",
-      "The Admin pane shows the build stamp and credit read-only instead of offering editable fields.",
+      "Settings shows the build stamp and credit read-only instead of offering editable fields.",
     ],
   },
   {
@@ -350,7 +350,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "October 2026",
     title: "Hub, filters and badges",
     changes: [
-      "Blocked games now show a Blocked tag with a randomized emoji on every refresh, manageable from the admin panel.",
+      "Blocked games now show a Blocked tag with a randomized emoji on every refresh.",
       "Game filters, sorting, favorites and recent plays.",
       "Mobile layout passes, plus a no-mobile tag for desktop-only games.",
       "Verified and error:bug badges sync across devices through the Cloudflare backend.",
@@ -365,7 +365,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Share dialog and periodic feature tooltips.",
       "Emergency panic redirect with presets.",
       "Analytics across all games and Editor's Pick tags.",
-      "Bug report form and password protected admin panel.",
+      "Bug report form.",
     ],
   },
 ];

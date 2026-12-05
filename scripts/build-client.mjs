@@ -25,7 +25,7 @@ await build({
   entryPoints: ["src/index.tsx"],
   bundle: true,
   minify: true,
-  // Settings, the admin panel and the change log are imported dynamically, so
+  // Settings and the change log are imported dynamically, so
   // they become their own chunks instead of loading on every visit.
   splitting: true,
   format: "esm",

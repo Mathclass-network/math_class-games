@@ -963,7 +963,7 @@ function VerifiedBadge() {
           role="tooltip"
           className="absolute left-1/2 top-full z-30 mt-1.5 w-40 -translate-x-1/2 rounded-lg border border-white/10 bg-[#1c1c1e] px-2 py-1.5 text-[11px] font-normal leading-snug text-zinc-300 shadow-[0_8px_24px_rgba(0,0,0,0.6)] sm:w-44"
         >
-          Checked by an admin — this game loads and plays.
+          Checked by the site team — this game loads and plays.
         </span>
       )}
     </span>
@@ -1060,7 +1060,7 @@ function GameCard({
   const marks: { key: string; title: string; node: React.ReactNode }[] = [
     isVerified && {
       key: "verified",
-      title: "Verified: checked by an admin",
+      title: "Verified: checked by the site team",
       node: <BadgeCheck aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />,
     },
     isEditorPick && {
@@ -1353,7 +1353,7 @@ export function GameCatalog({
   }, []);
 
   // Editor's picks are the catalog's own editorsPick flags; there is no
-  // separate admin-managed list any more.
+  // separate curated list any more.
   const isEditorPick = React.useCallback((game: GameItem) => !!game.editorsPick, []);
 
   const [notMobileIds, setNotMobileIds] = React.useState<Set<string>>(loadNotMobileGameIds);
@@ -1511,7 +1511,7 @@ export function GameCatalog({
     return onHiddenGamesChange((updated) => setHiddenGames(updated));
   }, []);
 
-  // The admin picks this from the panel; it is stored on this device.
+  // The featured game is stored on this device.
   const [gameOfTheDayId, setGameOfTheDayId] = React.useState<string>(loadGameOfTheDayId);
 
   React.useEffect(() => {
@@ -2053,7 +2053,7 @@ export function GameCatalog({
     return game;
   }, [games, gameOfTheDayId, hiddenGames]);
 
-  // The hero always has a base game: the admin's pick for today, or the
+  // The hero always has a base game: the featured pick for today, or the
   // most-played game in the catalog when no pick has been set.
   const topGameToday = React.useMemo(() => {
     if (gameOfTheDay) return gameOfTheDay;

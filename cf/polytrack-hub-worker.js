@@ -20,7 +20,7 @@ const cors = (r) => ({
   Vary: "Origin",
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "content-type, authorization, x-admin-password, x-vercel-admin-verified, x-hub-internal-key",
+  "Access-Control-Allow-Headers": "content-type, authorization",
   "Access-Control-Max-Age": "86400",
 });
 
@@ -53,14 +53,6 @@ const digest = async (v) => {
     .join("");
 };
 
-// Header-only claims are not authentication: anyone can send them. The Vercel
-// proxy proves itself with a shared key that only the two deployments know.
-const isTrustedProxy = (r, e) => {
-  const key = e.HUB_INTERNAL_KEY;
-  if (!key) return false;
-  if (r.headers.get("x-vercel-admin-verified") !== "1") return false;
-  return equal(r.headers.get("x-hub-internal-key") || "", key);
-};
 
 const equal = (a, b) => {
   if (typeof a !== "string" || typeof b !== "string") return false;
@@ -308,54 +300,6 @@ async function checkoutOrders(r, e) {
   );
 }
 
-async function adminCheckoutOrders(r, e) {
-  const ipHash = await digest(ip(r));
-  const b = await read(r);
-  const given = r.headers.get("x-admin-password") || b?.password || "";
-
-  let authorized = false;
-  if (isTrustedProxy(r, e)) {
-    authorized = true;
-  } else if (e.ADMIN_PASSWORD && equal(given, e.ADMIN_PASSWORD)) {
-    authorized = true;
-  }
-
-  if (!authorized) {
-    const limit = await checkRateLimit(e.DB, "admin_orders_fail:" + ipHash, 5, 600);
-    if (!limit.allowed) {
-      return fail(
-        r,
-        `Too many admin attempts. Try again in ${Math.ceil(limit.resetIn / 60)} minute(s).`,
-        429
-      );
-    }
-    return fail(r, "Unauthorized. Incorrect admin password.", 401);
-  }
-
-  const q = await e.DB.prepare(
-    "SELECT id,created_at,name,email,method,amount_cents,card_name,card_last4,status FROM checkout_orders ORDER BY created_at DESC LIMIT 200"
-  ).all();
-  const total = await e.DB.prepare("SELECT COUNT(*) AS n FROM checkout_orders").first();
-  const accounts = await e.DB.prepare("SELECT COUNT(*) AS n FROM checkout_users").first();
-
-  return json(r, {
-    ok: true,
-    total: Number(total?.n || 0),
-    users: Number(accounts?.n || 0),
-    items: (q.results || []).map((row) => ({
-      id: row.id,
-      createdAt: row.created_at,
-      name: row.name,
-      email: row.email,
-      method: row.method,
-      amountCents: Number(row.amount_cents || 0),
-      cardName: row.card_name,
-      cardLast4: row.card_last4,
-      status: row.status,
-    })),
-  });
-}
-
 
 async function handleSubscribe(r, e) {
   if (r.method === "OPTIONS") return corsResponse(r);
@@ -384,56 +328,6 @@ async function handleSubscribe(r, e) {
   }
 }
 
-async function adminSubscribers(r, e) {
-  if (r.method === "OPTIONS") return corsResponse(r);
-  if (r.method !== "POST") return fail(r, "Use POST for admin", 405);
-  await schema(e);
-  const ipHash = await digest(ip(r));
-  const b = await read(r);
-  const given = r.headers.get("x-admin-password") || b?.password || "";
-
-  let authorized = false;
-  if (isTrustedProxy(r, e)) {
-    authorized = true;
-  } else if (e.ADMIN_PASSWORD && equal(given, e.ADMIN_PASSWORD)) {
-    authorized = true;
-  }
-
-  if (!authorized) {
-    const limit = await checkRateLimit(e.DB, "admin_subs_fail:" + ipHash, 5, 600);
-    if (!limit.allowed) {
-      return fail(
-        r,
-        `Too many admin attempts. Try again in ${Math.ceil(limit.resetIn / 60)} minute(s).`,
-        429
-      );
-    }
-    return fail(r, "Unauthorized. Incorrect admin password.", 401);
-  }
-
-  if (b?.action === "delete" || b?.action === "delete_subscriber") {
-    const id = Number(b?.id);
-    if (!Number.isFinite(id)) return fail(r, "Invalid subscriber id", 400);
-    await e.DB.prepare("DELETE FROM newsletter_subscribers WHERE id = ?").bind(id).run();
-    return json(r, { ok: true, deleted: id }, 200);
-  }
-
-  const q = await e.DB.prepare(
-    "SELECT id, created_at, email, source FROM newsletter_subscribers ORDER BY id DESC LIMIT 500"
-  ).all();
-  const total = await e.DB.prepare("SELECT COUNT(*) AS n FROM newsletter_subscribers").first();
-
-  return json(r, {
-    ok: true,
-    total: Number(total?.n || 0),
-    items: (q.results || []).map((row) => ({
-      id: Number(row.id),
-      createdAt: row.created_at,
-      email: row.email,
-      source: row.source,
-    })),
-  });
-}
 
 function schema(e) {
   if (!ready) {
@@ -469,9 +363,6 @@ function schema(e) {
         "CREATE TABLE IF NOT EXISTS game_flags(game_id TEXT PRIMARY KEY,verified INTEGER NOT NULL DEFAULT 0,buggy INTEGER NOT NULL DEFAULT 0,not_mobile INTEGER NOT NULL DEFAULT 0,blocked INTEGER NOT NULL DEFAULT 0,updated_at TEXT NOT NULL)"
       ),
       e.DB.prepare(
-        "CREATE TABLE IF NOT EXISTS admin_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL,updated_at TEXT NOT NULL)"
-      ),
-      e.DB.prepare(
         "CREATE TABLE IF NOT EXISTS chat_images(id TEXT PRIMARY KEY,content_type TEXT NOT NULL,size INTEGER NOT NULL,created_at TEXT NOT NULL,ip_hash TEXT NOT NULL DEFAULT '')"
       ),
       e.DB.prepare(
@@ -498,7 +389,7 @@ function schema(e) {
         "CREATE INDEX IF NOT EXISTS idx_checkout_sessions_user ON checkout_sessions(user_id)"
       ),
       // Card numbers and CVC never reach the Worker; orders keep only the
-      // cardholder name and the last four digits for the admin receipt.
+      // cardholder name and the last four digits on the order record.
       e.DB.prepare(
         "CREATE TABLE IF NOT EXISTS checkout_orders(id TEXT PRIMARY KEY,created_at TEXT NOT NULL,user_id TEXT NOT NULL,name TEXT NOT NULL,email TEXT NOT NULL,method TEXT NOT NULL,amount_cents INTEGER NOT NULL,card_name TEXT NOT NULL DEFAULT '',card_last4 TEXT NOT NULL DEFAULT '',ip_hash TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'received')"
       ),
@@ -523,7 +414,7 @@ function schema(e) {
           await e.DB.prepare("ALTER TABLE chat_messages ADD COLUMN image_url TEXT NOT NULL DEFAULT ''").run();
         } catch {}
         // Reports used to keep only a hash of the address, so add the column the
-        // admin panel reads once instead of failing every report read.
+        // report view reads once instead of failing every report read.
         try {
           await e.DB.prepare("ALTER TABLE bug_reports ADD COLUMN ip TEXT NOT NULL DEFAULT ''").run();
         } catch {}
@@ -949,27 +840,7 @@ async function submit(r, e) {
   return json(r, { ok: true, id: q.meta?.last_row_id || null }, 201);
 }
 
-async function admin(r, e) {
-  if (!e.ADMIN_PASSWORD) return fail(r, "The admin password has not been set on this deployment yet.", 503);
-  const b = await read(r);
-  const given = r.headers.get("x-admin-password") || b?.password || "";
-  if (!equal(given, e.ADMIN_PASSWORD)) return fail(r, "Wrong password.", 401);
-  const q = await e.DB.prepare("SELECT id,created_at,url,message,status FROM submissions ORDER BY id DESC LIMIT 200").all();
-  const t = await e.DB.prepare("SELECT COUNT(*) total FROM submissions").first();
-  return json(r, {
-    ok: true,
-    total: Number(t?.total || 0),
-    items: (q.results || []).map((x) => ({
-      id: x.id,
-      createdAt: x.created_at,
-      url: x.url,
-      message: x.message,
-      status: x.status,
-    })),
-  });
-}
-
-// BUG REPORTING & ADMIN MANAGEMENT
+// BUG REPORTING
 async function bugs(r, e) {
   if (r.method !== "POST") return fail(r, "Use POST to submit bug reports.", 405);
   const clientIp = ip(r);
@@ -1016,73 +887,6 @@ async function bugs(r, e) {
   );
 }
 
-async function adminBugs(r, e) {
-  const clientIp = ip(r);
-  const ipHash = await digest(clientIp);
-
-  // Rate limit on admin attempts: max 10 attempts per 10 minutes (600s)
-  const rl = await checkRateLimit(e.DB, "admin_bugs_attempt:" + ipHash, 10, 600);
-  if (!rl.allowed) {
-    return fail(
-      r,
-      `Too many admin login attempts. Please wait ${Math.ceil(rl.resetIn / 60)} minute(s) before trying again.`,
-      429,
-      { resetIn: rl.resetIn }
-    );
-  }
-
-  const b = await read(r);
-  const given = r.headers.get("x-admin-password") || b?.password || "";
-
-  let authorized = false;
-  if (isTrustedProxy(r, e)) {
-    authorized = true;
-  } else if (e.ADMIN_PASSWORD && equal(given, e.ADMIN_PASSWORD)) {
-    authorized = true;
-  }
-
-  if (!authorized) {
-    await checkRateLimit(e.DB, "admin_bugs_fail:" + ipHash, 5, 600);
-    return fail(r, "Unauthorized. Incorrect admin password.", 401);
-  }
-
-  // Handle status update or delete actions
-  if (r.method === "POST" && b?.action) {
-    if (b.action === "status" && b.id) {
-      const nextStatus = clean(b.status, 30, "open");
-      await e.DB.prepare("UPDATE bug_reports SET status = ? WHERE id = ?").bind(nextStatus, b.id).run();
-      return json(r, { ok: true, updated: true });
-    }
-    if (b.action === "delete" && b.id) {
-      await e.DB.prepare("DELETE FROM bug_reports WHERE id = ?").bind(b.id).run();
-      return json(r, { ok: true, deleted: true });
-    }
-  }
-
-  // Fetch bugs
-  const q = await e.DB.prepare(
-    "SELECT id, created_at, title, description, game_url, page_url, browser_info, ip, status FROM bug_reports ORDER BY id DESC LIMIT 200"
-  ).all();
-  const t = await e.DB.prepare("SELECT COUNT(*) as total FROM bug_reports").first();
-
-  return json(r, {
-    ok: true,
-    total: Number(t?.total || 0),
-    items: (q.results || []).map((x) => ({
-      id: x.id,
-      createdAt: x.created_at,
-      title: x.title,
-      description: x.description,
-      gameUrl: x.game_url,
-      pageUrl: x.page_url,
-      browserInfo: x.browser_info,
-      ip: x.ip || "",
-      status: x.status,
-    })),
-  });
-}
-
-
 // GAME FLAGS (VERIFIED, BUG-TAGGED & NOT MOBILE OPTIMIZED)
 async function gameFlags(r, e) {
   if (r.method === "GET") {
@@ -1106,143 +910,13 @@ async function gameFlags(r, e) {
   return fail(r, "Use GET for game flags.", 405);
 }
 
-async function adminFlags(r, e) {
-  const clientIp = ip(r);
-  const ipHash = await digest(clientIp);
-
-  const b = await read(r);
-  const given = r.headers.get("x-admin-password") || b?.password || "";
-
-  let authorized = false;
-  if (isTrustedProxy(r, e)) {
-    authorized = true;
-  } else if (e.ADMIN_PASSWORD && equal(given, e.ADMIN_PASSWORD)) {
-    authorized = true;
-  }
-
-  if (!authorized) {
-    await checkRateLimit(e.DB, "admin_flags_fail:" + ipHash, 5, 600);
-    return fail(r, "Unauthorized. Incorrect admin password.", 401);
-  }
-
-  const now = new Date().toISOString();
-  const action = clean(b?.action, 50, "get");
-
-  if (action === "toggle_verified") {
-    const gameId = clean(b?.gameId || b?.id, 120);
-    if (!gameId) return fail(r, "gameId is required", 422);
-    const existing = await e.DB.prepare("SELECT verified FROM game_flags WHERE game_id = ?").bind(gameId).first();
-    if (!existing) {
-      await e.DB.prepare("INSERT INTO game_flags (game_id, verified, buggy, not_mobile, updated_at) VALUES (?, 1, 0, 0, ?)").bind(gameId, now).run();
-    } else {
-      const nextVer = existing.verified ? 0 : 1;
-      await e.DB.prepare("UPDATE game_flags SET verified = ?, updated_at = ? WHERE game_id = ?").bind(nextVer, now, gameId).run();
-    }
-  } else if (action === "set_verified") {
-    const gameId = clean(b?.gameId || b?.id, 120);
-    const val = b?.verified ? 1 : 0;
-    if (!gameId) return fail(r, "gameId is required", 422);
-    await e.DB.prepare(
-      "INSERT INTO game_flags (game_id, verified, buggy, not_mobile, updated_at) VALUES (?, ?, 0, 0, ?) ON CONFLICT(game_id) DO UPDATE SET verified = excluded.verified, updated_at = excluded.updated_at"
-    ).bind(gameId, val, now).run();
-  } else if (action === "clear_verified") {
-    await e.DB.prepare("UPDATE game_flags SET verified = 0, updated_at = ?").bind(now).run();
-  } else if (action === "toggle_buggy") {
-    const gameId = clean(b?.gameId || b?.id, 120);
-    if (!gameId) return fail(r, "gameId is required", 422);
-    const existing = await e.DB.prepare("SELECT buggy FROM game_flags WHERE game_id = ?").bind(gameId).first();
-    if (!existing) {
-      await e.DB.prepare("INSERT INTO game_flags (game_id, verified, buggy, not_mobile, updated_at) VALUES (?, 0, 1, 0, ?)").bind(gameId, now).run();
-    } else {
-      const nextBuggy = existing.buggy ? 0 : 1;
-      await e.DB.prepare("UPDATE game_flags SET buggy = ?, updated_at = ? WHERE game_id = ?").bind(nextBuggy, now, gameId).run();
-    }
-  } else if (action === "set_buggy") {
-    const gameId = clean(b?.gameId || b?.id, 120);
-    const val = b?.buggy ? 1 : 0;
-    if (!gameId) return fail(r, "gameId is required", 422);
-    await e.DB.prepare(
-      "INSERT INTO game_flags (game_id, verified, buggy, not_mobile, updated_at) VALUES (?, 0, ?, 0, ?) ON CONFLICT(game_id) DO UPDATE SET buggy = excluded.buggy, updated_at = excluded.updated_at"
-    ).bind(gameId, val, now).run();
-  } else if (action === "clear_buggy") {
-    await e.DB.prepare("UPDATE game_flags SET buggy = 0, updated_at = ?").bind(now).run();
-  } else if (action === "toggle_not_mobile") {
-    const gameId = clean(b?.gameId || b?.id, 120);
-    if (!gameId) return fail(r, "gameId is required", 422);
-    const existing = await e.DB.prepare("SELECT not_mobile FROM game_flags WHERE game_id = ?").bind(gameId).first();
-    if (!existing) {
-      await e.DB.prepare("INSERT INTO game_flags (game_id, verified, buggy, not_mobile, updated_at) VALUES (?, 0, 0, 1, ?)").bind(gameId, now).run();
-    } else {
-      const nextNotMobile = existing.not_mobile ? 0 : 1;
-      await e.DB.prepare("UPDATE game_flags SET not_mobile = ?, updated_at = ? WHERE game_id = ?").bind(nextNotMobile, now, gameId).run();
-    }
-  } else if (action === "set_not_mobile") {
-    const gameId = clean(b?.gameId || b?.id, 120);
-    const val = b?.notMobile ? 1 : 0;
-    if (!gameId) return fail(r, "gameId is required", 422);
-    await e.DB.prepare(
-      "INSERT INTO game_flags (game_id, verified, buggy, not_mobile, updated_at) VALUES (?, 0, 0, ?, ?) ON CONFLICT(game_id) DO UPDATE SET not_mobile = excluded.not_mobile, updated_at = excluded.updated_at"
-    ).bind(gameId, val, now).run();
-  } else if (action === "clear_not_mobile") {
-    await e.DB.prepare("UPDATE game_flags SET not_mobile = 0, updated_at = ?").bind(now).run();
-  } else if (action === "sync_all") {
-    if (Array.isArray(b?.verified)) {
-      await e.DB.prepare("UPDATE game_flags SET verified = 0, updated_at = ?").bind(now).run();
-      for (const gid of b.verified) {
-        const id = clean(gid, 120);
-        if (id) {
-          await e.DB.prepare(
-            "INSERT INTO game_flags (game_id, verified, buggy, not_mobile, updated_at) VALUES (?, 1, 0, 0, ?) ON CONFLICT(game_id) DO UPDATE SET verified = 1, updated_at = excluded.updated_at"
-          ).bind(id, now).run();
-        }
-      }
-    }
-    if (Array.isArray(b?.buggy)) {
-      await e.DB.prepare("UPDATE game_flags SET buggy = 0, updated_at = ?").bind(now).run();
-      for (const gid of b.buggy) {
-        const id = clean(gid, 120);
-        if (id) {
-          await e.DB.prepare(
-            "INSERT INTO game_flags (game_id, verified, buggy, not_mobile, updated_at) VALUES (?, 0, 1, 0, ?) ON CONFLICT(game_id) DO UPDATE SET buggy = 1, updated_at = excluded.updated_at"
-          ).bind(id, now).run();
-        }
-      }
-    }
-    if (Array.isArray(b?.notMobile)) {
-      await e.DB.prepare("UPDATE game_flags SET not_mobile = 0, updated_at = ?").bind(now).run();
-      for (const gid of b.notMobile) {
-        const id = clean(gid, 120);
-        if (id) {
-          await e.DB.prepare(
-            "INSERT INTO game_flags (game_id, verified, buggy, not_mobile, updated_at) VALUES (?, 0, 0, 1, ?) ON CONFLICT(game_id) DO UPDATE SET not_mobile = 1, updated_at = excluded.updated_at"
-          ).bind(id, now).run();
-        }
-      }
-    }
-  }
-
-  // Fetch all active flags
-  const q = await e.DB.prepare(
-    "SELECT game_id, verified, buggy, not_mobile, blocked FROM game_flags WHERE verified = 1 OR buggy = 1 OR not_mobile = 1 OR blocked = 1"
-  ).all();
-  const verified = [];
-  const buggy = [];
-  const notMobile = [];
-  for (const row of q.results || []) {
-    if (row.verified) verified.push(row.game_id);
-    if (row.buggy) buggy.push(row.game_id);
-    if (row.not_mobile) notMobile.push(row.game_id);
-  }
-  return json(r, { ok: true, verified, buggy, notMobile });
-}
-
 export default {
   async fetch(r, e) {
     const p = new URL(r.url).pathname.replace(/\/+$/, "") || "/";
     if (r.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(r) });
     try {
       if (p === "/" || p === "/api/health") {
-        return json(r, { ok: true, service: "polytrack-hub-api", adminConfigured: !!e.ADMIN_PASSWORD });
+        return json(r, { ok: true, service: "polytrack-hub-api" });
       }
       await schema(e);
       if (p === "/api/messages") return messages(r, e);
@@ -1256,20 +930,15 @@ export default {
       if (p === "/api/games/stats") return games(r, e);
       if (p === "/api/games/click") return games(r, e);
       if (p === "/api/submit") return submit(r, e);
-      if (p === "/api/admin/list") return admin(r, e);
       if (p === "/api/bugs") return bugs(r, e);
-      if (p === "/api/admin/bugs") return adminBugs(r, e);
       if (p === "/api/games/flags") return gameFlags(r, e);
-      if (p === "/api/admin/flags") return adminFlags(r, e);
       if (p === "/api/checkout/signup") return checkoutSignup(r, e);
       if (p === "/api/checkout/signin") return checkoutSignin(r, e);
       if (p === "/api/checkout/session") return checkoutSession(r, e);
       if (p === "/api/checkout/signout") return checkoutSignout(r, e);
       if (p === "/api/checkout/stats") return checkoutStats(r, e);
       if (p === "/api/checkout/orders") return checkoutOrders(r, e);
-      if (p === "/api/admin/checkout-orders") return adminCheckoutOrders(r, e);
       if (p === "/api/newsletter/subscribe" || p === "/api/subscribe") return handleSubscribe(r, e);
-      if (p === "/api/admin/subscribers") return adminSubscribers(r, e);
       return fail(r, "No such endpoint.", 404);
     } catch {
       return fail(r, "The hub API is unavailable right now.", 500);

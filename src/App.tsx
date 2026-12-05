@@ -19,7 +19,6 @@ import {
   Car,
   CheckCircle2,
   ChevronDown,
-  Compass,
   Crosshair,
   Download,
   Film,
@@ -45,7 +44,6 @@ import {
   Settings,
   Share2,
   Shuffle,
-  Sparkles,
   Star,
   Swords,
   Trophy,
@@ -817,24 +815,6 @@ export function App() {
               ]
             : []),
           {
-            id: "ai",
-            label: "Unblocked AIs",
-            icon: Sparkles,
-            onSelect: () => {
-              setMobileNavOpen(false);
-              window.location.assign("/ai/");
-            },
-          },
-          {
-            id: "outside",
-            label: "Outside games",
-            icon: Compass,
-            onSelect: () => {
-              setMobileNavOpen(false);
-              window.location.assign("/outside/");
-            },
-          },
-          {
             id: "report",
             label: "Report a bug",
             icon: Bug,
@@ -948,7 +928,6 @@ export function App() {
                   ))}
                   <div role="separator" className="my-1 h-px bg-white/[0.06]" />
                   {[
-                    { id: "ai", label: "AI", icon: Sparkles },
                     { id: "proxy", label: "Web proxy", icon: Globe },
                   ].map(({ id, label, icon: Icon }) => (
                     <button

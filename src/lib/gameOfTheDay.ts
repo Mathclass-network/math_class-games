@@ -1,6 +1,6 @@
-// The admin's pick for the "Game of the day" section at the top of the catalog.
-// Stored on this device, like the admin's other selections, and broadcast so the
-// catalog updates the moment the admin sets a new game.
+// The featured pick for the "Game of the day" section at the top of the catalog.
+// Stored on this device, like the other featured choices, and broadcast so the
+// catalog updates as soon as a new pick is set.
 
 const GAME_OF_THE_DAY_KEY = "polytrack_game_of_the_day";
 const GAME_OF_THE_DAY_EVENT = "polytrack_game_of_the_day_updated";
