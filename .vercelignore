@@ -1,0 +1,15 @@
+node_modules
+.git
+dist/chunks
+games
+covers
+images
+0.5.0
+servers
+submit
+terms
+docs
+test
+.test-build
+*.map
+*.log

@@ -39,7 +39,6 @@ import {
   Link2,
   Menu,
   MessageCircle,
-  MoreHorizontal,
   Puzzle,
   ScrollText,
   Search,
@@ -210,11 +209,8 @@ export function App() {
     return () => wide.removeEventListener("change", onChange);
   }, []);
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
-  // The header keeps four actions; everything else lives behind this menu.
-  const [headerMenuOpen, setHeaderMenuOpen] = React.useState(false);
   // Phones show a search button; this panel holds the field until it is opened.
   const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);
-  const headerMenuRef = React.useRef<HTMLDivElement>(null);
   // The brand chip opens the partner links (movies and a second game hub).
   const [brandMenuOpen, setBrandMenuOpen] = React.useState(false);
   const brandMenuRef = React.useRef<HTMLDivElement>(null);
@@ -323,11 +319,12 @@ export function App() {
     const initTimer = ric
       ? ric(() => void runCheck(true), { timeout: 8000 })
       : window.setTimeout(() => void runCheck(true), 8000);
-    // Then poll every half hour, and never from a hidden tab.
-    const intervalTimer = window.setInterval(() => {
-      if (document.visibilityState === "hidden") return;
-      void runCheck();
-    }, UPDATE_POLL_MS);
+    // Check only when the tab becomes visible or regains focus: no background
+    // polling, so a hidden tab never pays for an update request.
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") void runCheck();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
 
     const handleFocus = () => {
       void runCheck();
@@ -352,7 +349,7 @@ export function App() {
       isMounted = false;
       if (ric && cic) cic(initTimer);
       else window.clearTimeout(initTimer);
-      window.clearInterval(intervalTimer);
+      document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("focus", handleFocus);
       if (handleControllerChange && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
         navigator.serviceWorker.removeEventListener("controllerchange", handleControllerChange);
@@ -509,7 +506,7 @@ export function App() {
 
   // Show the walkthrough once, after the intro reveal and any gate has cleared.
   React.useEffect(() => {
-    if (isLocked || showLoadReveal || settingsOpen || onboarding.seen()) return;
+    if (isLocked || settingsOpen || onboarding.seen()) return;
     const timer = window.setTimeout(() => {
       // Expand the side rail so its labels are readable while it is highlighted.
       // Phones have no rail step and touch screens must not be left open, so
@@ -518,7 +515,7 @@ export function App() {
       onboarding.start();
     }, 1600);
     return () => window.clearTimeout(timer);
-  }, [isLocked, showLoadReveal, settingsOpen, onboarding.seen, onboarding.start, isPhoneViewport]);
+  }, [isLocked, settingsOpen, onboarding.seen, onboarding.start, isPhoneViewport]);
 
   // Remember whether the nav options are open or closed between visits.
   const bugReturnUrlRef = React.useRef("/");
@@ -636,23 +633,17 @@ export function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // The header's menus close on a click elsewhere or Escape.
+  // The brand menu closes on a click elsewhere or Escape.
   React.useEffect(() => {
-    if (!headerMenuOpen && !brandMenuOpen) return;
+    if (!brandMenuOpen) return;
     const closeOnOutside = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (headerMenuOpen && headerMenuRef.current && !headerMenuRef.current.contains(target)) {
-        setHeaderMenuOpen(false);
-      }
-      if (brandMenuOpen && brandMenuRef.current && !brandMenuRef.current.contains(target)) {
+      if (brandMenuRef.current && !brandMenuRef.current.contains(target)) {
         setBrandMenuOpen(false);
       }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setHeaderMenuOpen(false);
-        setBrandMenuOpen(false);
-      }
+      if (event.key === "Escape") setBrandMenuOpen(false);
     };
     document.addEventListener("pointerdown", closeOnOutside);
     document.addEventListener("keydown", closeOnEscape);
@@ -660,7 +651,7 @@ export function App() {
       document.removeEventListener("pointerdown", closeOnOutside);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [headerMenuOpen, brandMenuOpen]);
+  }, [brandMenuOpen]);
 
   const toggleSideNav = React.useCallback(() => {
     setSideNavExpanded((expanded) => {
@@ -1014,18 +1005,9 @@ export function App() {
                     borderRadius: 8,
                     background: "rgba(255, 255, 255, 0.03)",
                   }}
-                  className="flex h-8 w-full items-center gap-2 px-2.5 text-left text-xs text-zinc-300 transition-colors hover:text-white sm:hidden"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-[0.98] sm:hidden"
                 >
-                  <Search aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-                  <span className="min-w-0 flex-1 truncate">
-                    {searchQuery.trim() || "Search games"}
-                  </span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={`h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform ${
-                      mobileSearchOpen ? "rotate-180" : ""
-                    }`}
-                  />
+                  <Search aria-hidden="true" className="h-4 w-4" />
                 </button>
 
                 <div
@@ -1106,10 +1088,17 @@ export function App() {
                 onOpenChangelog={() => setChangelogOpen(true)}
                 onOpenChat={openChatFromNotification}
               />
-              {/* Phones put Share in the More menu to keep the bar uncluttered. */}
-              <div className="hidden sm:contents">
-                <ShareButton />
-              </div>
+              <ShareButton />
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent(RANDOM_GAME_EVENT))}
+                title="Random game"
+                aria-label="Random game"
+                style={ICON_BUTTON_STYLE}
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-[0.98] sm:h-9 sm:w-9"
+              >
+                <Shuffle aria-hidden="true" className="h-4 w-4" />
+              </button>
               <button
                 type="button"
                 data-tour-target="settings"
@@ -1124,64 +1113,16 @@ export function App() {
                 <Settings aria-hidden="true" className="h-4 w-4" />
               </button>
               <PanicButton />
-              <div ref={headerMenuRef} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setHeaderMenuOpen((open) => !open)}
-                  title="More"
-                  aria-label="More actions"
-                  aria-haspopup="menu"
-                  aria-expanded={headerMenuOpen}
-                  style={ICON_BUTTON_STYLE}
-                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-[0.98] sm:h-9 sm:w-9"
-                >
-                  <MoreHorizontal aria-hidden="true" className="h-4 w-4" />
-                </button>
-                {headerMenuOpen && (
-                  <div
-                    role="menu"
-                    aria-label="More actions"
-                    className="absolute right-0 top-[calc(100%+0.5rem)] z-40 w-56 overflow-hidden rounded-xl border border-white/[0.07] bg-[#1d1d1d] p-1 text-left"
-                  >
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setHeaderMenuOpen(false);
-                        window.dispatchEvent(new CustomEvent(RANDOM_GAME_EVENT));
-                      }}
-                      className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition-colors hover:bg-white/[0.06]"
-                    >
-                      <Shuffle aria-hidden="true" className="h-3.5 w-3.5 text-zinc-400" />
-                      Random game
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setHeaderMenuOpen(false);
-                        window.dispatchEvent(new CustomEvent(SHARE_EVENT));
-                      }}
-                      className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition-colors hover:bg-white/[0.06] sm:hidden"
-                    >
-                      <Share2 aria-hidden="true" className="h-3.5 w-3.5 text-zinc-400" />
-                      Share this page
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setHeaderMenuOpen(false);
-                        openBugReport();
-                      }}
-                      className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition-colors hover:bg-white/[0.06]"
-                    >
-                      <Bug aria-hidden="true" className="h-3.5 w-3.5 text-zinc-400" />
-                      Report a bug
-                    </button>
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                onClick={() => openBugReport()}
+                title="Report a bug"
+                aria-label="Report a bug"
+                style={ICON_BUTTON_STYLE}
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-[0.98] sm:h-9 sm:w-9"
+              >
+                <Bug aria-hidden="true" className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </header>

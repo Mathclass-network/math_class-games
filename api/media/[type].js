@@ -241,7 +241,7 @@ async function serveGifs(req, res) {
   }
 
   const gifs = data.data.map(toGif).filter(Boolean).map(proxyGifMedia);
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=600, stale-while-revalidate=3600");
   // A full page means GIPHY has more behind it; the picker pages with offset.
   const hasMore = gifs.length >= limit;
   return res.status(200).json({ ok: true, query, gifs, hasMore, nextOffset: offset + gifs.length });
