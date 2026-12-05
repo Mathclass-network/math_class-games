@@ -7,7 +7,6 @@ node_modules
 games
 
 # Tooling and local output the site never requests.
-docs
 test
 .test-build
 *.map

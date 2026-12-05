@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X, Bug, AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import { useDialogFocus } from "@/lib/dialogFocus";
 import { describeReportDevice } from "@/lib/siteMeta";
+import { submitBugReport } from "@/lib/hubApi";
 
 interface BugReportModalProps {
   isOpen: boolean;
@@ -74,17 +75,12 @@ export function BugReportModal({ isOpen, onClose, sourcePath, initialGame }: Bug
     setErrorMessage("");
 
     try {
-      // Submit via Vercel proxy rewrite (/api/hub/bugs -> Cloudflare Worker)
-      const res = await fetch("/api/hub/bugs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim() || cleanDesc.slice(0, 60),
-          description: cleanDesc,
-          gameUrl: gameUrl.trim(),
-          pageUrl: sourcePath || window.location.pathname || "/",
-          browserInfo,
-        }),
+      const res = await submitBugReport({
+        title: title.trim() || cleanDesc.slice(0, 60),
+        description: cleanDesc,
+        gameUrl: gameUrl.trim(),
+        pageUrl: sourcePath || window.location.pathname || "/",
+        browserInfo,
       });
 
       const data = await res.json().catch(() => ({}));

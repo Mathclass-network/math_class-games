@@ -16,14 +16,6 @@ export const DEFAULT_GAMES: GameItem[] = [
     badgeColor: "amber"
   },
   {
-    id: "tool-youtube-unblocked",
-    name: "YouTube Unblocked",
-    url: "/yt/index.html",
-    description: "Search and watch videos without opening youtube.com. Still in the works, so it is not available yet.",
-    tags: ["Tools", "Video", "Unblocked"],
-    disabled: true
-  },
-  {
     id: "tool-videos",
     name: "Videos",
     url: "https://videos.mathclass.uk",
@@ -43,13 +35,6 @@ export const DEFAULT_GAMES: GameItem[] = [
     url: "https://ai.mathclass.uk",
     description: "Ask questions and study with the AI helper on ai.mathclass.uk.",
     tags: ["Tools", "AI", "Study"]
-  },
-  {
-    id: "tool-yt",
-    name: "YouTube",
-    url: "https://yt.mathclass.uk",
-    description: "Search and watch YouTube videos on yt.mathclass.uk without opening youtube.com.",
-    tags: ["Tools", "Video", "Unblocked"]
   },
   {
     id: "game-retro-bowl",

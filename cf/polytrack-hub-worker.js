@@ -1,15 +1,3 @@
-const ALLOWED = [
-  "http://localhost:3002",
-  "http://127.0.0.1:3002",
-  "http://localhost:8080",
-  "http://127.0.0.1:8080",
-];
-const HUB = /^https:\/\/([a-z0-9-]+\.)?benlaunches\.icu$/;
-// The site's own mirrors and previews call the Worker directly when their host
-// has no /api/hub proxy, so chat and reactions keep saving to Cloudflare there.
-const MIRROR =
-  /^https:\/\/([a-z0-9-]+\.)*(workers\.dev|deno\.net|snapdeploy\.app|style\.dev)$/i;
-const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{2,5})?$/;
 const CHAT_IMAGE_PATH = /^\/api\/chat\/images\/([a-zA-Z0-9-]{8,64})$/;
 const CHAT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 // Chat photos are kept in D1 in fixed-size pieces: one phone photo is bigger
@@ -26,19 +14,15 @@ const PRESENCE_TTL_MS = 90 * 1000;
 const PRESENCE_MAX_SESSIONS = 20_000;
 let ready;
 
-const cors = (r) => {
-  const o = r.headers.get("Origin") || "";
-  const h = {
-    Vary: "Origin",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "content-type, authorization, x-admin-password, x-vercel-admin-verified, x-hub-internal-key",
-    "Access-Control-Max-Age": "86400",
-  };
-  if (ALLOWED.includes(o) || HUB.test(o) || MIRROR.test(o) || LOCAL.test(o)) {
-    h["Access-Control-Allow-Origin"] = o;
-  }
-  return h;
-};
+// The app calls this Worker directly from whatever domain it is deployed on,
+// so every origin is allowed. Requests carry no cookies or credentials.
+const cors = (r) => ({
+  Vary: "Origin",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "content-type, authorization, x-admin-password, x-vercel-admin-verified, x-hub-internal-key",
+  "Access-Control-Max-Age": "86400",
+});
 
 const json = (r, d, s = 200) => {
   const h = cors(r);

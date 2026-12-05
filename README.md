@@ -112,7 +112,9 @@ npx wrangler secret put VERCEL_ORIGIN   # optional, e.g. https://math-class.verc
 
 Without `VERCEL_ORIGIN` the forwarded integration routes answer with a JSON `503` instead of the page, and the app degrades to its built-in fallbacks.
 
-The site no longer has a bot challenge. Turnstile is gone from the browser, the Vercel functions and the Worker; chat and bug posts are protected only by the Worker's per-IP rate limits, and no Turnstile env vars are needed on either host.
+The browser calls `https://polytrack-hub-api.sawyerbobk563.workers.dev` directly for chat, presence, play counts, game clicks and bug reports, with `/api/hub` as a fallback. The Worker source in `cf/polytrack-hub-worker.js` allows every origin, so the app works from a custom domain without another rewrite; redeploy that Worker after changing it.
+
+The site no longer has a bot challenge. Turnstile is gone from the browser, the Vercel functions and the Worker; chat sends are limited in the browser with localStorage, bug posts still use the Worker's per-IP limit, and no Turnstile env vars are needed on either host.
 
 ## Improvement plan: retention, quality, satisfaction, ad revenue
 

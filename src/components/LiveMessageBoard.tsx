@@ -18,6 +18,7 @@ import { AdRow } from "./BidvertiserAd";
 import { formatChatText } from "@/lib/chatFormat";
 import { censorChatText, useChatBlockedWords } from "@/lib/chatBlockedWords";
 import { useOnlineCount } from "@/lib/presence";
+import { checkChatRateLimit, recordChatSend } from "@/lib/chatRateLimit";
 import { useOnScreen } from "@/lib/useOnScreen";
 import { BUG_REPORT_FORM_URL } from "@/lib/siteMeta";
 
@@ -145,11 +146,6 @@ const AD_FIRST_DELAY_MS = 45_000;
 const AD_VISIBLE_MS = 12_000;
 const AD_HIDDEN_MS = 180_000;
 
-// Client-side send throttle: one message every few seconds, capped per minute.
-const SEND_COOLDOWN_MS = 4000;
-const SEND_WINDOW_MS = 60_000;
-const SEND_WINDOW_MAX = 6;
-
 export function LiveMessageBoard({
   title = "Chat",
   onClose,
@@ -209,8 +205,6 @@ export function LiveMessageBoard({
   // When the log last arrived from the hub, so a reveal only catches up when
   // the copy on screen is actually old.
   const lastLoadedAtRef = React.useRef(0);
-  const lastSendAtRef = React.useRef(0);
-  const sendTimesRef = React.useRef<number[]>([]);
 
   const closeGifPicker = React.useCallback(() => setShowGifPicker(false), []);
   const closeEmojiPicker = React.useCallback(() => setShowEmojiPicker(false), []);
@@ -457,15 +451,9 @@ export function LiveMessageBoard({
     const cleanText = inputText.trim();
     const photo = pendingImage;
     if ((!cleanText && !photo) || sending) return;
-    const now = Date.now();
-    sendTimesRef.current = sendTimesRef.current.filter((stamp) => now - stamp < SEND_WINDOW_MS);
-    const cooldownLeft = SEND_COOLDOWN_MS - (now - lastSendAtRef.current);
-    if (lastSendAtRef.current > 0 && cooldownLeft > 0) {
-      setError(`Slow down — try again in ${Math.ceil(cooldownLeft / 1000)}s.`);
-      return;
-    }
-    if (sendTimesRef.current.length >= SEND_WINDOW_MAX) {
-      setError("Message limit reached. You can send again in a minute.");
+    const limit = checkChatRateLimit();
+    if (!limit.allowed) {
+      setError(limit.message);
       return;
     }
     setSending(true);
@@ -474,8 +462,7 @@ export function LiveMessageBoard({
       // The photo goes up first; the message then stores the hub's path for it.
       const imagePath = photo ? await uploadChatImage(photo.blob) : undefined;
       const saved = await sendMessage(nickname.trim() || "Guest", cleanText, imagePath);
-      lastSendAtRef.current = Date.now();
-      sendTimesRef.current = [...sendTimesRef.current, Date.now()];
+      recordChatSend();
       const message = toChatMessage(saved, "user");
       persistSentMessage(message);
       setMessages((current) => mergeMessages(current, [message]));

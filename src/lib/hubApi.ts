@@ -1,5 +1,9 @@
-const HUB_API = "/api/hub";
+// The hub Worker is the source of truth for chat, presence and play counts.
+// Call it directly so the app keeps working on any domain, including hosts
+// without the /api/hub rewrite.
 const WORKER_ORIGIN = "https://polytrack-hub-api.sawyerbobk563.workers.dev";
+const HUB_API = `${WORKER_ORIGIN}/api`;
+const PROXY_API = "/api/hub";
 // Matches both the Worker's own path and the same path already routed through
 // this site's /api/hub proxy, so a normalized message can still fall back to
 // the Worker when the proxy is missing on a mirror.
@@ -28,7 +32,7 @@ export function proxiedChatImageUrl(image: unknown): string | undefined {
   if (typeof image !== "string" || !image) return undefined;
   const id = chatImageId(image);
   if (!id) return /^https?:\/\//i.test(image) ? image : undefined;
-  return `${HUB_API}/chat/images/${id}`;
+  return `${PROXY_API}/chat/images/${id}`;
 }
 
 /** The Worker's own URL for a photo, retried when the site proxy is missing. */
@@ -55,31 +59,32 @@ function normalizeMessage(message: any): HubMessage {
   };
 }
 
-/**
- * The proxy answers a missing route with an empty 404, while the Worker's own
- * 404s are JSON; that tells the two apart without reading the body.
- */
-function isMissingProxyRoute(response: Response) {
-  if (response.status !== 404 && response.status !== 405) return false;
-  const type = response.headers.get("content-type") || "";
-  return !type.includes("json");
+/** A static host answers an unknown /api path with its HTML shell. */
+function isHtmlResponse(response: Response) {
+  return (response.headers.get("content-type") || "").toLowerCase().includes("text/html");
 }
 
+let directUnavailable = false;
+
 /**
- * Calls the hub API through the site's own /api/hub proxy, which keeps chat on
- * networks that block other hosts. Mirrors without that proxy (the Cloudflare
- * and Deno builds) then talk to the Worker directly, so messages still land
- * in Cloudflare instead of silently failing.
+ * Calls the hub Worker directly so the app works on any domain. The same-origin
+ * /api/hub proxy stays as a fallback for networks that block workers.dev or
+ * deployments that have not picked up the Worker's any-origin CORS headers.
  */
 async function hubRequest(path: string, init: RequestInit = {}): Promise<Response> {
-  let response: Response | null = null;
-  try {
-    response = await fetch(`${HUB_API}${path}`, init);
-  } catch {
-    response = null;
+  if (!directUnavailable) {
+    try {
+      const response = await fetch(`${HUB_API}${path}`, init);
+      // A static host can answer an unknown /api path with index.html; only a
+      // non-HTML response is a real hub answer.
+      if (!isHtmlResponse(response)) return response;
+      directUnavailable = true;
+    } catch {
+      // Retry every later call through the proxy rather than failing each time.
+      directUnavailable = true;
+    }
   }
-  if (response && !isMissingProxyRoute(response)) return response;
-  return fetch(`${WORKER_ORIGIN}/api${path}`, init);
+  return fetch(`${PROXY_API}${path}`, init);
 }
 
 export interface HubMessage {
@@ -160,6 +165,23 @@ export async function claimChatName(name: string): Promise<ClaimResult> {
     taken: response.status === 409,
     error: data.error || (response.status === 409 ? "That name is already taken. Pick a new one." : "Couldn't check that name. Try again."),
   };
+}
+
+export interface BugReportPayload {
+  title: string;
+  description: string;
+  gameUrl: string;
+  pageUrl: string;
+  browserInfo: string;
+}
+
+/** Posts a bug report; the modal handles validation and rate-limit responses. */
+export async function submitBugReport(payload: BugReportPayload): Promise<Response> {
+  return hubRequest(`/bugs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function sendMessage(author: string, text: string, image?: string): Promise<HubMessage> {

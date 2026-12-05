@@ -1310,9 +1310,6 @@ export function App() {
             <a href="mailto:hello@base31.org" className={`transition-colors ${footerIsLight ? "text-black/70 hover:text-black" : "hover:text-zinc-200"}`}>
               hello@base31.org
             </a>
-            <a href="/terms" className={`transition-colors ${footerIsLight ? "text-black/70 hover:text-black" : "hover:text-zinc-200"}`}>
-              Terms of Service
-            </a>
           </nav>
         </footer>}
       </div>

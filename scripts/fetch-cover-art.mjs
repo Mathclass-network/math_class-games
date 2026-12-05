@@ -14,7 +14,7 @@
 //   COVER_SCREENSHOT_ORIGIN=https://your-fork.example node scripts/fetch-cover-art.mjs
 //
 // COVER_SCREENSHOT_ORIGIN is only used for pages this repo serves itself
-// (/games/*, /yt/*); off-site games are captured at their own URL.
+// (/games/*); off-site games are captured at their own URL.
 
 import fs from "node:fs";
 import path from "node:path";
