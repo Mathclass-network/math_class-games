@@ -281,6 +281,15 @@ export default {
     if (pathname.startsWith("/api/proxy/ads/")) return proxyAdScript(request, pathname);
     if (pathname.startsWith("/api/proxy/og/") || pathname.startsWith("/api/proxy/ogc/") || pathname.startsWith("/api/proxy/gh/") || pathname.startsWith("/api/proxy/raw/") || pathname.startsWith("/api/proxy/jsd/") || pathname.startsWith("/api/proxy/skc/") || pathname.startsWith("/api/proxy/skb/") || pathname.startsWith("/api/proxy/gs/")) return proxyExternalGame(request, pathname);
 
+    // A removed API route must answer 404, not the SPA: a JSON client cannot
+    // parse index.html.
+    if (pathname.startsWith("/api/")) {
+      return new Response(JSON.stringify({ ok: false, error: "Not found" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+
     return htmlAsset(request, env);
   },
 };

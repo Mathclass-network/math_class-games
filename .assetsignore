@@ -2,6 +2,7 @@
 .git/
 node_modules/
 .github/
+.wrangler/
 
 # The Worker serves the built static output, not development sources/tooling.
 src/

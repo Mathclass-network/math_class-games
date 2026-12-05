@@ -57,10 +57,6 @@ Exact contents (defaults are the current live values; change nothing here):
       "poly2.benlaunches.icu": "Bidvertiser2108105",
       "games.mathclass.uk": "Bidvertiser2109175"
     }
-  },
-  "turnstile": {
-    "siteKey": "0x4AAAAAAGD_UD2iO_H1KdGs",
-    "allowedHostnames": ["games.mathclass.uk"]
   }
 }
 ```
@@ -129,7 +125,6 @@ ads, `unpkg.com`, `gstatic`, etc.) exactly as they are.
 | `worker.js` | 3 | `HUB_ORIGIN = "https://polytrack-hub-api.sawyerbobk563.workers.dev"` | `config.hub.apiBase` |
 | `worker.js` | 24–27 | `GAME_ORIGINS.sl/sls/bl` | `config.mirrors.*` |
 | `worker.js` | 58–60 | `VERIFICATION_HOSTS` | `config.ads.verification` |
-| `api/editor-picks.js` | 6 | same | same |
 | `src/lib/hubApi.ts` | 5 | `WORKER_ORIGIN` fallback | `instanceConfig.hub.apiBase` |
 | `src/lib/checkoutApi.ts` | 2 | same | same |
 | `src/lib/chatImageUrl.test.ts` | 5 | test constant | import from config so the test cannot drift |
@@ -142,7 +137,7 @@ ads, `unpkg.com`, `gstatic`, etc.) exactly as they are.
 | `src/App.tsx`, `SettingsModal.tsx`, `BugReportModal.tsx` | mailto links | `games@mathclass.uk` | `instanceConfig.site.supportEmail` |
 | `src/components/SettingsModal.tsx` | 99–102 | health-check host list | keep the list, but build the first two entries from config |
 | `scripts/check-games.mjs` | 34 | `https://games.mathclass.uk` default | `config.network.games` |
-| `wrangler.jsonc` | vars | `TURNSTILE_ALLOWED_HOSTNAMES`, `TURNSTILE_SITE_KEY` | leave the file valid, but document that a fork changes these two lines (Wrangler cannot read the JSON at deploy time; say so in a comment). |
+| `wrangler.jsonc` | `name` | `mathclassgames` | a fork changes the Worker name; there are no integration vars to configure any more. |
 
 `catalog.json` and `api/_catalog.json` contain absolute URLs (`https://videos.mathclass.uk`,
 `https://chat.mathclass.uk`, `https://hexgl.poly2.benlaunches.icu`, `https://cutthe.benlaunches.icu`,
