@@ -203,7 +203,9 @@ export function LiveMessageBoard({
     if (adDismissTimerRef.current) window.clearTimeout(adDismissTimerRef.current);
     adDismissTimerRef.current = window.setTimeout(() => setAdVisible(true), 30_000);
   }, []);
-  const pendingScrollAdjustRef = React.useRef(0);
+  // The message the reader is looking at, captured just before an older page is
+  // inserted above it, so it can be put back on the same pixel afterwards.
+  const pendingAnchorRef = React.useRef<{ node: HTMLElement | null; offset: number; height: number } | null>(null);
   // When the log last arrived from the hub, so a reveal only catches up when
   // the copy on screen is actually old.
   const lastLoadedAtRef = React.useRef(0);
@@ -252,12 +254,21 @@ export function LiveMessageBoard({
     }
   }, []);
 
-  // Pulls in the previous page, remembering the height so the message the
-  // reader is looking at stays put while the older ones appear above it.
+  // Pulls in the previous page, remembering the message on screen so it stays
+  // exactly where it was while the older ones appear above it.
   const loadOlderMessages = React.useCallback(() => {
     const container = scrollContainerRef.current;
     if (!container || visibleCount >= messages.length) return;
-    pendingScrollAdjustRef.current = container.scrollHeight;
+    // One page per render: a burst of scroll events must not stack pages.
+    if (pendingAnchorRef.current) return;
+    const anchor = container.querySelector<HTMLElement>("[data-chat-message-id]");
+    pendingAnchorRef.current = {
+      node: anchor,
+      offset: anchor
+        ? anchor.getBoundingClientRect().top - container.getBoundingClientRect().top
+        : 0,
+      height: container.scrollHeight,
+    };
     setVisibleCount((count) => count + OLDER_PAGE_SIZE);
   }, [messages.length, visibleCount]);
 
@@ -347,14 +358,16 @@ export function LiveMessageBoard({
   const initialPinDoneRef = React.useRef(false);
   const pinToLatestOnLoad = React.useCallback(() => {
     const container = scrollContainerRef.current;
-    if (initialPinDoneRef.current || loading || !container) return;
+    if (initialPinDoneRef.current || !container) return;
     // Nothing to pin while the panel is hidden: wait for its first layout.
     if (container.scrollHeight <= container.clientHeight) return;
     initialPinDoneRef.current = true;
+    // An instant jump, not a glide: the newest message is on screen from the
+    // first frame, with no animation the browser can interrupt.
     container.scrollTop = container.scrollHeight;
     setIsScrolledUp(false);
     setUnreadCount(0);
-  }, [loading]);
+  }, []);
 
   React.useLayoutEffect(() => {
     pinToLatestOnLoad();
@@ -517,13 +530,20 @@ export function LiveMessageBoard({
     [messages, visibleCount]
   );
 
-  // Keep the reader's place when older messages are prepended.
+  // Keep the reader's place when older messages are prepended: the captured
+  // message goes back to the same offset in one instant jump.
   React.useLayoutEffect(() => {
     const container = scrollContainerRef.current;
-    const previousHeight = pendingScrollAdjustRef.current;
-    if (!container || !previousHeight) return;
-    pendingScrollAdjustRef.current = 0;
-    container.scrollTop += container.scrollHeight - previousHeight;
+    const pending = pendingAnchorRef.current;
+    pendingAnchorRef.current = null;
+    if (!container || !pending) return;
+    if (pending.node?.isConnected) {
+      const offset =
+        pending.node.getBoundingClientRect().top - container.getBoundingClientRect().top;
+      container.scrollTop += offset - pending.offset;
+      return;
+    }
+    container.scrollTop += container.scrollHeight - pending.height;
   }, [visibleCount]);
 
   const remainingChars = 280 - inputText.length;
@@ -609,9 +629,12 @@ export function LiveMessageBoard({
           aria-relevant="additions"
           aria-label="Chat messages"
           tabIndex={0}
-          className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-3 scroll-smooth focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.15)_transparent]"
+          className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-3 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.15)_transparent]"
           style={{
             WebkitOverflowScrolling: "touch",
+            // The scroll position is corrected by hand when a page is
+            // prepended; native anchoring would apply the shift a second time.
+            overflowAnchor: "none",
           }}
         >
           {messages.length === 0 && !loading && !error && (
@@ -650,6 +673,7 @@ export function LiveMessageBoard({
             return (
               <div
                 key={message.id}
+                data-chat-message-id={message.id}
                 className={`group flex flex-col transition-opacity duration-150 ease-out ${
                   isUser ? "items-end" : "items-start"
                 }`}

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, SlidersHorizontal, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ShieldCheck, WifiOff, ChevronLeft, ChevronRight, ChevronDown, Film, MessageCircle, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost } from "lucide-react";
+import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, SlidersHorizontal, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ShieldCheck, WifiOff, ChevronLeft, ChevronRight, Film, MessageCircle, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost } from "lucide-react";
 import { loadBuggyGameIds, onBuggyGamesChange } from "@/lib/buggyGames";
 import { loadVerifiedGameIds, onVerifiedGamesChange } from "@/lib/verifiedGames";
 import { loadNotMobileGameIds, onNotMobileGamesChange } from "@/lib/notMobileGames";
@@ -99,7 +99,8 @@ export const CATEGORY_FILTERS = [
 // thick, and both rows scroll sideways together so the shelf stays one
 // horizontal gesture.
 const SHELF_GAME_LIMIT = 24;
-// Load more appends this many cards to a shelf, and this many to the full grid.
+// Sideways scrolling into a shelf's edge appends this many cards, and the full
+// grid appends its own page as the reader nears the end of the rendered cards.
 const SHELF_LOAD_MORE_STEP = 24;
 const ALL_GAMES_PAGE_SIZE = 60;
 // Three BidVertiser fills share the one ad line at the top of the catalog.
@@ -321,8 +322,8 @@ function GameRail({
 }) {
   const scrollerRef = React.useRef<HTMLDivElement>(null);
   const [edges, setEdges] = React.useState({ left: false, right: false });
-  // A shelf starts with one screenful of cards; Load more appends another
-  // batch to the same row without leaving the home page.
+  // A shelf starts with one screenful of cards; reaching its far edge appends
+  // another batch to the same row without leaving the home page.
   const [visible, setVisible] = React.useState(SHELF_GAME_LIMIT);
   const visibleGames = games.slice(0, visible);
 
@@ -454,23 +455,6 @@ function GameRail({
           </>
         )}
       </div>
-
-      {games.length > visible && (
-        <div className="-mt-1 flex justify-center sm:justify-start">
-          <button
-            type="button"
-            onClick={() => setVisible((count) => count + SHELF_LOAD_MORE_STEP)}
-            aria-label={`Load ${Math.min(SHELF_LOAD_MORE_STEP, games.length - visible)} more ${title} games`}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11px] font-semibold text-zinc-300 transition-colors hover:border-white/15 hover:bg-white/[0.07] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
-            Load more
-            <span className="font-mono text-[10px] font-normal tabular-nums text-zinc-500">
-              {games.length - visible} left
-            </span>
-          </button>
-        </div>
-      )}
     </section>
   );
 }
@@ -1536,6 +1520,8 @@ export function GameCatalog({
 
   const catalogScrollRef = React.useRef<HTMLDivElement>(null);
   const allGamesSectionRef = React.useRef<HTMLElement>(null);
+  // Sits at the end of the rendered grid and pulls in the next page on its own.
+  const allGamesSentinelRef = React.useRef<HTMLDivElement>(null);
   const savedCatalogScrollRef = React.useRef(0);
   const catalogScrollTouchedRef = React.useRef(false);
 
@@ -2203,6 +2189,30 @@ export function GameCatalog({
     setAllGamesLimit(ALL_GAMES_PAGE_SIZE);
   }, [searchQuery, selectedCategory]);
 
+  // The full grid pages itself in as the reader reaches the end, so there is no
+  // Load more button to press.
+  React.useEffect(() => {
+    if (sortedPlayableGames.length <= allGamesLimit) return;
+    const root = catalogScrollRef.current;
+    const target = allGamesSentinelRef.current;
+    if (!root || !target) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setAllGamesLimit(sortedPlayableGames.length);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setAllGamesLimit((limit) =>
+          limit < sortedPlayableGames.length ? limit + ALL_GAMES_PAGE_SIZE : limit
+        );
+      },
+      { root, rootMargin: "0px 0px 600px 0px" }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [allGamesLimit, sortedPlayableGames.length, showAllGames, isFiltered]);
+
   React.useEffect(() => {
     // Swapping the tall shelves for the grid must not leave the reader scrolled
     // past the start of that grid.
@@ -2746,20 +2756,10 @@ export function GameCatalog({
                 </React.Fragment>
               ))}
               </div>
+              {/* The grid pages itself in: this sentinel asks for the next
+                  batch as the reader reaches the end of the rendered cards. */}
               {sortedPlayableGames.length > allGamesLimit && (
-                <div className="flex justify-center pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setAllGamesLimit((limit) => limit + ALL_GAMES_PAGE_SIZE)}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
-                    Load more games
-                    <span className="font-mono text-[10px] font-normal tabular-nums text-zinc-500">
-                      {sortedPlayableGames.length - allGamesLimit} left
-                    </span>
-                  </button>
-                </div>
+                <div ref={allGamesSentinelRef} aria-hidden="true" className="h-px w-full" />
               )}
             </section>
           )}

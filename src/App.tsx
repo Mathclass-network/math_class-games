@@ -1091,16 +1091,6 @@ export function App() {
               <ShareButton />
               <button
                 type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent(RANDOM_GAME_EVENT))}
-                title="Random game"
-                aria-label="Random game"
-                style={ICON_BUTTON_STYLE}
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-[0.98] sm:h-9 sm:w-9"
-              >
-                <Shuffle aria-hidden="true" className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
                 data-tour-target="settings"
                 onClick={() => openSettings()}
                 title="Settings & Site Lock"
@@ -1113,16 +1103,6 @@ export function App() {
                 <Settings aria-hidden="true" className="h-4 w-4" />
               </button>
               <PanicButton />
-              <button
-                type="button"
-                onClick={() => openBugReport()}
-                title="Report a bug"
-                aria-label="Report a bug"
-                style={ICON_BUTTON_STYLE}
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-[0.98] sm:h-9 sm:w-9"
-              >
-                <Bug aria-hidden="true" className="h-4 w-4" />
-              </button>
             </div>
           </div>
         </header>
