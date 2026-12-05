@@ -1,6 +1,6 @@
-// The chat emoji picker's data. The browser asks this site's /api/emojis route,
-// which serves a normalised copy of the free gemoji list, so a network that
-// blocks GitHub still gets emojis to search.
+// The chat emoji picker's data. The browser asks for this site's static
+// /emojis.json, built from the free gemoji list by scripts/build-emojis.mjs, so
+// a network that blocks GitHub still gets emojis to search.
 
 export interface ChatEmoji {
   emoji: string;
@@ -16,7 +16,7 @@ let pending: Promise<ChatEmoji[]> | null = null;
 export function loadChatEmojis(): Promise<ChatEmoji[]> {
   if (cache) return Promise.resolve(cache);
   if (!pending) {
-    pending = fetch("/api/emojis", { headers: { Accept: "application/json" } })
+    pending = fetch("/emojis.json", { headers: { Accept: "application/json" } })
       .then(async (response) => {
         const data = await response.json().catch(() => null);
         if (!response.ok || !data?.ok || !Array.isArray(data.emojis)) {

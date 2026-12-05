@@ -8,7 +8,7 @@ const MAX_RESULTS = 360;
 
 /**
  * A drop-up emoji picker for the chat composer. The list comes from this site's
- * /api/emojis route, then search filters names, categories and aliases locally
+ * static /emojis.json, then search filters names, categories and aliases locally
  * so results appear as fast as the visitor types. Picking an emoji inserts it
  * into the draft and leaves the picker open for the next one.
  */

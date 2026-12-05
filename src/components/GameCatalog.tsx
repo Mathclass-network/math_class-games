@@ -18,7 +18,6 @@ import { finalizePlaySession, noteGamePlayed } from "@/lib/playStats";
 import { formatPlays, totalPlays } from "@/lib/playCounts";
 import { loadGameCardLayout, onGameCardLayoutChange, type GameCardLayout } from "@/lib/gameCardLayout";
 import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
-import { loadEditorPicks, onEditorPicksChange, fetchEditorPicks } from "@/lib/editorPicks";
 import { GameCoverArt } from "./GameCoverArt";
 import { AdRow, BidvertiserAd } from "./BidvertiserAd";
 import { GameLaunchAd } from "./GameLaunchAd";
@@ -1376,22 +1375,9 @@ export function GameCatalog({
     return onVerifiedGamesChange((updated) => setVerifiedIds(updated));
   }, []);
 
-  // Editor's picks come from the admin-managed list once one has been saved;
-  // until then the catalog's own editorsPick fields decide.
-  const [editorPickIds, setEditorPickIds] = React.useState<Set<string> | null>(loadEditorPicks);
-
-  React.useEffect(() => {
-    return onEditorPicksChange((updated) => setEditorPickIds(updated));
-  }, []);
-
-  React.useEffect(() => {
-    fetchEditorPicks().catch(() => {});
-  }, []);
-
-  const isEditorPick = React.useCallback(
-    (game: GameItem) => (editorPickIds ? editorPickIds.has(game.id) : !!game.editorsPick),
-    [editorPickIds]
-  );
+  // Editor's picks are the catalog's own editorsPick flags; there is no
+  // separate admin-managed list any more.
+  const isEditorPick = React.useCallback((game: GameItem) => !!game.editorsPick, []);
 
   const [notMobileIds, setNotMobileIds] = React.useState<Set<string>>(loadNotMobileGameIds);
 

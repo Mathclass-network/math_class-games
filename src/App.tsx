@@ -15,7 +15,6 @@ import { SiteLock } from "./components/SiteLock";
 import { BugReportModal } from "./components/BugReportModal";
 import { ReferralNudgeToast } from "./components/ReferralNudgeToast";
 import { useTour } from "./lib/useTour";
-import { BotChallengeGate } from "./components/BotChallengeGate";
 import { GlassReveal21st } from "./components/ui/liquid-glass-logo-reveal";
 import {
   Bug,
@@ -65,7 +64,6 @@ import { maybeNotifyNewGames, notifySiteUpdate } from "./lib/gameNotifications";
 import { canInstall, isInstalled, onInstallAvailabilityChange, promptInstall } from "./lib/pwaInstall";
 import { finalizePlaySession, startPlayStatsClock } from "./lib/playStats";
 import { loadStreak, recordVisit, subscribeStreak, type StreakData } from "./lib/streak";
-import { hasPassedBotChallenge, startStartupBotCheck } from "./lib/botDetection";
 import { loadCatalog } from "./lib/catalog";
 import { useDialogFocus } from "./lib/dialogFocus";
 import {
@@ -515,23 +513,6 @@ export function App() {
     setTabCloakSettings(settings);
   };
 
-  // The on-device bot check starts while the glass reveal plays; a suspicious
-  // result waits behind the reveal and raises the Cloudflare check only after
-  // the loading screen is gone.
-  const [botChallengePending, setBotChallengePending] = React.useState(false);
-
-  React.useEffect(() => {
-    let cancelled = false;
-    startStartupBotCheck().then((result) => {
-      if (!cancelled && result.suspected && !hasPassedBotChallenge()) {
-        setBotChallengePending(true);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const [siteLockEnabled, setSiteLockEnabled] = React.useState(() => {
     return localStorage.getItem("polytrack_site_lock_enabled") === "true";
   });
@@ -568,7 +549,7 @@ export function App() {
 
   // Show the walkthrough once, after the intro reveal and any gate has cleared.
   React.useEffect(() => {
-    if (isLocked || showLoadReveal || botChallengePending || settingsOpen || onboarding.seen()) return;
+    if (isLocked || showLoadReveal || settingsOpen || onboarding.seen()) return;
     const timer = window.setTimeout(() => {
       // Expand the side rail so its labels are readable while it is highlighted.
       // Phones have no rail step and touch screens must not be left open, so
@@ -577,7 +558,7 @@ export function App() {
       onboarding.start();
     }, 1600);
     return () => window.clearTimeout(timer);
-  }, [isLocked, showLoadReveal, botChallengePending, settingsOpen, onboarding.seen, onboarding.start, isPhoneViewport]);
+  }, [isLocked, showLoadReveal, settingsOpen, onboarding.seen, onboarding.start, isPhoneViewport]);
 
   // Remember whether the nav options are open or closed between visits.
   const bugReturnUrlRef = React.useRef("/");
@@ -936,9 +917,6 @@ export function App() {
     >
       {loadingRevealEnabled && showLoadReveal && <GlassReveal21st onComplete={() => setShowLoadReveal(false)} />}
       {isLocked && <SiteLock onUnlock={() => setIsUnlocked(true)} />}
-      {botChallengePending && !showLoadReveal && (
-        <BotChallengeGate onVerified={() => setBotChallengePending(false)} />
-      )}
 
       <div
         className="flex h-full min-h-0 w-full flex-col overflow-hidden"

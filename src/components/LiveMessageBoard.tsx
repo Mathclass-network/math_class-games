@@ -14,8 +14,6 @@ import {
 } from "@/lib/hubApi";
 import { CHAT_IMAGE_ACCEPT, prepareChatImage } from "@/lib/chatImages";
 import { notifyNewChatMessage } from "@/lib/chatNotifications";
-import { isChatVerified } from "@/lib/turnstile";
-import { TurnstileGate } from "./TurnstileGate";
 import { GifPicker } from "./GifPicker";
 import { EmojiPicker } from "./EmojiPicker";
 import { AdRow } from "./BidvertiserAd";
@@ -242,7 +240,6 @@ export function LiveMessageBoard({
   const reactionWritesRef = React.useRef<Map<string, Promise<void>>>(new Map());
   const lastReactionsAtRef = React.useRef(0);
   const [visibleCount, setVisibleCount] = React.useState(INITIAL_VISIBLE_MESSAGES);
-  const [chatVerified, setChatVerified] = React.useState(isChatVerified);
   // Mounted on the first showing and kept mounted: the tag loads exactly once.
   const [adMounted, setAdMounted] = React.useState(false);
   const [adVisible, setAdVisible] = React.useState(false);
@@ -262,7 +259,6 @@ export function LiveMessageBoard({
   const lastSendAtRef = React.useRef(0);
   const sendTimesRef = React.useRef<number[]>([]);
 
-  const handleChatVerified = React.useCallback(() => setChatVerified(true), []);
   const closeGifPicker = React.useCallback(() => setShowGifPicker(false), []);
   const closeEmojiPicker = React.useCallback(() => setShowEmojiPicker(false), []);
 
@@ -519,10 +515,6 @@ export function LiveMessageBoard({
     const cleanText = inputText.trim();
     const photo = pendingImage;
     if ((!cleanText && !photo) || sending) return;
-    if (!chatVerified) {
-      setError("Verify you're human before sending messages.");
-      return;
-    }
     const now = Date.now();
     sendTimesRef.current = sendTimesRef.current.filter((stamp) => now - stamp < SEND_WINDOW_MS);
     const cooldownLeft = SEND_COOLDOWN_MS - (now - lastSendAtRef.current);
@@ -909,8 +901,6 @@ export function LiveMessageBoard({
         </div>
       )}
 
-      {!chatVerified && <TurnstileGate onVerified={handleChatVerified} />}
-
       {showAds && adMounted && (
         <div
           aria-label="Sponsored"
@@ -949,7 +939,7 @@ export function LiveMessageBoard({
             setShowEmojiPicker(false);
             setShowGifPicker((open) => !open);
           }}
-          disabled={!chatVerified || sending}
+          disabled={sending}
           aria-label="Search GIFs"
           aria-expanded={showGifPicker}
           title="Send a GIF"
@@ -968,7 +958,7 @@ export function LiveMessageBoard({
             setShowGifPicker(false);
             setShowEmojiPicker((open) => !open);
           }}
-          disabled={!chatVerified || sending}
+          disabled={sending}
           aria-label="Insert an emoji"
           aria-expanded={showEmojiPicker}
           title="Add an emoji"
@@ -1102,9 +1092,7 @@ export function LiveMessageBoard({
                 void handleSendMessage();
               }
             }}
-            placeholder={
-              !chatVerified ? "Verify you're human to chat…" : pendingImage ? "Add a caption" : "Message"
-            }
+            placeholder={pendingImage ? "Add a caption" : "Message"}
             maxLength={280}
             enterKeyHint="send"
             autoComplete="off"
@@ -1136,7 +1124,7 @@ export function LiveMessageBoard({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          disabled={!chatVerified || sending || preparingImage}
+          disabled={sending || preparingImage}
           aria-label="Send a photo"
           title="Send a photo"
           style={{ borderRadius: 8 }}
@@ -1151,8 +1139,8 @@ export function LiveMessageBoard({
 
         <button
           type="submit"
-          disabled={(!inputText.trim() && !pendingImage) || sending || !chatVerified}
-          aria-label={sending ? "Sending message" : chatVerified ? "Send message" : "Verify to send messages"}
+          disabled={(!inputText.trim() && !pendingImage) || sending}
+          aria-label={sending ? "Sending message" : "Send message"}
           style={{
             borderRadius: 8,
           }}

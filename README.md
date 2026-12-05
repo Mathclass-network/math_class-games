@@ -80,9 +80,9 @@ The Worker answers the routes that would otherwise only exist as Vercel function
 | --- | --- |
 | `/api/hub/*` | the D1 hub Worker (`polytrack-hub-api`) |
 | `/api/admin` | bug reports and badge changes, gated by `ADMIN_PASSWORD` |
-| `/api/turnstile` | its own Vercel function: Cloudflare Turnstile site key and siteverify |
 | `/api/avatar` | DiceBear proxy with an offline SVG fallback |
-| `/api/editor-picks`, `/api/gifs`, `/api/media/gifs` | forwarded to `VERCEL_ORIGIN`, which owns those integrations' keys |
+| `/api/gifs`, `/api/media/gifs` | forwarded to `VERCEL_ORIGIN`, which owns the GIPHY key |
+| `/emojis.json` | the chat picker's emoji list, a static file built with `npm run build:emojis` |
 | `/api/bidvertiser`, `/adserv/*`, `/imasdk/*` | served by `worker-api.js` on the Worker itself, so ad requests stay same-origin and do not need `VERCEL_ORIGIN` |
 | `/api/media/gif`, `/api/media/ftg` | forwarded to `VERCEL_ORIGIN`: GIPHY pictures and sandboxed FreeToGame game pages, so blocked media and publisher hosts still load |
 | `/api/cover`, `/api/version`, `/api/mp/*`, `/api/proxy/og*` | `worker.js` |
@@ -91,13 +91,12 @@ Set these on the Worker before the Cloudflare mirror can use them:
 
 ```bash
 npx wrangler secret put ADMIN_PASSWORD
-npx wrangler secret put TURNSTILE_SECRET_KEY
 npx wrangler secret put VERCEL_ORIGIN   # optional, e.g. https://math-class.vercel.app
 ```
 
-`TURNSTILE_SITE_KEY` and `TURNSTILE_ALLOWED_HOSTNAMES` are public and live in `wrangler.jsonc`. Without `VERCEL_ORIGIN` the forwarded integration routes answer with a JSON `503` instead of the page, and the app degrades to its built-in fallbacks.
+Without `VERCEL_ORIGIN` the forwarded integration routes answer with a JSON `503` instead of the page, and the app degrades to its built-in fallbacks.
 
-On Vercel, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are the only integrations the browser still needs: chat posts and the startup bot check verify against `/api/turnstile`, which is its own function. The newsletter signup, share-by-email and uptime endpoints are gone, so their env vars (`EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY`, `UPTIMEROBOT_API_KEY`) and the Worker's newsletter route are no longer used by this site.
+The site no longer has a bot challenge. Turnstile is gone from the browser, the Vercel functions and the Worker; chat and bug posts are protected only by the Worker's per-IP rate limits, and no Turnstile env vars are needed on either host.
 
 ## Improvement plan: retention, quality, satisfaction, ad revenue
 

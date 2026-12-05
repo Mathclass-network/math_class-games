@@ -9,10 +9,8 @@
 //   /api/flags (GET/POST), /api/games/flags
 //   /api/admin                          bug admin + badge changes
 //   /api/submissions, /api/hub/submit-game
-//   /api/turnstile                      Cloudflare Turnstile siteverify
 //   /api/avatar                         DiceBear proxy with an SVG fallback
-//   /api/editor-picks, /api/share-email, /api/uptime, /api/gifs,
-//   /api/media/gifs                     proxied to the Vercel deployment, which
+//   /api/gifs, /api/media/gifs          proxied to the Vercel deployment, which
 //                                       owns those integrations' keys
 //   /api/bidvertiser, /adserv/*,
 //   /imasdk/*                           served here, so the ad chain stays
@@ -23,18 +21,11 @@
 //   HUB_INTERNAL_KEY           optional, the same value as on the
 //                              polytrack-hub-api Worker, so the hub trusts
 //                              admin requests this Worker already checked
-//   TURNSTILE_SITE_KEY         public, also in wrangler.jsonc vars
-//   TURNSTILE_SECRET_KEY       secret, `wrangler secret put`
-//   TURNSTILE_ALLOWED_HOSTNAMES  comma separated, optional
 //   VERCEL_ORIGIN              optional, the Vercel deployment serving api/
 const HUB_ORIGIN = "https://polytrack-hub-api.sawyerbobk563.workers.dev";
-const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const SUBMISSION_PREFIX = "__POLYTRACK_GAME_SUBMISSION__";
 const MAX_RESULTS = 120;
 const VERCEL_ROUTES = new Set([
-  "/api/editor-picks",
-  "/api/share-email",
-  "/api/uptime",
   "/api/gifs",
   "/api/media/gifs",
   "/api/media/gif",
@@ -192,66 +183,6 @@ async function avatar(url) {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><rect width="100" height="100" rx="50" fill="${bg}"/><text x="50" y="63" font-size="44" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">${initial}</text></svg>`,
     { status: 200, headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=3600" } },
   );
-}
-
-const attempts = new Map();
-
-async function turnstile(request, env) {
-  if (request.method === "GET") {
-    if (!env.TURNSTILE_SITE_KEY) return fail("Turnstile is not configured", 503);
-    return json({ siteKey: env.TURNSTILE_SITE_KEY });
-  }
-  if (request.method !== "POST") return fail("Method not allowed", 405);
-  if (!env.TURNSTILE_SECRET_KEY) return json({ verified: false, error: "Turnstile is not configured" }, 503);
-
-  const payload = parse(await request.text());
-  const token = typeof payload.token === "string" ? payload.token.slice(0, 2048) : "";
-  if (!token) return json({ verified: false, error: "Missing verification token" }, 400);
-
-  const ip = request.headers.get("cf-connecting-ip") || "";
-  if (ip) {
-    const now = Date.now();
-    const recent = (attempts.get(ip) || []).filter((stamp) => now - stamp < 60_000);
-    recent.push(now);
-    attempts.set(ip, recent);
-    if (attempts.size > 5000) attempts.clear();
-    if (recent.length > 15) return json({ verified: false, error: "Too many verification attempts. Try again in a minute." }, 429);
-  }
-
-  const params = new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token });
-  if (ip) params.set("remoteip", ip);
-
-  try {
-    const response = await fetch(SITEVERIFY_URL, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: params.toString(),
-    });
-    const data = await response.json().catch(() => ({}));
-    const expectedAction = typeof payload.action === "string" ? payload.action : "";
-    const allowedHostnames = String(env.TURNSTILE_ALLOWED_HOSTNAMES || "")
-      .split(",")
-      .map((hostname) => hostname.trim().toLowerCase())
-      .filter(Boolean);
-    const actionMatches = !expectedAction || data.action === expectedAction;
-    const hostnameMatches =
-      allowedHostnames.length === 0 ||
-      (typeof data.hostname === "string" && allowedHostnames.includes(data.hostname.toLowerCase()));
-    const verified = data.success === true && actionMatches && hostnameMatches;
-    return json(
-      {
-        verified,
-        errors: [
-          ...(Array.isArray(data["error-codes"]) ? data["error-codes"] : []),
-          ...(actionMatches ? [] : ["action-mismatch"]),
-          ...(hostnameMatches ? [] : ["hostname-mismatch"]),
-        ],
-      },
-      verified ? 200 : 403,
-    );
-  } catch {
-    return json({ verified: false, error: "Verification service unavailable" }, 502);
-  }
 }
 
 async function flags(request, env, method) {
@@ -781,8 +712,6 @@ export async function handleSiteApi(request, url, env) {
   }
 
   switch (path) {
-    case "/api/turnstile":
-      return turnstile(request, env);
     case "/api/admin":
       return admin(request, env);
     case "/api/newsletter/subscribe":
