@@ -53,8 +53,7 @@ import {
   Zap,
 } from "lucide-react";
 import { applyTabCloak, loadTabCloakSettings, saveTabCloakSettings, type TabCloakSettings } from "./lib/tabCloak";
-import { LAST_UPDATED_ISO } from "./lib/lastUpdated";
-import { BUG_REPORT_FORM_URL, loadSiteMeta, type SiteMeta } from "./lib/siteMeta";
+import { BUG_REPORT_FORM_URL } from "./lib/siteMeta";
 import { maybeNotifyNewGames, notifySiteUpdate } from "./lib/gameNotifications";
 import { canInstall, isInstalled, onInstallAvailabilityChange, promptInstall } from "./lib/pwaInstall";
 import { finalizePlaySession, startPlayStatsClock } from "./lib/playStats";
@@ -435,19 +434,6 @@ export function App() {
       window.removeEventListener("pageshow", handlePageShow);
     };
   }, []);
-
-  // The hub always uses the dark default background, so the footer keeps its
-  // light ink.
-  const footerIsLight = false;
-  // Footer credit lines from the build stamp.
-  const [siteMeta] = React.useState<SiteMeta>(loadSiteMeta);
-  const footerChipStyle: React.CSSProperties = footerIsLight
-    ? {
-        borderRadius: 999,
-        background: "rgba(0, 0, 0, 0.06)",
-        boxShadow: "inset 0 0 0 1px rgba(0, 0, 0, 0.08)",
-      }
-    : CHIP_STYLE;
 
   const [tabCloakSettings, setTabCloakSettings] = React.useState<TabCloakSettings>(loadTabCloakSettings);
 
@@ -1245,44 +1231,6 @@ export function App() {
             )}
           </div>
         </nav>
-
-        {/* Bottom Footer with Bug Report. */}
-        <footer className={`shrink-0 px-2.5 pt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-1.5 ${footerIsLight ? "text-[11px] text-black/70" : "text-[11px] text-zinc-500"}`}>
-          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-2.5">
-            <span className={`hidden font-medium sm:inline ${footerIsLight ? "text-black/85" : "text-zinc-400"}`}>
-              Built by {siteMeta.builtBy}
-            </span>
-            <span
-              className={`hidden sm:inline ${footerIsLight ? "text-black/60" : "text-zinc-500"}`}
-              title={`Build ${LAST_UPDATED_ISO}`}
-            >
-              Updated {siteMeta.updatedAt}
-            </span>
-            <div className="hidden items-center gap-1.5 sm:flex">
-              <button
-                type="button"
-                data-hint-target="bug-report"
-                onClick={() => openBugReport()}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                  footerIsLight ? "text-black/80 hover:text-black hover:bg-black/[0.07]" : "text-zinc-300 hover:text-white hover:bg-white/[0.08]"
-                }`}
-                style={footerChipStyle}
-                title="Report a broken game or bug"
-              >
-                <Bug aria-hidden="true" className="w-3.5 h-3.5 text-amber-400" />
-                <span>Report Bug</span>
-              </button>
-            </div>
-          </div>
-          <nav aria-label="Footer" className="hidden sm:flex flex-wrap items-center gap-x-4 gap-y-1">
-            <a href="mailto:games@mathclass.uk?subject=math_games%20support" className={`transition-colors ${footerIsLight ? "text-black/70 hover:text-black" : "hover:text-zinc-200"}`}>
-              games@mathclass.uk
-            </a>
-            <a href="mailto:hello@base31.org" className={`transition-colors ${footerIsLight ? "text-black/70 hover:text-black" : "hover:text-zinc-200"}`}>
-              hello@base31.org
-            </a>
-          </nav>
-        </footer>
       </div>
 
       {settingsOpen && (

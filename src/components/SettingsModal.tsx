@@ -79,26 +79,27 @@ const SITE_MIRRORS = [
 
 type ProxyCheckStatus = "idle" | "checking" | "reachable" | "blocked";
 
-type DesktopTab = "general" | "install" | "shortcuts" | "stats" | "security" | "notifications" | "cloak" | "panic" | "referrals" | "launched" | "support" | "offline" | "proxies";
+type DesktopTab = "general" | "install" | "shortcuts" | "stats" | "security" | "notifications" | "cloak" | "panic" | "referrals" | "support" | "offline" | "proxies";
 
 const DESKTOP_NAV: { heading: string; items: { id: DesktopTab; label: string; icon: React.ComponentType<{ className?: string }>; keywords: string }[] }[] = [
   { heading: "General", items: [
     { id: "general", label: "Layout & startup", icon: LayoutGrid, keywords: "side chat side nav navigation sidebar menu visitor counter layout startup updates version check for update update now" },
     { id: "install", label: "Install app", icon: Download, keywords: "install app pwa home screen desktop standalone add to home screen" },
     { id: "shortcuts", label: "Keyboard shortcuts", icon: Keyboard, keywords: "keyboard shortcuts hotkeys keys command palette ctrl k meta k search panic escape enter" },
-    { id: "stats", label: "Your stats", icon: BarChart3, keywords: "play time clicks most played games stats" },
-    { id: "security", label: "Site lock", icon: Lock, keywords: "password lock security site" },
     { id: "notifications", label: "Notifications", icon: Bell, keywords: "notifications new games chat alerts" },
   ] },
-  { heading: "Appearance", items: [
+  { heading: "Privacy & safety", items: [
+    { id: "security", label: "Site lock", icon: Lock, keywords: "password lock security site" },
     { id: "cloak", label: "Tab cloak", icon: CloakIcon, keywords: "tab cloak title icon disguise" },
     { id: "panic", label: "Panic button", icon: Siren, keywords: "panic key redirect escape" },
   ] },
-  { heading: "Other", items: [
+  { heading: "Games", items: [
+    { id: "stats", label: "Your stats", icon: BarChart3, keywords: "play time clicks most played games stats" },
     { id: "offline", label: "Offline games", icon: WifiOff, keywords: "offline download cache packs" },
+  ] },
+  { heading: "About & links", items: [
     { id: "proxies", label: "Proxies & source", icon: Link2, keywords: "source code github proxies mirrors" },
     { id: "referrals", label: "Referrals", icon: Gift, keywords: "referral referrals reward rewards links partners support exclusive" },
-    { id: "launched", label: "Launched on", icon: Trophy, keywords: "launched on launch streak launchstreak badge listed directory" },
     { id: "support", label: "Support", icon: Mail, keywords: "support contact email help games@mathclass.uk bug report message" },
   ] },
 ];
@@ -2179,63 +2180,6 @@ export function SettingsModal({
             <Mail aria-hidden="true" className="h-3.5 w-3.5 text-zinc-500" />
             Email support
           </a>
-        </section>
-        </div>
-
-        {/* Where the hub is listed. The badge links out to the Launch Streak listing. */}
-        <div style={paneStyle("launched")}>
-        <section
-          aria-labelledby="launched-title"
-          className="flex flex-col gap-3 border-t border-white/[0.08] pt-3"
-        >
-          <div className="flex items-center gap-2 text-base font-medium text-zinc-100">
-            <Trophy aria-hidden="true" className="h-4 w-4 text-zinc-400" />
-            <h3 id="launched-title">Launched on</h3>
-          </div>
-          <p className="text-xs leading-relaxed text-zinc-400">
-            math_games is listed on Launch Streak. Visit the listing to see it alongside other games.
-          </p>
-
-          <div className="flex flex-col items-start gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <a
-              href="https://launchstreak.dev/games/math-games"
-              target="_blank"
-              rel="noopener"
-              className="inline-block rounded-lg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-            >
-              <img
-                src="https://launchstreak.dev/badge/launch-streak-badge-light.svg"
-                alt="Launched on Launch Streak"
-                width={248}
-                height={68}
-                loading="lazy"
-                className="h-[68px] w-[248px] max-w-full"
-              />
-            </a>
-            <a
-              href="https://startupbenchmarks.com/product/poly2-benlaunches"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block rounded-lg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-            >
-              <img
-                src="https://startupbenchmarks.com/assets/images/badge-dark.png"
-                alt="Startup Benchmarks"
-                height={54}
-                loading="lazy"
-                className="h-[54px] w-auto max-w-full"
-              />
-            </a>
-            <a
-              href="https://launchstreak.dev/games/math-games"
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-300 transition-colors hover:text-white"
-            >
-              <span>View the listing</span>
-              <ExternalLink aria-hidden="true" className="h-3 w-3" />
-            </a>
-          </div>
         </section>
         </div>
 
