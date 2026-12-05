@@ -1,13 +1,12 @@
 node_modules
 .git
-dist/chunks
+
+# The self-hosted game builds are too large for a Vercel deployment. Cloudflare
+# (`npx wrangler deploy`) serves the complete catalogue; Vercel serves the app,
+# catalog, covers and PolyTrack, and the rest of the games through /api routes.
 games
-covers
-images
-0.5.0
-servers
-submit
-terms
+
+# Tooling and local output the site never requests.
 docs
 test
 .test-build

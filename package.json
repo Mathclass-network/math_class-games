@@ -8,6 +8,8 @@
     "build:emojis": "node scripts/build-emojis.mjs",
     "check:games": "node scripts/check-games.mjs",
     "build:covers": "node scripts/build-game-covers.mjs",
+    "build:cover-art": "node scripts/fetch-cover-art.mjs",
+    "build:cover-meta": "node scripts/build-cover-derivatives.mjs",
     "build:packs": "node scripts/export-offline-packs.mjs",
     "test": "node scripts/run-tests.mjs"
   },

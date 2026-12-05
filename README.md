@@ -68,6 +68,22 @@ npm install
 npm run build
 ```
 
+## Fork and deploy
+
+The repo is self-contained: every game cover lives in `covers/`, the catalog is committed as `catalog.json`, and no image API or screenshot service is needed at runtime. A fork deploys as-is.
+
+```bash
+git clone https://github.com/<you>/math_class.git
+cd math_class
+npm ci
+npm run build
+```
+
+- **Cloudflare (complete copy):** `npx wrangler deploy`. The Worker serves the repo's static assets, including `games/`, `0.5.0/` and `covers/`; set `ADMIN_PASSWORD` and, if you also run Vercel, `VERCEL_ORIGIN` as Worker secrets (`npx wrangler secret put …`).
+- **Vercel:** import the fork with the committed `vercel.json`. Covers, icons, lazy chunks and PolyTrack ship with the deployment; the large `games/` folder stays in `.vercelignore` to fit Vercel's deployment size limit, so Cloudflare serves that part of the catalogue.
+
+To add artwork for a new game, drop a 512px `covers/<game-id>.webp` or run `npm run build:covers` for feed games. `npm run build:cover-art` fills any gaps from the imported games' own art, and `npm run build:cover-meta` rebuilds the responsive renditions and `covers/meta.json`. The catalog build then marks every game with a local cover. A locally drawn cover is the last resort, so a card never falls back to an external screenshot service.
+
 ## Deploying
 
 Two hosts serve this one repo. Vercel runs the functions in `api/` and the rewrites in `vercel.json`; Cloudflare serves the same build through `worker.js` (`wrangler deploy`, configured by `wrangler.jsonc`).

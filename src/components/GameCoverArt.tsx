@@ -3,8 +3,9 @@ import { gameCoverMeta, loadGameCoverMeta } from "@/lib/gameCoverMeta";
 
 // The same cover is used by the catalog cards, the recently played row and the
 // game of the day banner: the game's own artwork at its largest stored
-// resolution, then a live capture of the game page, then a generated cover made
-// from the game name, its genre tint and its category icon.
+// resolution, then a generated cover made from the game name, its genre tint
+// and its category icon. Every cover is served from ./covers, so a card never
+// calls a screenshot service or an external image host at runtime.
 
 export interface CoverGame {
   id: string;
@@ -13,72 +14,10 @@ export interface CoverGame {
   cover?: boolean;
 }
 
-// A game on another origin has its own icon; same-origin pages would only show
-// the hub's icon, so those get the generated cover instead.
-export function gameIconUrl(url: string) {
-  try {
-    const parsed = new URL(url, window.location.origin);
-    if (parsed.origin === window.location.origin) return "";
-    return `${parsed.origin}/favicon.ico`;
-  } catch {
-    return "";
-  }
-}
-
 // The hub hosts PolyTrack itself, so its in-game scenery is the cover art.
 const LOCAL_GAME_COVERS: Record<string, string> = {
   "polytrack-050": "/0.5.0/images/official_tracks.jpg",
 };
-
-// The screenshot service fetches pages from its own network, so it cannot see
-// localhost or a password-protected preview host. Games the hub serves itself
-// are captured from the public deployment instead.
-const PUBLIC_GAME_ORIGIN = "https://polytrack.sawyerbobk563.workers.dev";
-const PROXY_HOSTS: Record<string, string> = {
-  og: "https://www.onlinegames.io/",
-  ogc: "https://cloud.onlinegames.io/",
-};
-
-function isLocalHost(hostname: string) {
-  return (
-    hostname === "localhost" ||
-    hostname === "127.0.0.1" ||
-    hostname.endsWith(".localhost") ||
-    hostname.endsWith(".style.dev")
-  );
-}
-
-/** The public page a screenshot should capture, or "" when there is none. */
-function screenshotTarget(url: string) {
-  try {
-    const resolved = new URL(url, window.location.origin);
-    // Proxied games are captured at their own host, not through /api/proxy.
-    const proxy = resolved.pathname.match(/^\/api\/proxy\/(og|ogc)\/(.*)$/);
-    const target = proxy
-      ? `${PROXY_HOSTS[proxy[1]]}${proxy[2]}${resolved.search}`
-      : resolved.origin === window.location.origin
-        ? new URL(
-            `${resolved.pathname}${resolved.search}`,
-            isLocalHost(window.location.hostname) ? PUBLIC_GAME_ORIGIN : window.location.origin
-          ).href
-        : resolved.href;
-    return /^https?:/i.test(target) ? target : "";
-  } catch {
-    return "";
-  }
-}
-
-// Thum.io needs no key; it streams a capture of the page as an image. That host
-// is blocked on filtered networks, so the capture is fetched through the site's
-// own /api/cover proxy first and only falls back to the direct URL.
-function gameScreenshotUrls(url: string) {
-  const target = screenshotTarget(url);
-  if (!target) return [];
-  return [
-    `/api/cover?url=${encodeURIComponent(target)}`,
-    `https://image.thum.io/get/width/800/crop/800/${target}`,
-  ];
-}
 
 /** A generated cover: genre tint, category icon and the game's name. */
 function GeneratedCover({
@@ -151,12 +90,10 @@ export function GameCoverArt({
   eager?: boolean;
   sizes?: string;
 }) {
-  // Both states are keyed by the source they belong to, so switching from a
-  // cover to a screenshot (or to the next screenshot) starts from a clean
-  // slate without an effect that could clobber a cache-fast image.
+  // The state is keyed by the source it belongs to, so changing games starts
+  // from a clean slate without an effect that could clobber a cache-fast image.
   const [loadedSource, setLoadedSource] = React.useState("");
   const [failedCover, setFailedCover] = React.useState("");
-  const [shotIndex, setShotIndex] = React.useState(0);
   const imageRef = React.useRef<HTMLImageElement | null>(null);
   // The cover manifest is fetched after the first paint. Until it arrives the
   // card uses /covers/<id>.webp directly, so all the fetch adds is the srcset
@@ -172,19 +109,12 @@ export function GameCoverArt({
       active = false;
     };
   }, [game.id]);
-  const screenshotUrls = React.useMemo(() => gameScreenshotUrls(game.url), [game.url]);
-  const screenshotUrl = screenshotUrls[shotIndex] ?? "";
   const coverUrl =
     meta?.src || (game.cover ? `/covers/${game.id}.webp` : "") || LOCAL_GAME_COVERS[game.id] || "";
   const srcSet = meta?.srcset || undefined;
   const showCover = !!coverUrl && failedCover !== coverUrl;
-  const showShot = !showCover && !!screenshotUrl;
-  const activeSource = showCover ? coverUrl : screenshotUrl;
+  const activeSource = showCover ? coverUrl : "";
   const loaded = !!activeSource && loadedSource === activeSource;
-
-  React.useEffect(() => {
-    setShotIndex(0);
-  }, [game.url]);
 
   // A cover can arrive before React's load handler is attached (memory cache,
   // bfcache, a restored tab), so the element itself is checked a couple of
@@ -237,18 +167,6 @@ export function GameCoverArt({
           fetchPriority={eager ? "high" : "low"}
           onLoad={() => setLoadedSource(activeSource)}
           onError={() => setFailedCover(coverUrl)}
-          className={`${imageClass} ${loaded ? "opacity-100" : "opacity-0"}`}
-        />
-      ) : showShot ? (
-        <img
-          ref={registerImage}
-          src={screenshotUrl}
-          alt=""
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-          fetchPriority={eager ? "high" : "low"}
-          onLoad={() => setLoadedSource(activeSource)}
-          onError={() => setShotIndex((index) => index + 1)}
           className={`${imageClass} ${loaded ? "opacity-100" : "opacity-0"}`}
         />
       ) : (
