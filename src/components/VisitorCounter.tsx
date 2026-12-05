@@ -101,11 +101,14 @@ export function VisitorCounter() {
   const [offline, setOffline] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const onScreen = useOnScreen(rootRef);
+  // When the total last came back, so a reveal only refreshes a stale number.
+  const lastReadAtRef = React.useRef(0);
 
   React.useEffect(() => {
     let cancelled = false;
     recordPageView()
       .then((total) => {
+        lastReadAtRef.current = Date.now();
         if (!cancelled) setCount(total);
       })
       .catch(() => {
@@ -119,9 +122,8 @@ export function VisitorCounter() {
   }, []);
 
   // Only re-read while the chip is on screen. The visit was already counted
-  // above, so the first reveal does not read again; a later one catches up and
-  // then keeps the interval.
-  const seenOnScreenRef = React.useRef(false);
+  // above, so a reveal only refreshes when that number is stale, then keeps the
+  // interval.
   React.useEffect(() => {
     if (!onScreen) return;
     let cancelled = false;
@@ -129,12 +131,12 @@ export function VisitorCounter() {
       if (document.visibilityState === "hidden") return;
       loadPageViews()
         .then((total) => {
+          lastReadAtRef.current = Date.now();
           if (!cancelled) setCount(total);
         })
         .catch(() => {});
     };
-    if (seenOnScreenRef.current) read();
-    seenOnScreenRef.current = true;
+    if (Date.now() - lastReadAtRef.current > 30_000) read();
     const refresh = window.setInterval(read, VIEW_REFRESH_MS);
     return () => {
       cancelled = true;

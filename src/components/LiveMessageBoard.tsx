@@ -204,6 +204,9 @@ export function LiveMessageBoard({
     adDismissTimerRef.current = window.setTimeout(() => setAdVisible(true), 30_000);
   }, []);
   const pendingScrollAdjustRef = React.useRef(0);
+  // When the log last arrived from the hub, so a reveal only catches up when
+  // the copy on screen is actually old.
+  const lastLoadedAtRef = React.useRef(0);
   const lastSendAtRef = React.useRef(0);
   const sendTimesRef = React.useRef<number[]>([]);
 
@@ -277,6 +280,7 @@ export function LiveMessageBoard({
     if (mode === "full") setRefreshing(true);
     try {
       const loaded = await loadMessages(mode === "poll" ? POLL_LIMIT : FETCH_LIMIT);
+      lastLoadedAtRef.current = Date.now();
       setMessages((prev) => {
         const fetched = loaded.map((message) => toChatMessage(message));
         const next =
@@ -314,12 +318,11 @@ export function LiveMessageBoard({
   }, [refreshMessages]);
 
   // Only read while the panel is on screen. The mount above already loaded the
-  // log, so a later reveal catches up at once and then settles into the poll.
-  const seenOnScreenRef = React.useRef(false);
+  // log, so a reveal only catches up once that copy is stale, then settles into
+  // the poll.
   React.useEffect(() => {
     if (!panelOnScreen) return;
-    if (seenOnScreenRef.current) void refreshMessagesRef.current("poll");
-    seenOnScreenRef.current = true;
+    if (Date.now() - lastLoadedAtRef.current > 15_000) void refreshMessagesRef.current("poll");
     const interval = window.setInterval(() => {
       // Presence keeps a hidden tab counted; it does not need chat reads.
       if (document.visibilityState === "hidden") return;
