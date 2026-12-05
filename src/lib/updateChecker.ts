@@ -7,7 +7,7 @@ export interface CheckUpdateResult {
   latestVersion: string;
   currentBuildIso: string;
   latestBuildIso?: string;
-  source: "service-worker" | "version-endpoint" | "manifest" | "none";
+  source: "service-worker" | "version-endpoint" | "none";
   error?: string;
 }
 
@@ -36,8 +36,7 @@ function notifyListeners(result: CheckUpdateResult) {
 
 /**
  * Checks whether a newer version or build of the site is available.
- * Queries active service worker registrations, the /version.json endpoint,
- * and falls back to /offline-manifest.json.
+ * Queries active service worker registrations and the /version.json endpoint.
  */
 export async function checkForUpdate(): Promise<CheckUpdateResult> {
   let hasUpdate = false;
@@ -114,26 +113,7 @@ export async function checkForUpdate(): Promise<CheckUpdateResult> {
     } catch {}
   }
 
-  // 3. Fallback: /offline-manifest.json
-  if (!hasUpdate) {
-    try {
-      const mRes = await fetch(`/offline-manifest.json?t=${Date.now()}`, { cache: "no-store" });
-      if (mRes.ok) {
-        const manifest = await mRes.json();
-        if (manifest?.generatedAt) {
-          const mTime = new Date(manifest.generatedAt).getTime();
-          const cTime = new Date(LAST_UPDATED_ISO).getTime();
-          if (!Number.isNaN(mTime) && !Number.isNaN(cTime) && mTime > cTime + MIN_BUILD_GAP_MS) {
-            hasUpdate = true;
-            latestBuildIso = manifest.generatedAt;
-            source = "manifest";
-          }
-        }
-      }
-    } catch {}
-  }
-
-  // 4. Offline notice if disconnected and not found
+  // 3. Offline notice if disconnected and not found
   if (typeof navigator !== "undefined" && !navigator.onLine && !hasUpdate) {
     error = "You are currently offline. Connect to the internet to check for updates.";
   }

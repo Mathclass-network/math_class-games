@@ -2,9 +2,9 @@
 //
 // A pack is the set of same-origin files one game needs to run (built into
 // offline-packs.json by scripts/export-offline-packs.mjs). Settings downloads a
-// single pack into its own cache, so a visitor can keep three games instead of
-// the whole site. The catalog only offers the Offline filter while the browser
-// reports no connection.
+// single pack into its own cache, so a visitor keeps only the games they want.
+// The catalog only offers the Offline filter while the browser reports no
+// connection.
 
 import { ensureWorker, formatBytes } from "./offlineCache";
 
@@ -167,7 +167,7 @@ async function primeHubShell(): Promise<void> {
 async function cacheFile(file: GamePackFile): Promise<{ ok: boolean; bytes: number }> {
   try {
     // The marker header tells the service worker to pass this through without
-    // also storing it in the full offline copy.
+    // also storing it in the hub-shell cache.
     const response = await fetch(file.url, {
       cache: "reload",
       credentials: "same-origin",

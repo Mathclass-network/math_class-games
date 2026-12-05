@@ -142,7 +142,7 @@ export function GameCoverArt({
   icon,
   compact = false,
   eager = false,
-  sizes = "(min-width: 1280px) 22rem, (min-width: 768px) 33vw, 45vw",
+  sizes = compact ? "96px" : "(min-width: 1280px) 22rem, (min-width: 768px) 33vw, 45vw",
 }: {
   game: CoverGame;
   accent: string;
@@ -176,7 +176,6 @@ export function GameCoverArt({
   const screenshotUrl = screenshotUrls[shotIndex] ?? "";
   const coverUrl = meta?.src || gameCoverUrl(game.id) || LOCAL_GAME_COVERS[game.id] || "";
   const srcSet = meta?.srcset || undefined;
-  const lqip = meta?.lqip;
   const showCover = !!coverUrl && failedCover !== coverUrl;
   const showShot = !showCover && !!screenshotUrl;
   const activeSource = showCover ? coverUrl : screenshotUrl;
@@ -225,19 +224,6 @@ export function GameCoverArt({
           background: `radial-gradient(120% 120% at 20% 0%, ${accent}40 0%, rgba(18, 18, 22, 0.98) 62%, #0c0c0f 100%)`,
         }}
       />
-      {/* Blurred placeholder: a 24px thumbnail scaled up until the real art lands. */}
-      {lqip && showCover && (
-        <img
-          src={lqip}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          fetchPriority="low"
-          className={`pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center blur-xl transition-opacity duration-200 ease-out ${
-            loaded ? "opacity-0" : "opacity-100"
-          }`}
-        />
-      )}
       {showCover ? (
         <img
           ref={registerImage}
