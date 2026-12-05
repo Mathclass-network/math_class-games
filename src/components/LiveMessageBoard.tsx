@@ -5,11 +5,9 @@ import {
   claimChatName,
   directChatImageUrl,
   loadMessages,
-  loadReactions,
   proxiedChatImageUrl,
   sameChatName,
   sendMessage,
-  sendReaction,
   uploadChatImage,
 } from "@/lib/hubApi";
 import { CHAT_IMAGE_ACCEPT, prepareChatImage } from "@/lib/chatImages";
@@ -65,31 +63,6 @@ function ChatPhoto({ message }: { message: ChatMessage }) {
 }
 
 const LOCAL_SENT_MESSAGES_KEY = "polytrack_sent_messages";
-const CHAT_REACTIONS_KEY = "polytrack_chat_reactions";
-
-// message id -> emoji -> the names of everyone who picked it
-type ReactionsByMessage = Record<string, Record<string, string[]>>;
-
-function readStoredReactions(): ReactionsByMessage {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(CHAT_REACTIONS_KEY) || "{}");
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-    const cleaned: ReactionsByMessage = {};
-    for (const [messageId, perEmoji] of Object.entries(parsed)) {
-      if (!perEmoji || typeof perEmoji !== "object" || Array.isArray(perEmoji)) continue;
-      const emojis: Record<string, string[]> = {};
-      for (const [emoji, authors] of Object.entries(perEmoji as Record<string, unknown>)) {
-        if (!Array.isArray(authors)) continue;
-        const names = authors.filter((author): author is string => typeof author === "string" && author.length > 0);
-        if (names.length > 0) emojis[emoji] = names;
-      }
-      if (Object.keys(emojis).length > 0) cleaned[messageId] = emojis;
-    }
-    return cleaned;
-  } catch {
-    return {};
-  }
-}
 
 function readStoredMessages(key: string): ChatMessage[] {
   try {
@@ -163,8 +136,6 @@ const POLL_LIMIT = 15;
 // A minute is plenty for a chat panel, and polling pauses entirely while the
 // tab is hidden rather than reading the backlog all day.
 const POLL_MS = 60_000;
-// Reaction chips move on their own slower rhythm instead of riding every poll.
-const REACTIONS_REFRESH_MS = 180_000;
 
 // The chat ad cycles instead of sitting there: it loads once, then shows for a
 // short window every few minutes so it never crowds the conversation.
@@ -177,33 +148,13 @@ const SEND_COOLDOWN_MS = 4000;
 const SEND_WINDOW_MS = 60_000;
 const SEND_WINDOW_MAX = 6;
 
-const QUICK_REACTION_POOL = [
-  "🏎️", "🔥", "🎮", "🏆", "⚡", "🚀", "👋", "GG",
-  "😮", "🎯", "💀", "🕹️", "🤯", "👾", "🍕", "☕",
-  "🏁", "🙌", "💯", "🥇", "🎉", "🤝", "😎", "🧠",
-  "🛞", "😭", "🧨", "🥶", "🦆", "🌟",
-];
-
-// A different handful of reactions each time the page loads.
-function pickQuickReactions(count = 8): string[] {
-  const pool = [...QUICK_REACTION_POOL];
-  for (let i = pool.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, count);
-}
-
 export function LiveMessageBoard({
   showAds = true,
   title = "Chat",
-  reactionsEnabled = false,
   onClose,
 }: {
   showAds?: boolean;
   title?: string;
-  // Reactions are opt-in; off means no reaction pickers or counts in the chat.
-  reactionsEnabled?: boolean;
   onClose?: () => void;
 }) {
   // Re-render once the live blocked word list (chatblockedwordlist.txt) loads.
@@ -231,14 +182,6 @@ export function LiveMessageBoard({
   const [showEmojiPicker, setShowEmojiPicker] = React.useState(false);
   const [isScrolledUp, setIsScrolledUp] = React.useState(false);
   const [unreadCount, setUnreadCount] = React.useState(0);
-  const [quickReactions] = React.useState(pickQuickReactions);
-  const [reactions, setReactions] = React.useState<ReactionsByMessage>(readStoredReactions);
-  // A poll can finish after a click and replace newer optimistic state with an
-  // older server snapshot. Revisions invalidate those snapshots; writes are
-  // serialized per message so rapid taps reach the hub in the same order.
-  const reactionRevisionRef = React.useRef<Record<string, number>>({});
-  const reactionWritesRef = React.useRef<Map<string, Promise<void>>>(new Map());
-  const lastReactionsAtRef = React.useRef(0);
   const [visibleCount, setVisibleCount] = React.useState(INITIAL_VISIBLE_MESSAGES);
   // Mounted on the first showing and kept mounted: the tag loads exactly once.
   const [adMounted, setAdMounted] = React.useState(false);
@@ -351,35 +294,6 @@ export function LiveMessageBoard({
         }
         return next;
       });
-      // Reactions still come from the hub, but on a slower rhythm than messages:
-      // reading them on every poll doubles a tab's requests for data that has
-      // usually not changed. A hub without the endpoint leaves the local copy.
-      const reactionIds = loaded.map((message) => message.id);
-      const reactionsDue =
-        mode === "full" || Date.now() - lastReactionsAtRef.current >= REACTIONS_REFRESH_MS;
-      if (reactionsDue && reactionIds.length > 0) {
-        lastReactionsAtRef.current = Date.now();
-        const requestedRevisions = new Map(
-          reactionIds.map((id) => [id, reactionRevisionRef.current[id] || 0])
-        );
-        void loadReactions(reactionIds)
-          .then((serverReactions) => {
-            setReactions((previous) => {
-              const next = { ...previous };
-              for (const id of reactionIds) {
-                if (
-                  (reactionRevisionRef.current[id] || 0) !== requestedRevisions.get(id) ||
-                  reactionWritesRef.current.has(id)
-                ) continue;
-                const perEmoji = serverReactions[id];
-                if (perEmoji && Object.keys(perEmoji).length > 0) next[id] = perEmoji;
-                else delete next[id];
-              }
-              return next;
-            });
-          })
-          .catch(() => {});
-      }
       setError("");
     } catch {
       setError("Chat is offline. Check your connection, then retry.");
@@ -547,66 +461,6 @@ export function LiveMessageBoard({
       setSending(false);
     }
   };
-
-  const handleReactionClick = (emoji: string) => {
-    setInputText((prev) => (prev ? `${prev} ${emoji}` : emoji));
-  };
-
-  // One reaction per name per message. The chip updates immediately, then the
-  // hub toggle replaces it with the shared list; when the hub is unreachable the
-  // local copy still works for this device.
-  const toggleReaction = React.useCallback(
-    (messageId: string, emoji: string) => {
-      const name = nickname.trim() || "Guest";
-      setReactions((previous) => {
-        const perEmoji = { ...(previous[messageId] || {}) };
-        const authors = new Set(perEmoji[emoji] || []);
-        if (authors.has(name)) authors.delete(name);
-        else authors.add(name);
-        if (authors.size === 0) delete perEmoji[emoji];
-        else perEmoji[emoji] = [...authors];
-        const next = { ...previous };
-        if (Object.keys(perEmoji).length === 0) delete next[messageId];
-        else next[messageId] = perEmoji;
-        return next;
-      });
-      const revision = (reactionRevisionRef.current[messageId] || 0) + 1;
-      reactionRevisionRef.current[messageId] = revision;
-      const previousWrite = reactionWritesRef.current.get(messageId) || Promise.resolve();
-      const write = previousWrite.catch(() => {}).then(async () => {
-        try {
-          const shared = await sendReaction(messageId, emoji, name);
-          if (reactionRevisionRef.current[messageId] !== revision) return;
-          setReactions((current) => {
-            const next = { ...current };
-            if (Object.keys(shared).length > 0) next[messageId] = shared;
-            else delete next[messageId];
-            return next;
-          });
-          // Also invalidate a poll that began while this write was in flight.
-          reactionRevisionRef.current[messageId] = revision + 1;
-        } catch {
-          if (reactionRevisionRef.current[messageId] === revision) {
-            reactionRevisionRef.current[messageId] = revision + 1;
-          }
-          setError("Reactions are saved on this device until chat sync comes back.");
-        }
-      });
-      reactionWritesRef.current.set(messageId, write);
-      void write.finally(() => {
-        if (reactionWritesRef.current.get(messageId) === write) {
-          reactionWritesRef.current.delete(messageId);
-        }
-      });
-    },
-    [nickname]
-  );
-
-  React.useEffect(() => {
-    try {
-      localStorage.setItem(CHAT_REACTIONS_KEY, JSON.stringify(reactions));
-    } catch {}
-  }, [reactions]);
 
   // Names are first come, first served: switching to a name someone else
   // already has is refused, so every name in the chat belongs to one person.
@@ -777,8 +631,6 @@ export function LiveMessageBoard({
 
           {visibleMessages.map((message) => {
             const isUser = message.from === "user";
-            const myName = nickname.trim() || "Guest";
-            const reactionEntries = Object.entries(reactions[message.id] || {});
             return (
               <div
                 key={message.id}
@@ -814,52 +666,6 @@ export function LiveMessageBoard({
                   {message.text ? formatChatText(message.text) : null}
                 </div>
 
-                {reactionsEnabled && (
-                <div className={`chat-reactions mt-1 flex flex-wrap items-center gap-1 ${isUser ? "justify-end" : "justify-start"}`}>
-                  {reactionEntries.map(([emoji, authors]) => {
-                    const mine = authors.includes(myName);
-                    return (
-                      <button
-                        key={emoji}
-                        type="button"
-                        onClick={() => toggleReaction(message.id, emoji)}
-                        aria-pressed={mine}
-                        title={`${emoji} from ${authors.join(", ")}`}
-                        aria-label={`${emoji} reaction from ${authors.join(", ")}. ${mine ? "Remove yours" : "Add yours"}.`}
-                        className={`inline-flex h-5 cursor-pointer items-center gap-1 rounded-full border px-1.5 text-[11px] leading-none transition active:scale-95 ${
-                          mine
-                            ? "border-amber-300/40 bg-amber-400/15 text-amber-100"
-                            : "border-white/[0.06] bg-white/[0.05] text-zinc-300 hover:border-white/15 hover:bg-white/[0.09] hover:text-white"
-                        }`}
-                      >
-                        <span>{emoji}</span>
-                        <span className="text-[11px] tabular-nums text-zinc-400">{authors.length}</span>
-                      </button>
-                    );
-                  })}
-                  <div
-                    role="group"
-                    aria-label={`Quick reactions for ${message.author}'s message`}
-                    className="flex items-center gap-0.5"
-                  >
-                    {quickReactions
-                      .filter((emoji) => !reactionEntries.some(([reactedEmoji]) => reactedEmoji === emoji))
-                      .map((emoji) => (
-                        <button
-                          key={emoji}
-                          type="button"
-                          onClick={() => toggleReaction(message.id, emoji)}
-                          aria-pressed={false}
-                          aria-label={`React to ${message.author}'s message with ${emoji}`}
-                          title={`React with ${emoji}`}
-                          className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-xs transition-colors hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
-                        >
-                          {emoji}
-                        </button>
-                      ))}
-                  </div>
-                </div>
-                )}
               </div>
             );
           })}
@@ -925,10 +731,9 @@ export function LiveMessageBoard({
         </div>
       )}
 
-      {/* Reactions, the pending attachment and the composer share one anchored
-          block, so the GIF picker drops up above all of it. */}
+      {/* The pending attachment and the composer share one anchored block, so
+          the GIF picker drops up above all of it. */}
       <div className="relative shrink-0">
-      {/* Quick Reactions Bar (Expandable or always subtle) */}
       <div className="px-3 pt-2 pb-1 border-t border-white/[0.06] flex items-center justify-between gap-1 shrink-0 bg-white/[0.01]">
         {/* GIF and emoji sit together so the emoji button stays right beside GIF. */}
         <div className="flex shrink-0 items-center gap-1">
@@ -971,22 +776,6 @@ export function LiveMessageBoard({
           <Smile aria-hidden="true" className="h-3 w-3" />
         </button>
         </div>
-        {reactionsEnabled && (
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {quickReactions.map((emoji) => (
-            <button
-              key={emoji}
-              type="button"
-              onClick={() => handleReactionClick(emoji)}
-              aria-label={`Add ${emoji} reaction`}
-              className="inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs transition-transform hover:bg-white/[0.08] active:scale-90 cursor-pointer"
-              title={`Add ${emoji}`}
-            >
-              {emoji}
-            </button>
-          ))}
-        </div>
-        )}
         <span className="text-[11px] text-zinc-500 font-mono shrink-0 pl-1">
           {remainingChars <= 40 ? `${remainingChars} left` : ""}
         </span>

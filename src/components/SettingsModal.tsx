@@ -1,6 +1,6 @@
 import { checkForUpdate, applyUpdate, type CheckUpdateResult } from "@/lib/updateChecker";
 import * as React from "react";
-import { X, ArrowLeft, ChevronRight, Lock, ShieldAlert, Check, Key, ShieldCheck, Eye, EyeOff, Bell, BellOff, Github, Globe, Download, Trash2, Bug, BarChart3, Timer, MousePointerClick, Gamepad2, Trophy, Search, Flame, CalendarDays, LayoutGrid, Megaphone, WifiOff, EyeOff as CloakIcon, Siren, Link2, Mail, UserRound, RotateCcw, Gift, ExternalLink, Keyboard, RefreshCw, CheckCircle2, Share2 } from "lucide-react";
+import { X, ArrowLeft, ChevronRight, Lock, ShieldAlert, Check, Key, ShieldCheck, Eye, EyeOff, Bell, BellOff, Github, Globe, Download, Trash2, Bug, BarChart3, Timer, MousePointerClick, Gamepad2, Trophy, Search, Flame, CalendarDays, LayoutGrid, Megaphone, WifiOff, EyeOff as CloakIcon, Siren, Link2, Mail, RotateCcw, Gift, ExternalLink, Keyboard, RefreshCw, CheckCircle2, Share2 } from "lucide-react";
 import { loadReferrals, type ReferralLink } from "@/lib/referrals";
 import { SITE_VERSION } from "@/lib/changelog";
 import { useDialogFocus } from "@/lib/dialogFocus";
@@ -22,13 +22,6 @@ import {
 } from "@/lib/gameNotifications";
 import type { TabCloakSettings } from "@/lib/tabCloak";
 import { formatLastUpdated, LAST_UPDATED_ISO } from "@/lib/lastUpdated";
-import {
-  loadCheckoutSession,
-  signInCheckout,
-  signOutCheckout,
-  signUpCheckout,
-  type CheckoutUser,
-} from "@/lib/checkoutApi";
 import {
   deleteAllGamePacks,
   deleteGamePack,
@@ -73,9 +66,6 @@ interface SettingsModalProps {
   onTabCloakChange: (settings: TabCloakSettings) => void;
   sideChatEnabled: boolean;
   onSideChatChange: (enabled: boolean) => void;
-  chatReactionsEnabled?: boolean;
-  onChatReactionsChange?: (enabled: boolean) => void;
-  adSpotEnabled: boolean;
   loadingRevealEnabled?: boolean;
   onLoadingRevealChange?: (enabled: boolean) => void;
   footerHidden?: boolean;
@@ -106,14 +96,11 @@ const SITE_MIRRORS = [
 
 type ProxyCheckStatus = "idle" | "checking" | "reachable" | "blocked";
 
-type DesktopTab = "account" | "general" | "install" | "shortcuts" | "stats" | "streak" | "security" | "notifications" | "cloak" | "panic" | "ads" | "referrals" | "launched" | "support" | "offline" | "proxies";
+type DesktopTab = "general" | "install" | "shortcuts" | "stats" | "streak" | "security" | "notifications" | "cloak" | "panic" | "ads" | "referrals" | "launched" | "support" | "offline" | "proxies";
 
 const DESKTOP_NAV: { heading: string; items: { id: DesktopTab; label: string; icon: React.ComponentType<{ className?: string }>; keywords: string }[] }[] = [
-  { heading: "Account", items: [
-    { id: "account", label: "Account", icon: UserRound, keywords: "account sign in sign out login logout create account email password" },
-  ] },
   { heading: "General", items: [
-    { id: "general", label: "Layout & startup", icon: LayoutGrid, keywords: "loading animation side chat side nav navigation sidebar menu visitor counter ad space layout startup updates version check for update update now" },
+    { id: "general", label: "Layout & startup", icon: LayoutGrid, keywords: "loading animation side chat side nav navigation sidebar menu visitor counter layout startup updates version check for update update now" },
     { id: "install", label: "Install app", icon: Download, keywords: "install app pwa home screen desktop standalone add to home screen" },
     { id: "shortcuts", label: "Keyboard shortcuts", icon: Keyboard, keywords: "keyboard shortcuts hotkeys keys command palette ctrl k meta k search panic escape enter" },
     { id: "stats", label: "Your stats", icon: BarChart3, keywords: "play time clicks most played games stats" },
@@ -183,9 +170,6 @@ export function SettingsModal({
   onTabCloakChange,
   sideChatEnabled,
   onSideChatChange,
-  chatReactionsEnabled = false,
-  onChatReactionsChange,
-  adSpotEnabled,
   loadingRevealEnabled = false,
   onLoadingRevealChange,
   footerHidden = false,
@@ -377,83 +361,6 @@ export function SettingsModal({
 
   // Chat notifications
   const [chatNotificationsOn, setChatNotificationsOn] = React.useState(isChatNotificationsEnabled);
-
-  // Account: the session is
-  // a bearer token in localStorage, so it is restored on every open.
-  const [accountUser, setAccountUser] = React.useState<CheckoutUser | null>(null);
-  const [accountChecking, setAccountChecking] = React.useState(true);
-  const [accountMode, setAccountMode] = React.useState<"signin" | "signup">("signin");
-  const [accountName, setAccountName] = React.useState("");
-  const [accountEmail, setAccountEmail] = React.useState("");
-  const [accountPassword, setAccountPassword] = React.useState("");
-  const [accountBusy, setAccountBusy] = React.useState(false);
-  const [accountError, setAccountError] = React.useState("");
-  const [accountNotice, setAccountNotice] = React.useState("");
-
-  React.useEffect(() => {
-    if (!isOpen) return;
-    let cancelled = false;
-    setAccountChecking(true);
-    void loadCheckoutSession().then((user) => {
-      if (cancelled) return;
-      setAccountUser(user);
-      setAccountChecking(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen]);
-
-  const accountInitials = React.useMemo(() => {
-    const name = (accountUser?.name || accountUser?.email || "").trim();
-    if (!name) return "?";
-    return (
-      name
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0).toUpperCase())
-        .join("") || "?"
-    );
-  }, [accountUser]);
-
-  const handleAccountSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (accountBusy) return;
-    setAccountError("");
-    setAccountNotice("");
-    setAccountBusy(true);
-    try {
-      const user =
-        accountMode === "signup"
-          ? await signUpCheckout({
-              name: accountName.trim(),
-              email: accountEmail.trim(),
-              password: accountPassword,
-            })
-          : await signInCheckout({ email: accountEmail.trim(), password: accountPassword });
-      setAccountUser(user);
-      setAccountPassword("");
-      setAccountNotice(accountMode === "signup" ? "Account created. You are signed in." : "Signed in.");
-    } catch (error) {
-      setAccountError(error instanceof Error ? error.message : "Could not sign in.");
-    } finally {
-      setAccountBusy(false);
-    }
-  };
-
-  const handleAccountSignOut = async () => {
-    if (accountBusy) return;
-    setAccountBusy(true);
-    setAccountError("");
-    setAccountNotice("");
-    try {
-      await signOutCheckout();
-      setAccountUser(null);
-      setAccountNotice("Signed out of this browser.");
-    } finally {
-      setAccountBusy(false);
-    }
-  };
 
   // New game notifications
   const [notificationsOn, setNotificationsOn] = React.useState(isNotificationsEnabled);
@@ -1132,7 +1039,7 @@ export function SettingsModal({
         <section className="flex flex-col gap-3 border-t border-white/[0.08] pt-3" aria-labelledby="layout-controls-title">
           <div>
             <h3 id="layout-controls-title" className="hidden text-base font-medium text-zinc-100 md:block">Layout & startup</h3>
-            <p className="mt-0.5 text-xs text-zinc-400">The loading animation, side navigation, side chat, footer and ad space.</p>
+            <p className="mt-0.5 text-xs text-zinc-400">The loading animation, side navigation, side chat and footer.</p>
           </div>
           <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
             <div>
@@ -1170,47 +1077,11 @@ export function SettingsModal({
           </div>
           <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
             <div>
-              <div className="text-sm font-medium text-zinc-200">Chat reactions</div>
-              <div className="text-xs text-zinc-500">Show quick reactions and reaction counts in the chat</div>
-            </div>
-            <button
-              type="button"
-              onClick={() => onChatReactionsChange?.(!chatReactionsEnabled)}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ease-out ${chatReactionsEnabled ? "bg-emerald-600" : "bg-zinc-700"}`}
-              role="switch"
-              aria-checked={chatReactionsEnabled}
-              aria-label="Chat reactions"
-            >
-              <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-150 ease-out ${chatReactionsEnabled ? "translate-x-5" : "translate-x-0"}`} />
-            </button>
-          </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <div>
               <div className="text-sm font-medium text-zinc-200">Show footer</div>
               <div className="text-xs text-zinc-500">Show the footer links and report button at the bottom of the page</div>
             </div>
             <button type="button" onClick={() => onFooterHiddenChange?.(!footerHidden)} className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ease-out ${!footerHidden ? "bg-emerald-600" : "bg-zinc-700"}`} role="switch" aria-checked={!footerHidden} aria-label="Show footer">
               <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-150 ease-out ${!footerHidden ? "translate-x-5" : "translate-x-0"}`} />
-            </button>
-          </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 opacity-70">
-            <div>
-              <div className="text-sm font-medium text-zinc-200">Ad space</div>
-              <div className="text-xs text-zinc-500">
-                Always on in this build.
-              </div>
-            </div>
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              aria-checked={adSpotEnabled}
-              role="switch"
-              aria-label="Ad space (always on)"
-              title="Ads are always on"
-              className="relative inline-flex h-6 w-11 shrink-0 cursor-not-allowed rounded-full bg-zinc-700/70"
-            >
-              <span className="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white/60" />
             </button>
           </div>
           {/* Check for updates card */}
@@ -1428,194 +1299,6 @@ export function SettingsModal({
           <p className="text-[11px] leading-relaxed text-zinc-500">
             The command palette searches games and runs hub actions, including random play, settings, the change log and copying
             this page’s link. On macOS, ⌘ K opens it; elsewhere use Ctrl K.
-          </p>
-        </section>
-        </div>
-
-        {/* Account */}
-        <div style={paneStyle("account")}>
-        <section aria-labelledby="account-title" className="flex flex-col gap-3 border-t border-white/[0.08] pt-3">
-          <div className="flex items-start gap-2">
-            <div
-              style={ICON_TILE}
-              className="p-1.5 text-zinc-300"
-            >
-              <UserRound aria-hidden="true" className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-base font-medium text-zinc-100">
-                <span id="account-title">Account</span>
-                <span className={`font-mono text-[11px] ${accountUser ? "text-emerald-400" : "text-zinc-500"}`}>
-                  {accountUser ? "signed in" : "signed out"}
-                </span>
-              </div>
-              <div className="text-xs text-zinc-400">
-                Sign in to your math_games account
-              </div>
-            </div>
-          </div>
-
-          {accountChecking ? (
-            <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-xs text-zinc-400">
-              Checking for a saved account…
-            </p>
-          ) : accountUser ? (
-            <div
-              style={{
-                borderRadius: 12,
-                background: "rgba(255, 255, 255, 0.02)",
-                boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
-                padding: "12px",
-              }}
-              className="flex flex-col gap-3"
-            >
-              <div className="flex items-center gap-3">
-                <div
-                  aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.06] text-sm font-semibold text-zinc-200"
-                >
-                  {accountInitials}
-                </div>
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-medium text-zinc-100">{accountUser.name}</div>
-                  <div className="truncate text-xs text-zinc-500">{accountUser.email}</div>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={handleAccountSignOut}
-                  disabled={accountBusy}
-                  style={CHIP_STYLE}
-                  className="inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {accountBusy ? "Signing out…" : "Sign out"}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleAccountSubmit}
-              style={{
-                borderRadius: 12,
-                background: "rgba(255, 255, 255, 0.02)",
-                boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
-                padding: "12px",
-              }}
-              className="flex flex-col gap-3"
-            >
-              <div className="flex flex-col gap-2">
-                {accountMode === "signup" && (
-                  <label htmlFor="account-name" className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400">
-                    Name
-                    <input
-                      id="account-name"
-                      name="name"
-                      type="text"
-                      autoComplete="name"
-                      maxLength={60}
-                      value={accountName}
-                      onChange={(event) => setAccountName(event.target.value)}
-                      placeholder="Your name"
-                      required
-                      style={{
-                        borderRadius: 8,
-                        background: "rgba(255, 255, 255, 0.04)",
-                        boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
-                      }}
-                      className="w-full px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
-                    />
-                  </label>
-                )}
-                <label htmlFor="account-email" className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400">
-                  Email
-                  <input
-                    id="account-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    maxLength={200}
-                    value={accountEmail}
-                    onChange={(event) => setAccountEmail(event.target.value)}
-                    placeholder="you@school.edu"
-                    required
-                    style={{
-                      borderRadius: 8,
-                      background: "rgba(255, 255, 255, 0.04)",
-                      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
-                    }}
-                    className="w-full px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
-                  />
-                </label>
-                <label htmlFor="account-password" className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400">
-                  Password
-                  <input
-                    id="account-password"
-                    name="password"
-                    type="password"
-                    autoComplete={accountMode === "signup" ? "new-password" : "current-password"}
-                    maxLength={200}
-                    minLength={accountMode === "signup" ? 8 : undefined}
-                    value={accountPassword}
-                    onChange={(event) => setAccountPassword(event.target.value)}
-                    placeholder={accountMode === "signup" ? "At least 8 characters" : "Your password"}
-                    required
-                    style={{
-                      borderRadius: 8,
-                      background: "rgba(255, 255, 255, 0.04)",
-                      boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
-                    }}
-                    className="w-full px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
-                  />
-                </label>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="submit"
-                  disabled={accountBusy}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-zinc-950 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {accountBusy
-                    ? accountMode === "signup"
-                      ? "Creating account…"
-                      : "Signing in…"
-                    : accountMode === "signup"
-                      ? "Create account"
-                      : "Sign in"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAccountMode((current) => (current === "signin" ? "signup" : "signin"));
-                    setAccountError("");
-                  }}
-                  className="cursor-pointer text-[11px] font-medium text-zinc-400 underline underline-offset-2 transition-colors hover:text-white"
-                >
-                  {accountMode === "signin" ? "Create an account" : "I already have an account"}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {accountError && (
-            <p
-              role="alert"
-              className="rounded-lg border border-red-500/25 bg-red-500/10 px-3 py-2 text-xs leading-relaxed text-red-300"
-            >
-              {accountError}
-            </p>
-          )}
-
-          {accountNotice && (
-            <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-400">
-              <Check aria-hidden="true" className="h-3.5 w-3.5" />
-              {accountNotice}
-            </p>
-          )}
-
-          <p className="text-[11px] leading-relaxed text-zinc-500">
-            Settings and game data still live in this browser only — a hard reset in Layout &amp; startup clears them.
           </p>
         </section>
         </div>
@@ -2731,7 +2414,7 @@ export function SettingsModal({
                 Support
               </h3>
               <p className="text-xs leading-relaxed text-zinc-400">
-                Questions, a broken game, account help or anything else — email us and we will get back to you.
+                Questions, a broken game or anything else — email us and we will get back to you.
               </p>
             </div>
           </div>

@@ -61,7 +61,7 @@ export function getOnboardingSteps(isPhone: boolean): TourStep[] {
     {
       target: CHAT_COMPOSER_TARGET,
       title: "Someone is usually here",
-      content: "Say hi, drop a reaction, or share a game in the chat board.",
+      content: "Say hi or share a game in the chat board.",
       placement: "top",
       hint: "Phones get chat in its own panel.",
     },

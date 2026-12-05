@@ -208,17 +208,7 @@ export function App() {
   // A game the reporter was playing; the form fills this in for them.
   const [bugReportGame, setBugReportGame] = React.useState("");
   const [changelogOpen, setChangelogOpen] = React.useState(false);
-  // Ads are always on.
-  const adSpotEnabled = true;
   const [sideChatEnabled, setSideChatEnabled] = React.useState(() => localStorage.getItem("polytrack_side_chat_enabled") !== "false");
-  // Reactions are a setting and start off: Settings > Chat reactions turns them on.
-  const [chatReactionsEnabled, setChatReactionsEnabled] = React.useState(() => {
-    try {
-      return localStorage.getItem("polytrack_chat_reactions_enabled") === "true";
-    } catch {
-      return false;
-    }
-  });
   // The footer starts hidden; Settings > Show footer turns it back on.
   const [footerHidden, setFooterHidden] = React.useState(() => {
     try {
@@ -235,7 +225,6 @@ export function App() {
       return false;
     }
   });
-  const adsVisible = adSpotEnabled;
   const [installNoticeVisible, setInstallNoticeVisible] = React.useState(() => {
     try {
       return localStorage.getItem(INSTALL_NOTICE_SEEN_KEY) !== "true";
@@ -1277,7 +1266,6 @@ export function App() {
           >
             <div id="games" className="flex-1 flex flex-col min-h-0">
               <GameCatalog
-                showAdSpot={adsVisible}
                 onReportBug={openBugReport}
                 bugReportOpen={bugModalOpen}
                 searchQuery={searchQuery}
@@ -1295,7 +1283,7 @@ export function App() {
               className={`${mobilePanel === "chat" ? "flex" : "hidden"} md:flex w-full md:w-72 lg:w-[22rem] flex-1 md:flex-none flex-col gap-3 shrink-0 min-h-0 md:h-full md:max-h-full`}
             >
               <div className="flex-1 min-h-0 flex flex-col">
-                <LiveMessageBoard showAds={adsVisible} reactionsEnabled={chatReactionsEnabled} />
+                <LiveMessageBoard />
               </div>
               <div className="shrink-0">
                 <VisitorCounter />
@@ -1328,8 +1316,6 @@ export function App() {
                 className="relative flex h-[min(46rem,calc(100dvh-1rem))] w-full max-w-5xl flex-col overflow-hidden outline-none animate-enter sm:h-[min(46rem,calc(100dvh-3rem))]"
               >
                 <LiveMessageBoard
-                  showAds={adsVisible}
-                  reactionsEnabled={chatReactionsEnabled}
                   title="Community chat"
                   onClose={() => setChatFocusOpen(false)}
                 />
@@ -1442,15 +1428,7 @@ export function App() {
         onConfigChange={handleConfigChange}
         tabCloakSettings={tabCloakSettings}
         onTabCloakChange={handleTabCloakChange}
-        adSpotEnabled={adSpotEnabled}
         sideChatEnabled={sideChatEnabled}
-        chatReactionsEnabled={chatReactionsEnabled}
-        onChatReactionsChange={(enabled) => {
-          try {
-            localStorage.setItem("polytrack_chat_reactions_enabled", enabled ? "true" : "false");
-          } catch {}
-          setChatReactionsEnabled(enabled);
-        }}
         sideNavHidden={sideNavHidden}
         onSideNavHiddenChange={(hidden) => {
           try {

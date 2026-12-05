@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.14";
+export const SITE_VERSION = "1.7.15";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.15",
+    date: "December 2026",
+    title: "The account pane, chat reactions and the ad-space switch are gone",
+    changes: [
+      "Settings no longer has an Account pane, so there is no sign in, create account or sign out form anywhere.",
+      "Chat reactions are removed, along with the setting that turned them on.",
+      "The always-on \"Ad space\" switch is gone from Settings; ads themselves stay on.",
+    ],
+  },
   {
     version: "1.7.14",
     date: "December 2026",
@@ -162,12 +172,11 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "1.7.0",
     date: "November 2026",
-    title: "Streak milestones, a share card and synced reactions",
+    title: "Streak milestones and a share card",
     changes: [
       "Daily streak milestones at 3, 7, 14, 30, 60, 100 and 365 days, with the next one always shown.",
       "Share streak card turns your run into a 1200x630 image for the phone share sheet or a download.",
       "Top 10 today now sits on the home page, right under Recently played.",
-      "Chat reactions are saved on the hub so everyone sees the same chips.",
     ],
   },
   {
@@ -203,10 +212,8 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "1.6.7",
     date: "November 2026",
-    title: "Message reactions and a full-screen phone chat",
+    title: "A full-screen phone chat",
     changes: [
-      "Tap the smiley under any chat message to drop a quick reaction on it.",
-      "Reactions sit under the message as a little arrow and the emoji with a count, and tapping one adds or removes yours.",
       "On phones, opening Chat now hides the search bar so the conversation gets the whole screen.",
     ],
   },

@@ -126,7 +126,6 @@ ads, `unpkg.com`, `gstatic`, etc.) exactly as they are.
 | `worker.js` | 24–27 | `GAME_ORIGINS.sl/sls/bl` | `config.mirrors.*` |
 | `worker.js` | 58–60 | `VERIFICATION_HOSTS` | `config.ads.verification` |
 | `src/lib/hubApi.ts` | 5 | `WORKER_ORIGIN` fallback | `instanceConfig.hub.apiBase` |
-| `src/lib/checkoutApi.ts` | 2 | same | same |
 | `src/lib/chatImageUrl.test.ts` | 5 | test constant | import from config so the test cannot drift |
 | `src/components/GameCoverArt.tsx` | 36 | `PUBLIC_GAME_ORIGIN` | `instanceConfig.media.gameOrigin` |
 | `src/lib/autoHiddenGames.ts` | 15 | `AUTO_HIDDEN_BASE = "https://poly2.benlaunches.icu"` | `instanceConfig.site.canonicalUrl` |
