@@ -1,0 +1,1 @@
+$(cat files/remove-endpoints-and-history-prompt.md)
