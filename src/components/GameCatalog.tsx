@@ -1268,7 +1268,6 @@ function BlockedCheckRow({
 }
 
 export function GameCatalog({
-  showAdSpot = true,
   onReportBug,
   bugReportOpen = false,
   searchQuery,
@@ -1276,7 +1275,6 @@ export function GameCatalog({
   selectedCategory,
   onSelectCategory,
 }: {
-  showAdSpot?: boolean;
   onReportBug?: (gameName?: string) => void;
   // While the report form is up it owns focus, not the game launcher.
   bugReportOpen?: boolean;
@@ -2602,39 +2600,37 @@ export function GameCatalog({
             </section>
           )}
 
-          {showAdSpot && (
-            <div
-              aria-label="Advertisement"
-              style={{
-                borderRadius: 12,
-                background: "rgba(255, 255, 255, 0.015)",
-                boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.03)",
-              }}
-              className={`flex-col gap-1.5 px-2.5 py-2 ${adSpotHidden ? "hidden" : "flex"}`}
-            >
-              <div className="flex items-center gap-2">
-                <span className="shrink-0 text-[11px] font-medium text-zinc-400">Ad</span>
-                <span aria-hidden="true" className="h-px flex-1 bg-white/[0.06]" />
-                <a
-                  href="mailto:hello@base31.org?subject=Ad%20space%20on%20math_games"
-                  className="shrink-0 text-[11px] text-zinc-400 underline decoration-white/10 underline-offset-2 transition-colors hover:text-zinc-300"
-                >
-                  Advertise
-                </a>
-                <button
-                  type="button"
-                  onClick={dismissAdSpot}
-                  aria-label="Close ad"
-                  title="Close ad (comes back in 30s)"
-                  className="-mr-1 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/10 hover:text-zinc-200"
-                >
-                  <X aria-hidden="true" className="h-3 w-3" />
-                </button>
-              </div>
-              {/* Three ads, three equal columns, on every screen size. */}
-              <AdRow slots={CATALOG_AD_SLOTS} />
+          <div
+            aria-label="Advertisement"
+            style={{
+              borderRadius: 12,
+              background: "rgba(255, 255, 255, 0.015)",
+              boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.03)",
+            }}
+            className={`flex-col gap-1.5 px-2.5 py-2 ${adSpotHidden ? "hidden" : "flex"}`}
+          >
+            <div className="flex items-center gap-2">
+              <span className="shrink-0 text-[11px] font-medium text-zinc-400">Ad</span>
+              <span aria-hidden="true" className="h-px flex-1 bg-white/[0.06]" />
+              <a
+                href="mailto:hello@base31.org?subject=Ad%20space%20on%20math_games"
+                className="shrink-0 text-[11px] text-zinc-400 underline decoration-white/10 underline-offset-2 transition-colors hover:text-zinc-300"
+              >
+                Advertise
+              </a>
+              <button
+                type="button"
+                onClick={dismissAdSpot}
+                aria-label="Close ad"
+                title="Close ad (comes back in 30s)"
+                className="-mr-1 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/10 hover:text-zinc-200"
+              >
+                <X aria-hidden="true" className="h-3 w-3" />
+              </button>
             </div>
-          )}
+            {/* Three ads, three equal columns, on every screen size. */}
+            <AdRow slots={CATALOG_AD_SLOTS} />
+          </div>
 
           {!isFiltered && trendingGames.length > 0 && (
             <TopTenChart games={trendingGames} onLaunch={launchGame} />
@@ -2672,7 +2668,6 @@ export function GameCatalog({
                   {/* The larger ad follows the third shelf on the home view, and
                       a second one further down so the page carries more ads. */}
                   {(index === Math.min(2, genreShelves.length - 1) || index === 6) &&
-                    showAdSpot &&
                     lowerAdVisible && <CatalogNativeAd hidden={adSpotHidden} />}
                 </React.Fragment>
               ))}
@@ -2744,7 +2739,7 @@ export function GameCatalog({
                 <React.Fragment key={game.id}>
                   {/* The larger ad waits until a few rows of games have gone by,
                       and only exists on the unfiltered home view. */}
-                  {index === 12 && showAdSpot && lowerAdVisible && !isFiltered && (
+                  {index === 12 && lowerAdVisible && !isFiltered && (
                     <CatalogNativeAd hidden={adSpotHidden} />
                   )}
                   {renderGameCard(game)}

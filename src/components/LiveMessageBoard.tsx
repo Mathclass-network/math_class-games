@@ -149,11 +149,9 @@ const SEND_WINDOW_MS = 60_000;
 const SEND_WINDOW_MAX = 6;
 
 export function LiveMessageBoard({
-  showAds = true,
   title = "Chat",
   onClose,
 }: {
-  showAds?: boolean;
   title?: string;
   onClose?: () => void;
 }) {
@@ -206,12 +204,6 @@ export function LiveMessageBoard({
   const closeEmojiPicker = React.useCallback(() => setShowEmojiPicker(false), []);
 
   React.useEffect(() => {
-    // Turning ads off stops the cycle and unloads whatever widget is on screen.
-    if (!showAds) {
-      setAdVisible(false);
-      setAdMounted(false);
-      return;
-    }
     let timer = 0;
     function hideAd() {
       setAdVisible(false);
@@ -224,7 +216,7 @@ export function LiveMessageBoard({
     }
     timer = window.setTimeout(showAd, AD_FIRST_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [showAds]);
+  }, []);
 
   // The preview belongs to the current selection; replacing or clearing it
   // releases the object URL instead of leaving it alive for the whole visit.
@@ -707,7 +699,7 @@ export function LiveMessageBoard({
         </div>
       )}
 
-      {showAds && adMounted && (
+      {adMounted && (
         <div
           aria-label="Sponsored"
           className={`shrink-0 border-t border-white/[0.04] px-3 py-1.5 ${adVisible ? "" : "hidden"}`}
