@@ -12,8 +12,7 @@
 //   /api/avatar                         DiceBear proxy with an SVG fallback
 //   /api/gifs, /api/media/gifs          proxied to the Vercel deployment, which
 //                                       owns those integrations' keys
-//   /api/bidvertiser, /adserv/*,
-//   /imasdk/*                           served here, so the ad chain stays
+//   /api/bidvertiser                    served here, so the ad slots stay
 //                                       same-origin without VERCEL_ORIGIN
 //
 // Secrets and vars this expects on the Worker:
@@ -334,8 +333,8 @@ async function submit(request, env) {
 // of which Cloudflare applies. A filtered network blocks the ad domains, so the
 // browser can only reach ad content through this origin; while /api/bidvertiser
 // answered 503 the ad slots were guaranteed to stay empty. The code below is the
-// Worker equivalent of api/bidvertiser.js and the /adserv and /imasdk rewrites,
-// so ads no longer depend on VERCEL_ORIGIN.
+// Worker equivalent of api/bidvertiser.js, so ads no longer depend on
+// VERCEL_ORIGIN.
 
 const BIDVERTISER_FEED = "http://2108662.bdv-w.bidvertiser.com/BidVertiser.dbm";
 const BIDVERTISER_WIDGET = "https://cdn.hyperpromote.com/bidvertiser/tags/active/bdvws.js";
@@ -346,12 +345,6 @@ const BIDVERTISER_DATA = [
   "http://bdvjs.bidvertiser.com/bidvertiser.dbm",
 ];
 const BIDVERTISER_MARKUP = "https://d2b9l3u54v5v39.cloudfront.net/active/bdvw.html";
-const BIDVERTISER_DISPLAY = [
-  "https://bdv.bidvertiser.com/BidVertiser.dbm",
-  "http://bdv.bidvertiser.com/BidVertiser.dbm",
-];
-const BIDVERTISER_DISPLAY_PID = "945850";
-const BIDVERTISER_DISPLAY_BID = "2108105";
 const BIDVERTISER_PUSH = "https://cdn.hyperpromote.com/bidvertiser/tags/activejs/bdpush.js";
 const BIDVERTISER_ASSET_HOSTS = ["bidvertiser.com", "hyperpromote.com", "cloudfront.net", "amazonaws.com"];
 const BIDVERTISER_ASSET_MAX = 1.5 * 1024 * 1024;
@@ -474,41 +467,6 @@ async function bidvertiserData(request, url) {
     }
   }
   if (body === null) return jsResponse("/* BidVertiser data unavailable */", 502);
-  return jsResponse(body);
-}
-
-// The display tag decides its own fill, so an empty answer (the placeholder
-// document BidVertiser returns when it has nothing to show) is reported as
-// unavailable rather than cached or replayed.
-async function bidvertiserDisplay(request, url) {
-  const ref = (url.searchParams.get("ref") || request.headers.get("referer") || "").slice(0, 500);
-  const params = new URLSearchParams({
-    pid: BIDVERTISER_DISPLAY_PID,
-    bid: BIDVERTISER_DISPLAY_BID,
-    cip: visitorIp(request),
-  });
-  const ua = request.headers.get("user-agent");
-  if (ua) params.set("u_agnt", ua);
-  const lang = (request.headers.get("accept-language") || "").split(",")[0];
-  if (lang) params.set("bvlang", lang);
-  if (ref) params.set("bvref", ref);
-
-  let body = "";
-  for (const base of BIDVERTISER_DISPLAY) {
-    try {
-      const upstream = await fetch(base + "?" + params.toString(), { headers: adHeaders(request) });
-      if (!upstream.ok) continue;
-      body = (await upstream.text()).trim();
-      break;
-    } catch {
-      // Try the next origin; a TLS refusal on one says nothing about the other.
-    }
-  }
-
-  // BidVertiser answers with an HTML stub, not script, when it has no fill.
-  if (!body || body.startsWith("<")) {
-    return jsResponse("/* BidVertiser display unit unavailable */", 502);
-  }
   return jsResponse(body);
 }
 
@@ -645,39 +603,10 @@ async function bidvertiser(request, url) {
       return bidvertiserMarkup(request, url);
     case "asset":
       return bidvertiserAsset(request, url);
-    case "display":
-      return bidvertiserDisplay(request, url);
     case "push":
       return bidvertiserPush();
     default:
       return bidvertiserFeed(request, url);
-  }
-}
-
-// /adserv and /imasdk were vercel.json rewrites. Without them the pre-roll could
-// never start on Cloudflare: both paths fell through to the SPA index.html.
-async function proxyAdRoute(request, url) {
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    return new Response("Use GET or HEAD.", { status: 405 });
-  }
-  if (url.pathname.includes("..")) return new Response("Bad path.", { status: 400 });
-
-  const imaSdk = url.pathname.startsWith("/imasdk/");
-  const target = imaSdk
-    ? "https://imasdk.googleapis.com/js/sdkloader/" + url.pathname.slice("/imasdk/".length)
-    : "https://youradexchange.com/" + url.pathname.slice("/adserv/".length);
-
-  try {
-    const upstream = await fetch(target + url.search, {
-      headers: { "user-agent": request.headers.get("user-agent") || BIDVERTISER_UA, accept: "*/*" },
-    });
-    const headers = new Headers();
-    headers.set("content-type", upstream.headers.get("content-type") || (imaSdk ? "application/javascript; charset=utf-8" : "text/plain; charset=utf-8"));
-    headers.set("cache-control", imaSdk ? "public, max-age=86400, s-maxage=604800" : "no-store");
-    headers.set("x-content-type-options", "nosniff");
-    return new Response(request.method === "HEAD" ? null : upstream.body, { status: upstream.status, headers });
-  } catch {
-    return new Response(imaSdk ? "/* IMA SDK unavailable */" : "", { status: 502, headers: { "content-type": "text/plain; charset=utf-8" } });
   }
 }
 
@@ -706,10 +635,6 @@ async function toVercel(request, url, env) {
  */
 export async function handleSiteApi(request, url, env) {
   const path = url.pathname.replace(/\/+$/, "") || "/";
-
-  if (url.pathname.startsWith("/adserv/") || url.pathname.startsWith("/imasdk/")) {
-    return proxyAdRoute(request, url);
-  }
 
   switch (path) {
     case "/api/admin":

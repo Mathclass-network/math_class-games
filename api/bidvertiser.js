@@ -14,7 +14,6 @@
 //   ?what=data      its JSONP ad data
 //   ?what=markup    the native ad markup
 //   ?what=asset     a creative image (allowlisted hosts only)
-//   ?what=display   the plain display tag (pid 945850, bid 2108105)
 //   ?what=push      the push-ads loader (account 2108105, channel 128)
 //
 // Nothing the widget needs leaves the visitor's browser for an ad domain.
@@ -28,17 +27,6 @@ const DATA_URLS = [
   "http://bdvjs.bidvertiser.com/bidvertiser.dbm",
 ];
 const MARKUP_URL = "https://d2b9l3u54v5v39.cloudfront.net/active/bdvw.html";
-
-// The display unit (pid 945850, bid 2108105) is a single script that writes its
-// ad where the tag is loaded. bdv.bidvertiser.com has the same incomplete TLS
-// chain as bidvjs, so plain HTTP is the fallback, and the upstream host is
-// fixed here rather than taken from the query so this route stays closed.
-const DISPLAY_URLS = [
-  "https://bdv.bidvertiser.com/BidVertiser.dbm",
-  "http://bdv.bidvertiser.com/BidVertiser.dbm",
-];
-const DISPLAY_PID = "945850";
-const DISPLAY_BID = "2108105";
 
 // The push-ads loader reads its subscriber id from its own script src and
 // subscribes through /sw.js, which already carries this channel's push keys
@@ -198,43 +186,6 @@ async function serveData(req, res) {
   return res.status(200).send(body);
 }
 
-// The display tag is served from this origin for the same reason as the rest
-// of the chain: a filtered network that blocks the ad domains would otherwise
-// leave the slot empty. The tag decides its own fill, so an empty answer (the
-// placeholder document BidVertiser returns when it has nothing to show) is
-// reported as unavailable rather than cached or replayed.
-async function serveDisplay(req, res) {
-  const url = new URL(req.url || "/api/bidvertiser", "https://local");
-  const ref = (url.searchParams.get("ref") || first(req.headers.referer)).slice(0, 500);
-  const params = new URLSearchParams({ pid: DISPLAY_PID, bid: DISPLAY_BID, cip: visitorIp(req) });
-  const ua = first(req.headers["user-agent"]);
-  if (ua) params.set("u_agnt", ua);
-  const lang = first(req.headers["accept-language"]).split(",")[0];
-  if (lang) params.set("bvlang", lang);
-  if (ref) params.set("bvref", ref);
-
-  const headers = fetchHeaders(req);
-  let body = "";
-  for (const base of DISPLAY_URLS) {
-    try {
-      const upstream = await fetch(base + "?" + params.toString(), { headers });
-      if (!upstream.ok) continue;
-      body = (await upstream.text()).trim();
-      break;
-    } catch {
-      // Try the next origin; a TLS refusal on one says nothing about the other.
-    }
-  }
-
-  res.setHeader("Content-Type", "application/javascript; charset=utf-8");
-  res.setHeader("Cache-Control", "no-store");
-  // BidVertiser answers with an HTML stub, not script, when it has no fill.
-  if (!body || body.startsWith("<")) {
-    return res.status(502).send("/* BidVertiser display unit unavailable */");
-  }
-  return res.status(200).send(body);
-}
-
 async function servePush(res) {
   try {
     const upstream = await fetch(PUSH_JS, { headers: { "User-Agent": BROWSER_UA } });
@@ -344,8 +295,6 @@ module.exports = async function handler(req, res) {
       return serveMarkup(req, res);
     case "asset":
       return serveAsset(req, res);
-    case "display":
-      return serveDisplay(req, res);
     case "push":
       return servePush(res);
     default:

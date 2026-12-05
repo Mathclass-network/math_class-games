@@ -20,7 +20,6 @@ import { loadGameCardLayout, onGameCardLayoutChange, type GameCardLayout } from 
 import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { GameCoverArt } from "./GameCoverArt";
 import { AdRow, BidvertiserAd } from "./BidvertiserAd";
-import { GameLaunchAd } from "./GameLaunchAd";
 import { PanicButton } from "./PanicButton";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
 import { CONTINUE_GAME_EVENT } from "./NotificationsButton";
@@ -1311,10 +1310,6 @@ export function GameCatalog({
   // The launcher fades out before it unmounts, so leaving a game does not snap.
   const [launcherClosing, setLauncherClosing] = React.useState(false);
   const launcherCloseTimerRef = React.useRef<number | null>(null);
-  // A card click is parked here while its pre-roll plays; the game opens as
-  // soon as the ad break ends (or fails to load).
-  const [pendingLaunch, setPendingLaunch] = React.useState<GameItem | null>(null);
-  const pendingLaunchRef = React.useRef<GameItem | null>(null);
   React.useEffect(() => {
     return () => {
       if (launcherCloseTimerRef.current) window.clearTimeout(launcherCloseTimerRef.current);
@@ -1818,40 +1813,15 @@ export function GameCatalog({
       .catch(() => {});
   };
 
-  const openGameNow = (game: GameItem) => {
-    if (game.disabled) return;
-    openLauncher(game);
-  };
-
-  const completePendingLaunch = () => {
-    const game = pendingLaunchRef.current;
-    pendingLaunchRef.current = null;
-    setPendingLaunch(null);
-    if (!game) return;
-    handleGameClick(game);
-    openGameNow(game);
-  };
-
-  const cancelPendingLaunch = () => {
-    pendingLaunchRef.current = null;
-    setPendingLaunch(null);
-  };
-
-  // Every card click, shuffle and notification launch goes through here. With
-  // ads on, the pre-roll overlay owns the launch and opens the game when its
-  // ad break ends. Returns true when the launch was handed to that overlay, so
-  // callers without a click event know not to open a tab themselves.
+  // Every card click, shuffle and notification launch goes through here. A
+  // playable game opens in the launcher straight away: there is no ad gate in
+  // front of the catalog, so a click on a game never opens an ad instead.
   const launchGame = (game: GameItem, event?: React.MouseEvent) => {
     // A playable game always opens in the launcher, so the anchor never gets
     // the chance to open a tab. Disabled cards keep their plain link.
     const embed = !game.disabled;
-    if (embed || showAdSpot) event?.preventDefault();
+    if (embed) event?.preventDefault();
     rememberCatalogScroll();
-    if (showAdSpot) {
-      pendingLaunchRef.current = game;
-      setPendingLaunch(game);
-      return true;
-    }
     handleGameClick(game);
     if (embed) openLauncher(game);
     return false;
@@ -2301,10 +2271,10 @@ export function GameCatalog({
           data-tour-target="game-categories"
           className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
         >
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto sm:overflow-visible">
             <h2
               aria-live="polite"
-              className="flex min-w-0 items-baseline gap-1.5 truncate text-sm font-semibold text-zinc-100 sm:text-base"
+              className="flex min-w-max items-baseline gap-1.5 whitespace-nowrap text-sm font-semibold text-zinc-100 sm:min-w-0 sm:truncate sm:text-base"
             >
               {(() => {
                 const CategoryIcon = CATEGORY_ICONS[selectedCategory];
@@ -2316,9 +2286,9 @@ export function GameCatalog({
               <span className="font-normal text-zinc-400">
                 {filteredGames.length === 1 ? "game" : "games"} in
               </span>
-              <span className="truncate">{CATEGORY_NAMES[selectedCategory]}</span>
+              <span>{CATEGORY_NAMES[selectedCategory]}</span>
               {searchQuery.trim() && (
-                <span className="truncate text-xs font-normal text-zinc-500">
+                <span className="text-xs font-normal text-zinc-500">
                   for “{searchQuery.trim()}”
                 </span>
               )}
@@ -3069,17 +3039,6 @@ export function GameCatalog({
                 )}
               </div>
             </div>,
-            document.body
-          )
-        : null}
-
-      {pendingLaunch && typeof document !== "undefined"
-        ? createPortal(
-            <GameLaunchAd
-              game={pendingLaunch}
-              onComplete={completePendingLaunch}
-              onCancel={cancelPendingLaunch}
-            />,
             document.body
           )
         : null}

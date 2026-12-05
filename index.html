@@ -53,39 +53,6 @@
     <link rel="icon" href="/images/app-icon.svg?v=2" type="image/svg+xml">
     <meta name="monetag" content="a71e9b27288f5230ca0709c193abd848">
 
-    <!-- BidVertiser XML feed ads (served by /api/bidvertiser). Respects the "Turn off ads" switch. -->
-    <script>
-      (function () {
-        try { if (localStorage.getItem('polytrack_notification_ads') === 'off') return; } catch (e) {}
-        // This bar is the 2108105 account's XML feed, so it stays off
-        // games.mathclass.uk, whose slots are filled by the 2109175 widget.
-        if (location.hostname.toLowerCase() === 'games.mathclass.uk') return;
-        function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-        window.addEventListener('load', function () {
-          fetch('/api/bidvertiser?max=3&q=games&ref=' + encodeURIComponent(location.href))
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-              if (!d || !d.ads || !d.ads.length) return;
-              var bar = document.createElement('div');
-              bar.id = 'bv-xml-ads';
-              // Three ads, three equal columns at every width; the text lines
-              // truncate instead of pushing the bar into a sideways scroller.
-              bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 30px 6px 8px;background:rgba(15,15,20,.92);font:12px system-ui,sans-serif';
-              bar.innerHTML = d.ads.slice(0, 3).map(function (a) {
-                return '<a href="' + esc(a.redirect) + '" target="_blank" rel="noopener sponsored" style="min-width:0;color:#fff;text-decoration:none;display:flex;gap:6px;align-items:center;overflow:hidden">' +
-                  (a.image ? '<img src="' + esc(a.image) + '" alt="" style="width:32px;height:32px;object-fit:cover;border-radius:6px;flex:none">' : '') +
-                  '<span style="min-width:0;overflow:hidden"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.title) + '</b>' +
-                  '<span style="display:block;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.description) + '</span>' +
-                  '<span style="display:block;color:#7dd3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(a.displayURL) + '</span></span></a>';
-              }).join('') + '<button aria-label="Close ads" style="position:absolute;top:2px;right:2px;background:none;border:0;color:#fff;font-size:16px;line-height:1;cursor:pointer">&times;</button>';
-              bar.querySelector('button').onclick = function () { bar.remove(); };
-              document.body.appendChild(bar);
-            })
-            .catch(function () {});
-        });
-      })();
-    </script>
-
     <!-- Umami Analytics -->
     <script defer src="https://cloud.umami.is/script.js" data-website-id="aa6aa18f-f2d9-4b7f-be91-9fffdc04d89f"></script>
 
@@ -97,7 +64,7 @@
 
     <!-- Prebuilt Tailwind CSS (npm run build:css) -->
     <link rel="stylesheet" href="./dist/styles.css">
-    <link rel="modulepreload" href="./dist/home.bundle-HYFCE3FN.js">
+    <link rel="modulepreload" href="./dist/home.bundle-VZRAREYT.js">
 
     <style>
       * {
@@ -338,45 +305,22 @@
 
     <!-- Pre-compiled application bundle. It is an ES module so the settings,
          admin and change log dialogs load as separate chunks on first use. -->
-    <script type="module" src="./dist/home.bundle-HYFCE3FN.js"></script>
+    <script type="module" src="./dist/home.bundle-VZRAREYT.js"></script>
 
-    <!-- In-page display unit (abscloud). -->
-    <script data-cfasync="false" src="/api/proxy/ads/abscloud/1/7a24be768e94c7e51a72294bbf330cb2"></script>
+    <!-- No page-level click-handling ad scripts are loaded. The networks'
+         clickunder and popunder units used to sit here: they opened a tab on
+         any page click and could cover the page with a click layer that
+         blocked scrolling. In-feed ads come from the slots the app renders,
+         and the push loader below only handles notifications; neither takes
+         over page clicks. -->
 
-    <!-- Additional in-page units: abscloud and bauval. These load straight from
-         the network, so the impression is counted against this publisher ID. -->
-    <script data-cfasync="false" src="https://abscloud.org/1/5e20f782466f1f014326afca39c2bb8c"></script>
-    <script data-cfasync="false" src="https://bauval.org/14/95ce4385853182000bb3e6e0e37d17e6"></script>
-
-    <!-- BidVertiser display unit (pid 945850, bid 2108105). The tag is asked
-         for from the visitor's browser first: that is the request BidVertiser
-         counts as an impression for this account. Fetching it server-side from
-         /api/bidvertiser?what=display made every impression arrive from one
-         datacenter IP, which the network discards, and the tag answered with
-         its no-fill stub, so the slot stayed empty and nothing was counted.
-         The same-origin proxy is kept as the retry for a blocked ad domain.
-         Respects the "Turn off ads" switch and stays off games.mathclass.uk,
-         whose slots belong to the 2109175 account. -->
-    <script>
-      (function () {
-        try { if (localStorage.getItem('polytrack_notification_ads') === 'off') return; } catch (e) {}
-        if (location.hostname.toLowerCase() === 'games.mathclass.uk') return;
-        var bvRef = encodeURIComponent(location.href);
-        window.__bvDisplayFallback = function () {
-          window.__bvDisplayFallback = function () {};
-          document.write('<script data-cfasync="false" src="/api/bidvertiser?what=display&ref=' +
-            bvRef + '" type="text/javascript"><\/script>');
-        };
-        document.write('<script data-cfasync="false" src="https://bdv.bidvertiser.com/BidVertiser.dbm?pid=945850&bid=2108105&bvref=' +
-          bvRef + '" onerror="window.__bvDisplayFallback()" type="text/javascript"><\/script>');
-      })();
-    </script>
-
-    <!-- BidVertiser push ads. The loader reads its subscriber id from its own
-         script src and subscribes through /sw.js, whose adkPushParams block
-         names this channel; the account follows the domain, as it does for the
-         widget. The ad CDN is tried first and /api/bidvertiser?what=push takes
-         over when it is blocked. Respects the "Turn off ads" switch. -->
+    <!-- BidVertiser push ads. This loader only subscribes to notification
+         ads; it never listens for page clicks. It reads its subscriber id
+         from its own script src and subscribes through /sw.js, whose
+         adkPushParams block names this channel; the account follows the
+         domain, as it does for the widget. The ad CDN is tried first and
+         /api/bidvertiser?what=push takes over when it is blocked. A stored
+         "off" choice from an older build skips the loader. -->
     <script>
       (function () {
         if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;

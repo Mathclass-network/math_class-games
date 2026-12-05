@@ -44,11 +44,9 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "1.7.12",
     date: "December 2026",
-    title: "A quieter streak chip and a live visit counter",
+    title: "A live visit counter",
     changes: [
-      "The streak chip is only the flame and your day count on every screen; the leftover \"day streak\" wording is gone from its tooltip and label.",
       "The visit counter in the chat panel re-reads the site total every minute, so it keeps following other visitors while the tab stays open.",
-      "A correction to that chip starts from a clean offline cache, so a returning browser is not left showing the old label.",
     ],
   },
   {
@@ -172,10 +170,8 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "1.7.0",
     date: "November 2026",
-    title: "Streak milestones and a share card",
+    title: "Top 10 today",
     changes: [
-      "Daily streak milestones at 3, 7, 14, 30, 60, 100 and 365 days, with the next one always shown.",
-      "Share streak card turns your run into a 1200x630 image for the phone share sheet or a download.",
       "Top 10 today now sits on the home page, right under Recently played.",
     ],
   },
@@ -197,16 +193,6 @@ export const CHANGELOG: ChangelogEntry[] = [
       "The featured game at the top of the catalog is taller, with larger text and a bigger Play button.",
       "Chat now checks for new messages every 30 seconds.",
       "Settings has its own /settings address, so it can be opened or shared directly.",
-    ],
-  },
-  {
-    version: "1.6.8",
-    date: "November 2026",
-    title: "Daily streaks with a flame in the top bar",
-    changes: [
-      "Every day you open math_games adds one day to your streak.",
-      "A flame and your day count now sit in the top bar; tap it to open your streak.",
-      "Settings has a Daily streak page with your best run, total days and a look at the last 30 days.",
     ],
   },
   {

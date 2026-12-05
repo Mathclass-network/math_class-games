@@ -1,6 +1,6 @@
 import { checkForUpdate, applyUpdate, type CheckUpdateResult } from "@/lib/updateChecker";
 import * as React from "react";
-import { X, ArrowLeft, ChevronRight, Lock, ShieldAlert, Check, Key, ShieldCheck, Eye, EyeOff, Bell, BellOff, Github, Globe, Download, Trash2, Bug, BarChart3, Timer, MousePointerClick, Gamepad2, Trophy, Search, Flame, CalendarDays, LayoutGrid, Megaphone, WifiOff, EyeOff as CloakIcon, Siren, Link2, Mail, RotateCcw, Gift, ExternalLink, Keyboard, RefreshCw, CheckCircle2, Share2 } from "lucide-react";
+import { X, ArrowLeft, ChevronRight, Lock, ShieldAlert, Check, Key, ShieldCheck, Eye, EyeOff, Bell, BellOff, Github, Globe, Download, Trash2, Bug, BarChart3, Timer, MousePointerClick, Gamepad2, Trophy, Search, LayoutGrid, Megaphone, WifiOff, EyeOff as CloakIcon, Siren, Link2, Mail, RotateCcw, Gift, ExternalLink, Keyboard, RefreshCw, CheckCircle2, Share2 } from "lucide-react";
 import { loadReferrals, type ReferralLink } from "@/lib/referrals";
 import { SITE_VERSION } from "@/lib/changelog";
 import { useDialogFocus } from "@/lib/dialogFocus";
@@ -42,17 +42,6 @@ import {
   type PlayStats,
 } from "@/lib/playStats";
 import { hardResetSite } from "@/lib/hardReset";
-import {
-  dayKey,
-  loadStreak,
-  recordVisit,
-  subscribeStreak,
-  currentStreakMilestone,
-  nextStreakMilestone,
-  STREAK_MILESTONES,
-  type StreakData,
-} from "@/lib/streak";
-import { shareStreakCard } from "@/lib/streakCard";
 import { canInstall, isInstalled, isIos, onInstallAvailabilityChange, promptInstall } from "@/lib/pwaInstall";
 import { canHoverPointer } from "./SideNav";
 
@@ -72,8 +61,6 @@ interface SettingsModalProps {
   onFooterHiddenChange?: (hidden: boolean) => void;
   sideNavHidden?: boolean;
   onSideNavHiddenChange?: (hidden: boolean) => void;
-  /** Opens the dialog straight to a pane, e.g. from the top-bar streak chip. */
-  initialSection?: DesktopTab | null;
   updateReady?: boolean;
   onUpdateReadyChange?: (ready: boolean) => void;
 }
@@ -96,7 +83,7 @@ const SITE_MIRRORS = [
 
 type ProxyCheckStatus = "idle" | "checking" | "reachable" | "blocked";
 
-type DesktopTab = "general" | "install" | "shortcuts" | "stats" | "streak" | "security" | "notifications" | "cloak" | "panic" | "ads" | "referrals" | "launched" | "support" | "offline" | "proxies";
+type DesktopTab = "general" | "install" | "shortcuts" | "stats" | "security" | "notifications" | "cloak" | "panic" | "ads" | "referrals" | "launched" | "support" | "offline" | "proxies";
 
 const DESKTOP_NAV: { heading: string; items: { id: DesktopTab; label: string; icon: React.ComponentType<{ className?: string }>; keywords: string }[] }[] = [
   { heading: "General", items: [
@@ -104,7 +91,6 @@ const DESKTOP_NAV: { heading: string; items: { id: DesktopTab; label: string; ic
     { id: "install", label: "Install app", icon: Download, keywords: "install app pwa home screen desktop standalone add to home screen" },
     { id: "shortcuts", label: "Keyboard shortcuts", icon: Keyboard, keywords: "keyboard shortcuts hotkeys keys command palette ctrl k meta k search panic escape enter" },
     { id: "stats", label: "Your stats", icon: BarChart3, keywords: "play time clicks most played games stats" },
-    { id: "streak", label: "Daily streak", icon: Flame, keywords: "streak fire flame daily visit days login keep going record" },
     { id: "security", label: "Site lock", icon: Lock, keywords: "password lock security site" },
     { id: "notifications", label: "Notifications", icon: Bell, keywords: "notifications new games chat alerts" },
   ] },
@@ -176,7 +162,6 @@ export function SettingsModal({
   onFooterHiddenChange,
   sideNavHidden = false,
   onSideNavHiddenChange,
-  initialSection = null,
   updateReady = false,
   onUpdateReadyChange
 }: SettingsModalProps) {
@@ -298,10 +283,9 @@ export function SettingsModal({
   );
   React.useEffect(() => {
     if (!isOpen) return;
-    // A requested pane (the streak chip) wins; otherwise start at General.
-    setDesktopTab(initialSection ?? "general");
-    setMobileSection(initialSection ?? null);
-  }, [isOpen, initialSection]);
+    setDesktopTab("general");
+    setMobileSection(null);
+  }, [isOpen]);
 
   // Referral cards come from referrals.json; load them the first time the dialog
   // opens instead of on every page load.
@@ -396,56 +380,6 @@ export function SettingsModal({
     setStatsEnabled(isPlayStatsEnabled());
     return subscribePlayStats(setPlayStats);
   }, [isOpen]);
-
-  // Daily streak, refreshed every time the dialog opens.
-  const [streak, setStreak] = React.useState<StreakData>(loadStreak);
-  React.useEffect(() => {
-    if (!isOpen) return;
-    setStreak(recordVisit());
-    return subscribeStreak(setStreak);
-  }, [isOpen]);
-
-  const streakDays = React.useMemo(() => {
-    const visited = new Set(streak.history);
-    const days: { key: string; label: string; visited: boolean; today: boolean }[] = [];
-    const now = new Date();
-    for (let offset = 29; offset >= 0; offset -= 1) {
-      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
-      const key = dayKey(date);
-      days.push({
-        key,
-        label: date.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-        visited: visited.has(key),
-        today: offset === 0,
-      });
-    }
-    return days;
-  }, [streak]);
-  const streakDaysVisited = streakDays.filter((day) => day.visited).length;
-  const streakMilestone = currentStreakMilestone(streak.current);
-  const nextMilestone = nextStreakMilestone(streak.current);
-  const [sharingStreak, setSharingStreak] = React.useState(false);
-  const [streakShareNote, setStreakShareNote] = React.useState("");
-
-  const handleShareStreak = React.useCallback(async () => {
-    if (sharingStreak) return;
-    setSharingStreak(true);
-    setStreakShareNote("");
-    try {
-      const result = await shareStreakCard(streak);
-      setStreakShareNote(
-        result === "shared"
-          ? "Streak card shared."
-          : result === "downloaded"
-            ? "Streak card saved to your downloads."
-            : "Share cancelled."
-      );
-    } catch {
-      setStreakShareNote("Couldn't build the streak card. Try again.");
-    } finally {
-      setSharingStreak(false);
-    }
-  }, [sharingStreak, streak]);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -1441,180 +1375,6 @@ export function SettingsModal({
             <p className="text-[11px] leading-relaxed text-zinc-500">
               Time counts every second while the hub is open or a game is running, and stops when Always count is off.
               Statistics stay on this device.
-            </p>
-          </div>
-        </section>
-        </div>
-
-        {/* Daily streak */}
-        <div style={paneStyle("streak")}>
-        <section className="flex flex-col gap-3 border-t border-white/[0.08] pt-3" aria-labelledby="streak-title">
-          <div className="flex items-start gap-2">
-            <div
-              style={ICON_TILE}
-              className="p-1.5 text-amber-300"
-            >
-              <Flame aria-hidden="true" className="h-4 w-4 fill-amber-400/30" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-base font-medium text-zinc-100">
-                <span id="streak-title">Daily streak</span>
-                <span className="font-mono text-[11px] text-zinc-500">this device</span>
-              </div>
-              <div className="text-xs text-zinc-400">
-                Every day you open math_games adds one day to your streak
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <span className="font-mono text-3xl font-medium leading-none tabular-nums text-amber-300">
-              {streak.current}
-            </span>
-            <div className="min-w-0">
-              <div className="text-sm font-medium text-zinc-100">
-                {streak.current === 1 ? "day" : "days"} in a row
-              </div>
-              <div className="text-[11px] text-zinc-400">
-                {streak.lastVisit === dayKey()
-                  ? "Today is counted — come back tomorrow to keep it going."
-                  : "Open the site today to add a day."}
-              </div>
-            </div>
-            <Flame
-              aria-hidden="true"
-              className="ml-auto h-7 w-7 shrink-0 fill-amber-400/20 text-amber-300"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void handleShareStreak()}
-              disabled={sharingStreak}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white disabled:cursor-wait disabled:opacity-60"
-            >
-              <Download aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>{sharingStreak ? "Building card…" : "Share streak card"}</span>
-            </button>
-            {streakMilestone && (
-              <span className="font-mono text-[11px] text-amber-300/80">
-                {streakMilestone.name} unlocked
-              </span>
-            )}
-          </div>
-          {streakShareNote && (
-            <p role="status" aria-live="polite" className="text-[11px] leading-relaxed text-zinc-400">
-              {streakShareNote}
-            </p>
-          )}
-
-          <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-white/[0.02] p-3 ring-1 ring-inset ring-white/[0.06]">
-              <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
-                <Trophy aria-hidden="true" className="h-3 w-3 text-zinc-500" />
-                Longest streak
-              </div>
-              <div className="mt-1 font-mono text-lg font-medium  text-zinc-100">
-                {streak.longest.toLocaleString("en-US")}
-                <span className="ml-1 text-xs font-normal text-zinc-500">
-                  {streak.longest === 1 ? "day" : "days"}
-                </span>
-              </div>
-            </div>
-            <div className="rounded-xl bg-white/[0.02] p-3 ring-1 ring-inset ring-white/[0.06]">
-              <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
-                <CalendarDays aria-hidden="true" className="h-3 w-3 text-zinc-500" />
-                Total days
-              </div>
-              <div className="mt-1 font-mono text-lg font-medium  text-zinc-100">
-                {streak.totalDays.toLocaleString("en-US")}
-                <span className="ml-1 text-xs font-normal text-zinc-500">visited</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-white/[0.02] p-3 ring-1 ring-inset ring-white/[0.06]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-zinc-200">Milestones</span>
-              <span className="text-[11px] text-zinc-500">
-                {nextMilestone
-                  ? `${nextMilestone.days - streak.current} more ${nextMilestone.days - streak.current === 1 ? "day" : "days"} to ${nextMilestone.name}`
-                  : "Every milestone unlocked"}
-              </span>
-            </div>
-            <div className="mt-2 grid grid-cols-4 gap-1.5">
-              {STREAK_MILESTONES.map((milestone) => {
-                const reached = streak.current >= milestone.days;
-                const upcoming = nextMilestone?.days === milestone.days;
-                return (
-                  <div
-                    key={milestone.days}
-                    title={milestone.blurb}
-                    aria-label={`${milestone.days}-day milestone: ${milestone.name}${reached ? ", unlocked" : ""}`}
-                    className={`flex flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-center ring-1 ring-inset ${
-                      reached
-                        ? "bg-amber-400/[0.07] ring-amber-400/20"
-                        : upcoming
-                          ? "bg-white/[0.04] ring-white/15"
-                          : "bg-white/[0.02] ring-white/[0.06]"
-                    }`}
-                  >
-                    <Flame
-                      aria-hidden="true"
-                      className={`h-3.5 w-3.5 ${reached ? "fill-amber-400/30 text-amber-300" : "text-zinc-600"}`}
-                    />
-                    <span
-                      className={`font-mono text-xs font-medium tabular-nums ${
-                        reached ? "text-amber-200" : "text-zinc-400"
-                      }`}
-                    >
-                      {milestone.days}
-                    </span>
-                    <span
-                      className={`w-full truncate text-[11px] ${
-                        reached ? "text-amber-200/80" : "text-zinc-500"
-                      }`}
-                    >
-                      {milestone.name}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
-              Milestones belong to the current run, so a missed day starts them over from 1.
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-white/[0.02] p-3 ring-1 ring-inset ring-white/[0.06]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-zinc-200">Last 30 days</span>
-              <span className="text-[11px] text-zinc-500">{streakDaysVisited} visited</span>
-            </div>
-            <div
-              role="img"
-              aria-label={`${streakDaysVisited} of the last 30 days visited`}
-              className="mt-2 grid grid-cols-10 gap-1"
-            >
-              {streakDays.map((day) => (
-                <span
-                  key={day.key}
-                  aria-hidden="true"
-                  title={`${day.label} — ${day.visited ? "visited" : "missed"}${
-                    day.today ? " (today)" : ""
-                  }`}
-                  className={`h-4 rounded-[4px] ${day.visited ? "bg-amber-400/80" : "bg-white/[0.05]"} ${
-                    day.today ? "ring-1 ring-inset ring-white/70" : ""
-                  }`}
-                />
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
-              {streak.lastVisit
-                ? `Last visit ${new Date(`${streak.lastVisit}T00:00:00`).toLocaleDateString()}. `
-                : "No visit recorded yet. "}
-              Streaks stay in this browser; a hard reset clears them.
             </p>
           </div>
         </section>

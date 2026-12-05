@@ -8,7 +8,7 @@
 //
 // Usage:
 //   npm test                 # every *.test.ts under src/ and test/
-//   node scripts/run-tests.mjs src/lib/streak.test.ts
+//   node scripts/run-tests.mjs src/lib/catalog.test.ts
 import { build } from "esbuild";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";

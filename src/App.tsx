@@ -1,6 +1,6 @@
 import { checkForUpdate, applyUpdate } from "./lib/updateChecker";
 import * as React from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { GameCatalog, initialCategory, initialSearchQuery, type CategoryId } from "./components/GameCatalog";
 import { SideNav, SideNavDrawer, canHoverPointer, type SideNavSection } from "./components/SideNav";
 import { PanicButton } from "./components/PanicButton";
@@ -63,7 +63,6 @@ import { BUG_REPORT_FORM_URL, loadSiteMeta, type SiteMeta } from "./lib/siteMeta
 import { maybeNotifyNewGames, notifySiteUpdate } from "./lib/gameNotifications";
 import { canInstall, isInstalled, onInstallAvailabilityChange, promptInstall } from "./lib/pwaInstall";
 import { finalizePlaySession, startPlayStatsClock } from "./lib/playStats";
-import { loadStreak, recordVisit, subscribeStreak, type StreakData } from "./lib/streak";
 import { loadCatalog } from "./lib/catalog";
 import { useDialogFocus } from "./lib/dialogFocus";
 import {
@@ -196,9 +195,6 @@ export function App() {
   const [commandPaletteOpen, setCommandPaletteOpen] = React.useState(false);
   const [installAvailable, setInstallAvailable] = React.useState(canInstall);
   const [installed, setInstalled] = React.useState(isInstalled);
-  // The flame opens Settings straight on the streak pane; the gear opens General.
-  const [settingsSection, setSettingsSection] = React.useState<"streak" | null>(null);
-  const [streak, setStreak] = React.useState<StreakData>(loadStreak);
   const [referralNudgeOpen, setReferralNudgeOpen] = React.useState(false);
   const closeReferralNudge = React.useCallback(() => setReferralNudgeOpen(false), []);
   const visitCountedRef = React.useRef(false);
@@ -267,6 +263,8 @@ export function App() {
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
   // The header keeps four actions; everything else lives behind this menu.
   const [headerMenuOpen, setHeaderMenuOpen] = React.useState(false);
+  // Phones show a search button; this panel holds the field until it is opened.
+  const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);
   const headerMenuRef = React.useRef<HTMLDivElement>(null);
   // The brand chip opens the partner links (movies and a second game hub).
   const [brandMenuOpen, setBrandMenuOpen] = React.useState(false);
@@ -276,6 +274,32 @@ export function App() {
   const [chatFocusOpen, setChatFocusOpen] = React.useState(false);
   const chatDialogRef = React.useRef<HTMLDivElement>(null);
   const searchRef = React.useRef<HTMLInputElement>(null);
+  const searchMenuRef = React.useRef<HTMLDivElement>(null);
+
+  // The mobile search button opens the panel; focus lands in the field once it
+  // is on screen, so a tap is all it takes to start typing.
+  const focusSearch = React.useCallback(() => {
+    // Render the panel before focusing: iOS only raises the keyboard when focus
+    // happens inside the tap that opened it, not in a later timer.
+    flushSync(() => setMobileSearchOpen(true));
+    searchRef.current?.focus();
+  }, []);
+
+  React.useEffect(() => {
+    if (!mobileSearchOpen) return;
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!searchMenuRef.current?.contains(event.target as Node)) setMobileSearchOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileSearchOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileSearchOpen]);
 
   useDialogFocus({
     active: chatFocusOpen,
@@ -296,8 +320,8 @@ export function App() {
     () => window.matchMedia("(max-width: 767px)").matches,
     []
   );
-  // A tablet is wider than a phone but still short of the desktop rail: it has
-  // room for the streak in the header, and its bug reports go to the form.
+  // A tablet is wider than a phone but still short of the desktop rail, and
+  // its bug reports go to the form.
   const isTabletViewport = React.useMemo(
     () => window.matchMedia("(min-width: 768px) and (max-width: 1279px)").matches,
     []
@@ -398,23 +422,6 @@ export function App() {
     } catch {
       // The visit prompt is optional when browser storage is unavailable.
     }
-  }, []);
-
-  // One streak day per local calendar day: a fresh load counts, and so does
-  // coming back to a tab that was left open across midnight.
-  React.useEffect(() => {
-    setStreak(recordVisit());
-    const stopListening = subscribeStreak(setStreak);
-    const sync = () => {
-      if (document.visibilityState === "visible") setStreak(recordVisit());
-    };
-    document.addEventListener("visibilitychange", sync);
-    window.addEventListener("focus", sync);
-    return () => {
-      stopListening();
-      document.removeEventListener("visibilitychange", sync);
-      window.removeEventListener("focus", sync);
-    };
   }, []);
 
   React.useEffect(() => {
@@ -581,8 +588,7 @@ export function App() {
 
   // Settings has its own address, so a phone can open it directly or a link can
   // be shared. The path follows the dialog open and closed.
-  const openSettings = React.useCallback((section: "streak" | null = null) => {
-    setSettingsSection(section);
+  const openSettings = React.useCallback(() => {
     setSettingsOpen(true);
     try {
       if (!settingsOpenFromUrl()) {
@@ -594,7 +600,6 @@ export function App() {
 
   const closeSettings = React.useCallback(() => {
     setSettingsOpen(false);
-    setSettingsSection(null);
     try {
       if (settingsOpenFromUrl()) {
         window.history.replaceState(null, "", settingsReturnUrlRef.current || "/");
@@ -628,7 +633,6 @@ export function App() {
     const syncSettingsWithUrl = () => {
       const open = settingsOpenFromUrl();
       setSettingsOpen(open);
-      if (!open) setSettingsSection(null);
     };
     window.addEventListener("popstate", syncSettingsWithUrl);
     return () => window.removeEventListener("popstate", syncSettingsWithUrl);
@@ -647,11 +651,11 @@ export function App() {
       }
       if (document.querySelector('[role="dialog"]')) return;
       event.preventDefault();
-      searchRef.current?.focus();
+      focusSearch();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [focusSearch]);
 
   // ⌘K / Ctrl+K is the command palette everywhere except inside another dialog.
   React.useEffect(() => {
@@ -707,6 +711,7 @@ export function App() {
 
   const selectCategory = React.useCallback((category: CategoryId) => {
     setSelectedCategory(category);
+    setMobileSearchOpen(false);
     setMobileNavOpen(false);
     setChatFocusOpen(false);
     setMobilePanel("games");
@@ -732,7 +737,7 @@ export function App() {
         hint: "/",
         group: "Play",
         icon: Search,
-        run: () => window.setTimeout(() => searchRef.current?.focus(), 80),
+        run: focusSearch,
       },
       {
         id: "random",
@@ -763,7 +768,7 @@ export function App() {
         label: "Open settings",
         group: "Site",
         icon: Settings,
-        run: () => openSettings(null),
+        run: () => openSettings(),
       },
       {
         id: "changelog",
@@ -895,7 +900,7 @@ export function App() {
         ],
       },
     ];
-  }, [selectedCategory, selectCategory, sideChatEnabled, chatFocusOpen, openBugReport]);
+  }, [selectedCategory, selectCategory, sideChatEnabled, chatFocusOpen, openBugReport, focusSearch]);
 
   // Animate the collapse over the links' real width: transitioning a fixed max-width
   // leaves dead time before the links start to shrink, which reads as a snap.
@@ -1025,77 +1030,116 @@ export function App() {
                 mobilePanel === "chat" ? "hidden md:block" : ""
               }`}
             >
-              <div className="relative w-full">
-                <label htmlFor="game-search" className="sr-only">
-                  Search games
-                </label>
-                <Search
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400 sm:left-3 sm:h-4 sm:w-4"
-                />
-                <input
-                  id="game-search"
-                  ref={searchRef}
-                  type="search"
-                  name="q"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape" && searchQuery) {
-                      event.preventDefault();
-                      setSearchQuery("");
+              <div ref={searchMenuRef} data-tour-target="search" className="relative w-full">
+                {/* Phones get a search button; the field opens in a dropdown
+                    under it so the header keeps one compact row. */}
+                <button
+                  id="game-search-button"
+                  type="button"
+                  onClick={() => {
+                    if (mobileSearchOpen) {
+                      setMobileSearchOpen(false);
+                      searchRef.current?.blur();
+                    } else {
+                      focusSearch();
                     }
                   }}
-                  placeholder="Search 700+ games"
-                  autoComplete="off"
-                  spellCheck={false}
+                  aria-label="Search games"
+                  aria-expanded={mobileSearchOpen}
+                  aria-controls="game-search-panel"
                   style={{
                     ...CHIP_STYLE,
                     borderRadius: 8,
                     background: "rgba(255, 255, 255, 0.03)",
                   }}
-                  className="h-8 w-full appearance-none pl-8 pr-11 text-xs text-zinc-100 transition-colors placeholder:text-zinc-500 focus:outline-none sm:h-10 sm:pl-9 sm:pr-16 sm:text-sm [&::-webkit-search-cancel-button]:appearance-none"
-                />
-                {searchQuery ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery("");
-                      searchRef.current?.focus();
-                    }}
-                    aria-label="Clear search"
-                    className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 sm:right-2 sm:h-7 sm:w-7"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                ) : (
-                  <kbd
+                  className="flex h-8 w-full items-center gap-2 px-2.5 text-left text-xs text-zinc-300 transition-colors hover:text-white sm:hidden"
+                >
+                  <Search aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                  <span className="min-w-0 flex-1 truncate">
+                    {searchQuery.trim() || "Search games"}
+                  </span>
+                  <ChevronDown
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] leading-none text-zinc-500 sm:block"
-                  >
-                    /
-                  </kbd>
-                )}
+                    className={`h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform ${
+                      mobileSearchOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                <div
+                  id="game-search-panel"
+                  className={`${mobileSearchOpen ? "block" : "hidden"} absolute inset-x-0 top-[calc(100%+0.35rem)] z-50 rounded-xl border border-white/[0.09] bg-[#1d1d1d] p-2 shadow-[0_18px_50px_rgba(0,0,0,0.55)] sm:static sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
+                >
+                  <div className="relative w-full">
+                    <label htmlFor="game-search" className="sr-only">
+                      Search games
+                    </label>
+                    <Search
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400 sm:left-3 sm:h-4 sm:w-4"
+                    />
+                    <input
+                      id="game-search"
+                      ref={searchRef}
+                      type="search"
+                      name="q"
+                      value={searchQuery}
+                      onChange={(event) => setSearchQuery(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") {
+                          if (searchQuery) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            setSearchQuery("");
+                          } else {
+                            setMobileSearchOpen(false);
+                          }
+                        }
+                        if (event.key === "Enter" && mobileSearchOpen) {
+                          event.preventDefault();
+                          setMobileSearchOpen(false);
+                          searchRef.current?.blur();
+                        }
+                      }}
+                      placeholder="Search games"
+                      autoComplete="off"
+                      spellCheck={false}
+                      style={{
+                        ...CHIP_STYLE,
+                        borderRadius: 8,
+                        background: "rgba(255, 255, 255, 0.03)",
+                      }}
+                      className="h-9 w-full appearance-none pl-8 pr-11 text-xs text-zinc-100 transition-colors placeholder:text-zinc-500 focus:outline-none sm:h-10 sm:pl-9 sm:pr-16 sm:text-sm [&::-webkit-search-cancel-button]:appearance-none"
+                    />
+                    {searchQuery ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery("");
+                          searchRef.current?.focus();
+                        }}
+                        aria-label="Clear search"
+                        className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 sm:right-2 sm:h-7 sm:w-7"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <kbd
+                        aria-hidden="true"
+                        className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] leading-none text-zinc-500 sm:block"
+                      >
+                        /
+                      </kbd>
+                    )}
+                  </div>
+                  <p className="px-1 pt-1.5 text-[11px] text-zinc-500 sm:hidden">
+                    The games below filter as you type.
+                  </p>
+                </div>
               </div>
             </div>
 
             <div className="relative z-10 order-2 col-start-3 row-start-1 ml-auto flex shrink-0 items-center gap-1 justify-self-end sm:col-auto sm:row-auto sm:gap-2">
-              {/* Tablets keep a compact flame and number; wide screens have
-                  room for the label too. Phones use the More menu. */}
-              {streak.current > 0 && (
-                <button
-                  type="button"
-                  onClick={() => openSettings("streak")}
-                  title="Open streak details"
-                  aria-label={`${streak.current} ${streak.current === 1 ? "day" : "days"}, open streak details`}
-                  aria-haspopup="dialog"
-                  style={ICON_BUTTON_STYLE}
-                  className="hidden h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 text-[11px] font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 active:scale-[0.98] md:inline-flex lg:h-9 lg:gap-1.5 lg:px-2.5 lg:text-xs"
-                >
-                  <Flame aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />
-                  <span className="whitespace-nowrap tabular-nums">{streak.current}</span>
-                </button>
-              )}
               <NotificationsButton
                 onOpenChangelog={() => setChangelogOpen(true)}
                 onOpenChat={openChatFromNotification}
@@ -1107,7 +1151,7 @@ export function App() {
               <button
                 type="button"
                 data-tour-target="settings"
-                onClick={() => openSettings(null)}
+                onClick={() => openSettings()}
                 title="Settings & Site Lock"
                 aria-label="Settings"
                 aria-haspopup="dialog"
@@ -1137,20 +1181,6 @@ export function App() {
                     aria-label="More actions"
                     className="absolute right-0 top-[calc(100%+0.5rem)] z-40 w-56 overflow-hidden rounded-xl border border-white/[0.07] bg-[#1d1d1d] p-1 text-left"
                   >
-                    {streak.current > 0 && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setHeaderMenuOpen(false);
-                          openSettings("streak");
-                        }}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition-colors hover:bg-white/[0.06] md:hidden"
-                      >
-                        <Flame aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />
-                        <span className="tabular-nums">{streak.current}</span>
-                      </button>
-                    )}
                     <button
                       type="button"
                       role="menuitem"
@@ -1408,7 +1438,6 @@ export function App() {
         <React.Suspense fallback={null}>
       <SettingsModal
         isOpen={settingsOpen}
-        initialSection={settingsSection}
         updateReady={updateReady}
         onUpdateReadyChange={setUpdateReady}
         loadingRevealEnabled={loadingRevealEnabled}

@@ -83,7 +83,7 @@ The Worker answers the routes that would otherwise only exist as Vercel function
 | `/api/avatar` | DiceBear proxy with an offline SVG fallback |
 | `/api/gifs`, `/api/media/gifs` | forwarded to `VERCEL_ORIGIN`, which owns the GIPHY key |
 | `/emojis.json` | the chat picker's emoji list, a static file built with `npm run build:emojis` |
-| `/api/bidvertiser`, `/adserv/*`, `/imasdk/*` | served by `worker-api.js` on the Worker itself, so ad requests stay same-origin and do not need `VERCEL_ORIGIN` |
+| `/api/bidvertiser` | served by `worker-api.js` on the Worker itself, so in-page ad requests stay same-origin and do not need `VERCEL_ORIGIN` |
 | `/api/media/gif`, `/api/media/ftg` | forwarded to `VERCEL_ORIGIN`: GIPHY pictures and sandboxed FreeToGame game pages, so blocked media and publisher hosts still load |
 | `/api/cover`, `/api/version`, `/api/mp/*`, `/api/proxy/og*` | `worker.js` |
 

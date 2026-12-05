@@ -37,7 +37,7 @@ export function getOnboardingSteps(isPhone: boolean): TourStep[] {
 
   steps.push(
     {
-      target: "#game-search",
+      target: '[data-tour-target="search"]',
       title: "Search beats scrolling",
       content: "Type a name, tag or mood and the results narrow as you go.",
       placement: "bottom",

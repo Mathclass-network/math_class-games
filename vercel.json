@@ -318,18 +318,6 @@
       "destination": "https://polytrack.sawyerbobk563.workers.dev/api/mp/:path*"
     },
     {
-      "source": "/bidvertiser/:path*",
-      "destination": "https://cdn.hyperpromote.com/bidvertiser/:path*"
-    },
-    {
-      "source": "/imasdk/:path*",
-      "destination": "https://imasdk.googleapis.com/js/sdkloader/:path*"
-    },
-    {
-      "source": "/adserv/:path*",
-      "destination": "https://youradexchange.com/:path*"
-    },
-    {
       "source": "/api/avatar",
       "destination": "/api/media/avatar"
     },
@@ -400,18 +388,6 @@
     {
       "source": "/api/proxy/ruffle/:path*",
       "destination": "https://unpkg.com/@ruffle-rs/ruffle@0.7.1/:path*"
-    },
-    {
-      "source": "/api/proxy/ads/bauval/:path*",
-      "destination": "https://bauval.org/:path*"
-    },
-    {
-      "source": "/api/proxy/ads/abscloud/:path*",
-      "destination": "https://abscloud.org/:path*"
-    },
-    {
-      "source": "/api/proxy/ads/:path*",
-      "destination": "https://n6wxm.com/:path*"
     },
     {
       "source": "/api/g/sl",

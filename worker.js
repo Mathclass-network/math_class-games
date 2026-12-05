@@ -34,15 +34,6 @@ const EXTERNAL_GAME_ALIASES = {
 };
 const MATHPAPERS_ALIASES = { vx: "vex5" };
 
-// The in-page ad script is loaded through this origin (index.html). Without
-// this route the Worker answered that script request with the SPA HTML, so the
-// ad unit never ran and none of its impressions or clicks reached the network.
-const AD_SCRIPT_ORIGINS = {
-  bauval: "https://bauval.org",
-  abscloud: "https://abscloud.org",
-};
-const AD_SCRIPT_DEFAULT_ORIGIN = "https://n6wxm.com";
-
 // BidVertiser verifies a site by looking for its own code on the homepage, and
 // it gets it wrong when another account's code comes first. Each domain is its
 // own property, so this rewrite leaves exactly one code on the page: the one
@@ -157,25 +148,6 @@ async function proxyGamePage(request, pathname) {
   return fetch(forwardedRequest(request, `${origin}${suffix}${new URL(request.url).search}`));
 }
 
-// /api/proxy/ads/<network>/<path> is the ad script's same-origin name, so a
-// filtered network that blocks the ad host still loads the unit.
-async function proxyAdScript(request, pathname) {
-  const rest = safeExternalPath(pathname, "/api/proxy/ads/");
-  if (!rest || rest.includes("..")) {
-    return new Response(JSON.stringify({ ok: false, error: "Bad ad path." }), {
-      status: 400,
-      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
-    });
-  }
-  const slash = rest.indexOf("/");
-  const prefix = slash === -1 ? rest : rest.slice(0, slash);
-  const known = Object.prototype.hasOwnProperty.call(AD_SCRIPT_ORIGINS, prefix);
-  const origin = known ? AD_SCRIPT_ORIGINS[prefix] : AD_SCRIPT_DEFAULT_ORIGIN;
-  const suffix = known ? (slash === -1 ? "" : rest.slice(slash)) : `/${rest}`;
-  const target = `${origin}${suffix}${new URL(request.url).search}`;
-  return fetch(forwardedRequest(request, target));
-}
-
 function aliasedMathpapersPath(suffix) {
   const [first, ...rest] = suffix.split("/");
   const alias = MATHPAPERS_ALIASES[first];
@@ -278,7 +250,6 @@ export default {
       const proxied = await proxyGamePage(request, pathname);
       if (proxied) return proxied;
     }
-    if (pathname.startsWith("/api/proxy/ads/")) return proxyAdScript(request, pathname);
     if (pathname.startsWith("/api/proxy/og/") || pathname.startsWith("/api/proxy/ogc/") || pathname.startsWith("/api/proxy/gh/") || pathname.startsWith("/api/proxy/raw/") || pathname.startsWith("/api/proxy/jsd/") || pathname.startsWith("/api/proxy/skc/") || pathname.startsWith("/api/proxy/skb/") || pathname.startsWith("/api/proxy/gs/")) return proxyExternalGame(request, pathname);
 
     // A removed API route must answer 404, not the SPA: a JSON client cannot
