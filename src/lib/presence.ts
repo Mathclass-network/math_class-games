@@ -1,11 +1,13 @@
 import * as React from "react";
 import { reportPresence } from "./hubApi";
 
-// Live "online now" presence. Every open tab pings the Cloudflare hub with a
-// random session id, and the hub answers with the number of sessions seen in
-// the last minute and a half. One shared heartbeat serves every subscriber, so
-// the page never sends more than it has to. A ping a minute keeps this tab
-// inside that window while sending well under half the requests a 25s beat did.
+// Live "online now" presence. Every tab that is showing the count pings the
+// Cloudflare hub with a random session id, and the hub answers with the number
+// of sessions seen in the last minute and a half. One shared heartbeat serves
+// every on-screen subscriber, so the page never sends more than it has to. A
+// ping a minute keeps this tab inside that window, and the beat stops entirely
+// when no live count is on screen, so a visitor who never opens chat sends
+// nothing at all.
 const SESSION_KEY = "polytrack_presence_session";
 const HEARTBEAT_MS = 60_000;
 
@@ -26,6 +28,8 @@ function readSessionId(): string {
 
 let online: number | null = null;
 let timer: number | null = null;
+// Only counts presence UIs that are actually on screen: a chat panel hidden
+// behind the mobile Games tab must not keep a heartbeat alive.
 let subscribers = 0;
 const listeners = new Set<(count: number | null) => void>();
 
@@ -62,31 +66,32 @@ function stopHeartbeat() {
   window.clearInterval(timer);
   timer = null;
   document.removeEventListener("visibilitychange", onVisibilityChange);
+  // The next open starts from a fresh ping instead of an hours-old count.
+  publish(null);
 }
 
 function onVisibilityChange() {
   if (document.visibilityState === "visible") void ping();
 }
 
-/** How many people are on the site right now, or null until the first ping. */
-export function useOnlineCount(): number | null {
+/**
+ * How many people are on the site right now, or null until the first ping.
+ * `active` is false while no live count is on screen: the heartbeat then stops
+ * instead of spending a request a minute on a panel nobody can see.
+ */
+export function useOnlineCount(active = true): number | null {
   const [count, setCount] = React.useState<number | null>(online);
   React.useEffect(() => {
     listeners.add(setCount);
     setCount(online);
-    startHeartbeat();
     return () => {
       listeners.delete(setCount);
-      stopHeartbeat();
     };
   }, []);
-  return count;
-}
-
-/** Keeps this tab counted as online without showing anything. */
-export function usePresenceHeartbeat() {
   React.useEffect(() => {
+    if (!active) return;
     startHeartbeat();
     return stopHeartbeat;
-  }, []);
+  }, [active]);
+  return count;
 }

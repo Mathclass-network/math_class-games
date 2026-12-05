@@ -6,7 +6,6 @@ import { SideNav, SideNavDrawer, canHoverPointer, type SideNavSection } from "./
 import { PanicButton } from "./components/PanicButton";
 import { LiveMessageBoard } from "./components/LiveMessageBoard";
 import { VisitorCounter } from "./components/VisitorCounter";
-import { usePresenceHeartbeat } from "./lib/presence";
 import { ShareButton, SHARE_EVENT } from "./components/ShareButton";
 import { RANDOM_GAME_EVENT } from "./components/RandomGameButton";
 import { NotificationsButton } from "./components/NotificationsButton";
@@ -169,8 +168,8 @@ function settingsOpenFromUrl() {
 
 
 export function App() {
-  // Every visitor counts as online while the page is open, chat shown or not.
-  usePresenceHeartbeat();
+  // Presence moved into the chat panel: it beats only while the live online
+  // count is on screen, so visitors who never open chat send no heartbeat.
   // The startup animation is off unless the visitor turns it on in Settings.
   const [loadingRevealEnabled, setLoadingRevealEnabled] = React.useState(() => {
     try {

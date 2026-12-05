@@ -159,8 +159,25 @@ export function LiveMessageBoard({
   // Re-render once the live blocked word list (chatblockedwordlist.txt) loads.
   useChatBlockedWords();
   const [messages, setMessages] = React.useState<ChatMessage[]>(fallbackMessages);
+  // The online count only beats while this panel is actually on screen: the
+  // mobile Games tab and a closed desktop column keep it display:none, and a
+  // hidden chat must not spend a presence request every minute.
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const [panelOnScreen, setPanelOnScreen] = React.useState(
+    () => typeof IntersectionObserver === "undefined"
+  );
+  React.useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => setPanelOnScreen(entries[entries.length - 1]?.isIntersecting ?? false),
+      { threshold: 0 }
+    );
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
   // How many people are on the site right now, straight from the hub.
-  const onlineCount = useOnlineCount();
+  const onlineCount = useOnlineCount(panelOnScreen);
   const [nickname, setNickname] = React.useState(() => localStorage.getItem("polytrack_nickname") || `Racer_${Math.floor(100 + Math.random() * 900)}`);
   // What's typed in the name box. It only becomes the chat name once the hub
   // confirms nobody else has it; a taken name snaps back to the current one.
@@ -508,6 +525,7 @@ export function LiveMessageBoard({
 
   return (
     <div
+      ref={panelRef}
       className="solid-3d-panel flex-1 flex flex-col min-h-0 overflow-hidden"
       style={{
         background: "#1d1d1d",
