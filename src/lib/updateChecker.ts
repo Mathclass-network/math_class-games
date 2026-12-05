@@ -152,19 +152,25 @@ export async function applyUpdate(): Promise<void> {
     } catch {}
   }
 
-  // 2. Remove cached index/bundle entries so network fresh files load
+  // 2. Remove cached index/shell entries so network fresh files load. The entry
+  //    bundle carries a content hash in its name, so each release is a new file;
+  //    older copies are swept here instead of living in the cache forever.
   if (typeof caches !== "undefined") {
     try {
       const keys = await caches.keys();
       for (const key of keys) {
         if (key.startsWith("polytrack-offline-") && !key.includes("meta") && !key.includes("pack")) {
           const c = await caches.open(key);
+          const cachedEntryBundles = (await c.keys())
+            .map((request) => new URL(request.url).pathname)
+            .filter((pathname) => pathname.startsWith("/dist/home.bundle"));
           await Promise.all([
             c.delete("/"),
             c.delete("/index.html"),
-            c.delete("/dist/home.bundle.js"),
             c.delete("/home.bundle.js"),
+            c.delete("/dist/home.bundle.js"),
             c.delete("/dist/styles.css"),
+            ...cachedEntryBundles.map((pathname) => c.delete(pathname)),
           ]);
         }
       }

@@ -29,10 +29,12 @@ const OFFLINE_CACHE = "polytrack-offline-v4";
 const GAME_PACK_CACHE = "polytrack-game-packs-v4";
 const REMOTE_CACHE_HOSTS = ["cdn.tailwindcss.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
-// The bundle changes on every deploy. Serving the cached copy first left
-// returning visitors on an old build until a second page load, so these go to
-// the network first and only fall back to the cached copy when it is offline.
-const NETWORK_FIRST_PATHS = ["/dist/home.bundle.js", "/dist/styles.css", "/", "/index.html"];
+// These files keep the same name on every deploy. Serving the cached copy first
+// left returning visitors on an old build until a second page load, so they go
+// to the network first and only fall back to the cached copy when it is offline.
+// The entry bundle is not here: its name carries a content hash, so a cached
+// copy of it is always the right build.
+const NETWORK_FIRST_PATHS = ["/dist/styles.css", "/", "/index.html"];
 
 function isCacheable(response) {
 	return !!response && response.status !== 206 && (response.ok || response.type === "opaque");
