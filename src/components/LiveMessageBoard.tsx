@@ -133,9 +133,10 @@ const OLDER_PAGE_SIZE = 25;
 // on open, then a shorter tail on each poll instead of the whole backlog.
 const FETCH_LIMIT = 30;
 const POLL_LIMIT = 15;
-// A minute is plenty for a chat panel, and polling pauses entirely while the
-// tab is hidden rather than reading the backlog all day.
-const POLL_MS = 60_000;
+// Three minutes is plenty for a chat panel: a sent message paints at once and
+// the poll only adds other people's messages, so it can read less often. It
+// still pauses entirely while the tab is hidden rather than reading all day.
+const POLL_MS = 180_000;
 
 // The chat ad cycles instead of sitting there: it loads once, then shows for a
 // short window every few minutes so it never crowds the conversation.
