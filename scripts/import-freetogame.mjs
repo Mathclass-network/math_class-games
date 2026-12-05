@@ -21,8 +21,8 @@
 // Runs are incremental: the entries already in src/data/freetogameGames.ts are
 // kept (and skipped by name, URL and id), so a later run only adds the games that
 // appeared since, and re-checks the ones it had to skip. After importing, run
-// `npm run build:catalog` and then `npm run build:covers` so catalog.json and
-// src/lib/gameCovers.ts pick the new games and their artwork up.
+// `npm run build:catalog` and then `npm run build:covers` so catalog.json picks
+// the new games and their artwork up.
 
 import fs from "node:fs";
 import path from "node:path";

@@ -82,7 +82,6 @@ The Worker answers the routes that would otherwise only exist as Vercel function
 | `/api/flags` (GET/POST), `/api/games/flags`, `/api/hub/games/flags`, `/api/hub/admin/flags` | game badges from that Worker, written with `ADMIN_PASSWORD` |
 | `/api/admin` | bug reports and badge changes, gated by `ADMIN_PASSWORD` |
 | `/api/submissions`, `/api/hub/submit-game` | game requests stored as titled bug reports |
-| `/api/search` | the built `catalog.json` |
 | `/api/turnstile` | Cloudflare Turnstile siteverify |
 | `/api/avatar` | DiceBear proxy with an offline SVG fallback |
 | `/api/editor-picks`, `/api/share-email`, `/api/uptime`, `/api/gifs`, `/api/media/gifs` | forwarded to `VERCEL_ORIGIN`, which owns those integrations' keys |

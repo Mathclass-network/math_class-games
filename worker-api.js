@@ -6,7 +6,6 @@
 // views, clicks, bug reports) stays in the /api/hub/* proxy in worker.js; this
 // file covers the rest of what the app asks for:
 //
-//   /api/search                         the built catalog.json
 //   /api/flags (GET/POST), /api/games/flags
 //   /api/admin                          bug admin + badge changes
 //   /api/submissions, /api/hub/submit-game
@@ -782,8 +781,6 @@ export async function handleSiteApi(request, url, env) {
   }
 
   switch (path) {
-    case "/api/search":
-      return search(request, url, env);
     case "/api/turnstile":
       return turnstile(request, env);
     case "/api/admin":

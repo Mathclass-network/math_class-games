@@ -7,7 +7,6 @@
     "build:catalog": "node scripts/export-catalog.mjs",
     "check:games": "node scripts/check-games.mjs",
     "build:covers": "node scripts/build-game-covers.mjs",
-    "build:covers:shrink": "node scripts/shrink-covers.mjs",
     "build:packs": "node scripts/export-offline-packs.mjs",
     "test": "node scripts/run-tests.mjs"
   },

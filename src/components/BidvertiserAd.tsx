@@ -1,4 +1,5 @@
 import * as React from "react";
+import { loadBidvertiserFeed } from "@/lib/bidvertiserFeed";
 import { bidvertiserOwnerId } from "@/lib/adAccounts";
 
 // Bidvertiser widget tag. The account depends on the domain (see
@@ -235,14 +236,8 @@ export function BidvertiserAd({
       try {
         const want = Math.min(Math.max(Math.round(feedMax), 1), 5);
         const from = Math.max(Math.round(feedIndex), 0);
-        const query = new URLSearchParams({
-          max: String(Math.min(from + want, 10)),
-          q: slot,
-          ref: location.href,
-        });
-        const response = await fetch(`/api/bidvertiser?${query.toString()}`);
-        const data = await response.json();
-        const ads = (Array.isArray(data?.ads) ? data.ads : [])
+        const feed = await loadBidvertiserFeed();
+        const ads = feed
           .map(readFeedAd)
           .filter((ad: FeedAd | null): ad is FeedAd => ad !== null)
           .slice(from, from + want);

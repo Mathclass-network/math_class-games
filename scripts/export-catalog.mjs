@@ -35,6 +35,15 @@ try {
   const games = JSON.parse(json);
   if (!Array.isArray(games) || games.length === 0) throw new Error("Catalog is empty");
 
+  // Tell the client which games have artwork without shipping a 1,200-entry
+  // map in the bundle: covers are stored as /covers/<id>.webp.
+  const coverDir = path.join(root, "covers");
+  for (const game of games) {
+    if (typeof game?.id === "string" && fs.existsSync(path.join(coverDir, `${game.id}.webp`))) {
+      game.cover = true;
+    }
+  }
+
   // The hand list and the imported feeds are merged by id, so the same game can
   // arrive twice under two ids: that is what happened when a self-hosted copy
   // landed next to the import it replaced. Two cards with one name is always a
@@ -58,9 +67,7 @@ try {
   }
 
   fs.writeFileSync(path.join(root, "catalog.json"), `${JSON.stringify(games)}\n`);
-  // The search route reads the same list, so client and server never drift.
-  fs.writeFileSync(path.join(root, "api", "_catalog.json"), `${JSON.stringify(games, null, 2)}\n`);
-  console.log(`Wrote catalog.json and api/_catalog.json (${games.length} games)`);
+  console.log(`Wrote catalog.json (${games.length} games)`);
 } finally {
   fs.rmSync(outfile, { force: true });
 }

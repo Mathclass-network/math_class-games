@@ -4,6 +4,8 @@ export interface GameItem {
   id: string;
   name: string;
   url: string;
+  /** Set at build time when /covers/<id>.webp exists. */
+  cover?: boolean;
   description: string;
   tags: string[];
   featured?: boolean;

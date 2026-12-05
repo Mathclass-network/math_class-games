@@ -1,5 +1,4 @@
 import * as React from "react";
-import { gameCoverUrl } from "@/lib/gameCovers";
 import { gameCoverMeta, loadGameCoverMeta } from "@/lib/gameCoverMeta";
 
 // The same cover is used by the catalog cards, the recently played row and the
@@ -11,6 +10,7 @@ export interface CoverGame {
   id: string;
   name: string;
   url: string;
+  cover?: boolean;
 }
 
 // A game on another origin has its own icon; same-origin pages would only show
@@ -158,9 +158,9 @@ export function GameCoverArt({
   const [failedCover, setFailedCover] = React.useState("");
   const [shotIndex, setShotIndex] = React.useState(0);
   const imageRef = React.useRef<HTMLImageElement | null>(null);
-  // The cover map is fetched after the first paint. Until it arrives the card
-  // draws the same artwork from gameCoverUrl(), so all the fetch adds is the
-  // srcset order and the blur-up placeholder.
+  // The cover manifest is fetched after the first paint. Until it arrives the
+  // card uses /covers/<id>.webp directly, so all the fetch adds is the srcset
+  // variants.
   const [meta, setMeta] = React.useState(() => gameCoverMeta(game.id));
   React.useEffect(() => {
     if (gameCoverMeta(game.id)) return;
@@ -174,7 +174,8 @@ export function GameCoverArt({
   }, [game.id]);
   const screenshotUrls = React.useMemo(() => gameScreenshotUrls(game.url), [game.url]);
   const screenshotUrl = screenshotUrls[shotIndex] ?? "";
-  const coverUrl = meta?.src || gameCoverUrl(game.id) || LOCAL_GAME_COVERS[game.id] || "";
+  const coverUrl =
+    meta?.src || (game.cover ? `/covers/${game.id}.webp` : "") || LOCAL_GAME_COVERS[game.id] || "";
   const srcSet = meta?.srcset || undefined;
   const showCover = !!coverUrl && failedCover !== coverUrl;
   const showShot = !showCover && !!screenshotUrl;

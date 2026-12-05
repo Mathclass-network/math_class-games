@@ -33,7 +33,7 @@ export function loadGameCoverMeta(): Promise<Record<string, GameCoverMeta>> {
 }
 
 // The cover meta for a game once the map has arrived, or null while it loads;
-// callers fall back to gameCoverUrl() in the meantime.
+// callers fall back to /covers/<id>.webp in the meantime.
 export function gameCoverMeta(id: string): GameCoverMeta | null {
   return meta?.[id] ?? null;
 }

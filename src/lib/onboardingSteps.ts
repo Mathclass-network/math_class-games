@@ -1,4 +1,4 @@
-import type { TourStep } from "../components/Tour";
+import type { TourStep } from "./useTour";
 
 export const ONBOARDING_STORAGE_KEY = "polytrack_onboarding_tour_seen";
 export const CHAT_COMPOSER_TARGET = '[data-tour-target="chat-composer"]';
