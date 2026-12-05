@@ -68,7 +68,25 @@ npm install
 npm run build
 ```
 
-## Fork and deploy
+## Deploy your own
+
+<p align="center">
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FNOTAM-bobk%2Fmath_class"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
+  <a href="https://deploy.workers.cloudflare.com/?url=github.com/NOTAM-bobk/math_class"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare"></a>
+  <a href="https://app.netlify.com/start/deploy?repository=https://github.com/NOTAM-bobk/math_class"><img src="https://www.netlify.com/img/deploy/button.svg" alt="Deploy to Netlify"></a>
+  <a href="https://render.com/deploy?repo=https://github.com/NOTAM-bobk/math_class"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render"></a>
+</p>
+
+Each button creates a fresh copy in your account and deploys from `main`. Vercel and Cloudflare run the full application and API. Netlify and Render serve the static front end and proxy `/api/*` to the primary Cloudflare deployment at `games.mathclass.uk`, so chat, game and hub routes work through the same backend; GIF search is available when that deployment has `VERCEL_ORIGIN`.
+
+The `*.workers.dev` aliases only expose the game and version routes; the full API is on `games.mathclass.uk`. Vercel rewrites `/api/mp/*` to the game Worker and lets `/api/hub/*` go to the hub Worker, so it does not depend on that alias.
+
+| Host | What you get | After the first deploy |
+| --- | --- | --- |
+| **Vercel** | Full app: `api/` functions and `vercel.json` rewrites. | Add `GIPHY_API_KEY` to enable GIF search. `games/` stays in `.vercelignore` for Vercel's size limit, so Cloudflare serves the self-hosted builds. |
+| **Cloudflare Workers** | Full app: `worker.js`, `worker-api.js` and every static file through `wrangler.jsonc`. | Set the Worker secrets listed under [Environment variables](#environment-variables). The button uses Workers Builds. |
+| **Netlify** | Static front end with `netlify.toml`; `/api/*` is proxied to `games.mathclass.uk`. | No build secrets. Chat, games and hub routes work; set `VERCEL_ORIGIN` on the deployment for GIF search and `ADMIN_PASSWORD` for admin. |
+| **Render** | Static front end with `render.yaml`; `/api/*` is proxied to `games.mathclass.uk`. | Same scope as Netlify. |
 
 The repo is self-contained: every game cover lives in `covers/`, the catalog is committed as `catalog.json`, and no image API or screenshot service is needed at runtime. A fork deploys as-is.
 
@@ -79,18 +97,49 @@ npm ci
 npm run build
 ```
 
-- **Cloudflare (complete copy):** `npx wrangler deploy`. The Worker serves the repo's static assets, including `games/`, `0.5.0/` and `covers/`; set `ADMIN_PASSWORD` and, if you also run Vercel, `VERCEL_ORIGIN` as Worker secrets (`npx wrangler secret put …`).
+- **Cloudflare (complete copy):** `npx wrangler deploy`. The Worker serves the repo's static assets, including `games/`, `0.5.0/` and `covers/`; set `ADMIN_PASSWORD` and, if you also run Vercel, `VERCEL_ORIGIN` as Worker secrets (`npx wrangler secret put …`). See [what the Cloudflare Worker does](#what-the-cloudflare-worker-does).
 - **Vercel:** import the fork with the committed `vercel.json`. Covers, icons, lazy chunks and PolyTrack ship with the deployment; the large `games/` folder stays in `.vercelignore` to fit Vercel's deployment size limit, so Cloudflare serves that part of the catalogue.
+- **Netlify / Render (static front end):** the committed `netlify.toml` or `render.yaml` sets the build command, publish directory, SPA fallback and `/api/*` proxy. Use a Node 18+ build image; no extra build flags are needed. The proxy points at `https://games.mathclass.uk`; change that host in the config file if you deploy your own backend.
 
 To add artwork for a new game, drop a 512px `covers/<game-id>.webp` or run `npm run build:covers` for feed games. `npm run build:cover-art` fills any gaps from the imported games' own art, and `npm run build:cover-meta` rebuilds the responsive renditions and `covers/meta.json`. The catalog build then marks every game with a local cover. A locally drawn cover is the last resort, so a card never falls back to an external screenshot service.
 
-## Deploying
+## Environment variables
 
-Two hosts serve this one repo. Vercel runs the functions in `api/` and the rewrites in `vercel.json`; Cloudflare serves the same build through `worker.js` (`wrangler deploy`, configured by `wrangler.jsonc`).
+Only four runtime keys are used, and none are needed to build or browse the catalogue. There are no client-side secrets: the hub Worker owns the D1 database, and all game metadata is committed or deployed with the static files.
 
-Game files under `/api/mp/*` are served by that Worker on both hosts: Vercel proxies the path to it with a rewrite, so the largest traffic path does not run a Vercel Function at all. The rewrite caches those responses with `CDN-Cache-Control`, and a Worker change to that route needs `npx wrangler deploy` to reach the proxy.
+| Key | Where it goes | Required? | What it does |
+| --- | --- | --- | --- |
+| `GIPHY_API_KEY` | Vercel project → Settings → Environment Variables, or `.env` locally | Optional | Server-side GIPHY key for `/api/media/gifs` and `/api/media/gif`. Without it, GIF search returns `503` and the chat picker falls back. |
+| `ADMIN_PASSWORD` | Cloudflare site Worker and the `polytrack-hub-api` Worker (same value) | Required for admin | Gates `/api/admin`, bug reports, badge changes and the hub admin routes. Without it, those routes return `503`. A Vercel-only deployment still needs it on the hub Worker. |
+| `VERCEL_ORIGIN` | Cloudflare site Worker secret (full URL, no trailing slash) | Optional | Lets the Cloudflare Worker forward `/api/gifs`, `/api/media/gifs`, `/api/media/gif` and `/api/media/ftg` to the Vercel deployment that owns the GIPHY integration. Without it, those routes return `503` and the app uses its fallbacks. |
+| `HUB_INTERNAL_KEY` | Cloudflare site Worker and the hub Worker (same value) | Optional | Lets the site Worker tell the hub that an admin request was already checked, so the hub does not re-check the password. |
 
-The Worker answers the routes that would otherwise only exist as Vercel functions or rewrites, so the Cloudflare mirror is a full site and not just static files:
+```bash
+# Cloudflare site Worker (worker.js)
+npx wrangler secret put ADMIN_PASSWORD
+npx wrangler secret put VERCEL_ORIGIN       # optional
+npx wrangler secret put HUB_INTERNAL_KEY    # optional
+
+# Hub Worker: Cloudflare dashboard → polytrack-hub-api → Settings → Variables and Secrets
+# ADMIN_PASSWORD   = same value as the site Worker
+# HUB_INTERNAL_KEY = same value as the site Worker (optional)
+```
+
+For Vercel, set `GIPHY_API_KEY` in the project's environment variables. It is read only by `api/media/[type].js` and never reaches the browser; `ADMIN_PASSWORD`, `VERCEL_ORIGIN` and `HUB_INTERNAL_KEY` are Worker secrets, not `VITE_*` variables.
+
+Build scripts also accept optional, build-only variables such as `COVER_SCREENSHOT_ORIGIN`, `CHECK_BASE`, `GM_START`, `GM_PAGES`, `GM_REFRESH` and `FTG_REFRESH`; none are needed for a normal deploy.
+
+## What the Cloudflare Worker does
+
+`wrangler.jsonc` deploys `worker.js` as the `mathclassgames` Worker, with the repository root as its static asset directory and `run_worker_first: true`. The Worker runs before the assets, handles HTML and API requests, then hands files back to the `ASSETS` binding. It is a full deployment, not a static mirror.
+
+- **Static hosting:** serves `index.html`, the client bundle, covers, games and every other asset, including the SPA fallback for `/games`, `/game/*`, `/bug` and `/settings`.
+- **Per-domain HTML:** for the hostnames in `VERIFICATION_HOSTS`, rewrites the HTML response so BidVertiser sees only that domain's verification comment. The response is `no-store` because it depends on the hostname.
+- **Hub proxy:** forwards `/api/hub/*` to the D1-backed hub Worker at `https://polytrack-hub-api.sawyerbobk563.workers.dev`. That separate Worker owns chat, presence, page views, play counts, game clicks, bug reports, newsletter signups, game flags and the temporary checkout tables.
+- **Site APIs:** handles `/api/admin`, `/api/avatar`, `/api/flags`, `/api/submissions` and `/api/bidvertiser`. It forwards `/api/gifs`, `/api/media/gifs`, `/api/media/gif` and `/api/media/ftg` to `VERCEL_ORIGIN` when that secret is set.
+- **Game proxies:** forwards `/api/mp/*` to `games.mathpapers.org`, `/api/g/*` to the configured external game hosts, `/api/proxy/*` to the listed CDNs, and `/api/cover` to the screenshot service. Vercel rewrites `/api/mp/*` to the Cloudflare game Worker at `https://polytrack.sawyerbobk563.workers.dev`, so the largest game traffic path does not run a Vercel Function and is cached at the edge.
+- **Unknown APIs:** returns JSON `404` for an unknown `/api/*` path instead of `index.html`, so API clients never receive HTML.
+- **Bindings:** only `ASSETS`. It does not own a database; the hub Worker's D1 database (`polytrack-hub-db`) is separate. `ADMIN_PASSWORD`, `VERCEL_ORIGIN` and `HUB_INTERNAL_KEY` are Worker secrets.
 
 | Route | Served by |
 | --- | --- |
@@ -103,16 +152,14 @@ The Worker answers the routes that would otherwise only exist as Vercel function
 | `/api/media/gif`, `/api/media/ftg` | forwarded to `VERCEL_ORIGIN`: GIPHY pictures and sandboxed FreeToGame game pages, so blocked media and publisher hosts still load |
 | `/api/cover`, `/api/version`, `/api/mp/*`, `/api/proxy/og*` | `worker.js` |
 
-Set these on the Worker before the Cloudflare mirror can use them:
+Deploy or update it with:
 
 ```bash
+npx wrangler deploy
 npx wrangler secret put ADMIN_PASSWORD
-npx wrangler secret put VERCEL_ORIGIN   # optional, e.g. https://math-class.vercel.app
 ```
 
-Without `VERCEL_ORIGIN` the forwarded integration routes answer with a JSON `503` instead of the page, and the app degrades to its built-in fallbacks.
-
-The browser calls `https://polytrack-hub-api.sawyerbobk563.workers.dev` directly for chat, presence, play counts, game clicks and bug reports, with `/api/hub` as a fallback. The Worker source in `cf/polytrack-hub-worker.js` allows every origin, so the app works from a custom domain without another rewrite; redeploy that Worker after changing it.
+The hub Worker source is `cf/polytrack-hub-worker.js` and its D1 binding manifest is `cf/polytrack-hub.manifest.json`. The browser calls the hardcoded hub URL directly for chat, presence, play counts, game clicks and bug reports, with `/api/hub` as a fallback. The hub source allows every origin; redeploy that Worker after changing it so direct calls work on a custom domain.
 
 The site no longer has a bot challenge. Turnstile is gone from the browser, the Vercel functions and the Worker; chat sends are limited in the browser with localStorage, bug posts still use the Worker's per-IP limit, and no Turnstile env vars are needed on either host.
 

@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build && rm -rf node_modules"
+  publish = "."
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Static hosting with the primary Cloudflare deployment as the API backend.
+[[redirects]]
+  from = "/api/*"
+  to = "https://games.mathclass.uk/api/:splat"
+  status = 200
+  force = true
+
+# SPA routes (/games, /game/*, /bug, /settings) all render index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
