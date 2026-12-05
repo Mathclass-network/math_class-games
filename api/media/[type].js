@@ -2,6 +2,10 @@ const SHOT_BASE = "https://image.thum.io/get/width/800/crop/800/";
 const MAX_BYTES = 4_000_000;
 
 const GIPHY_API = "https://api.giphy.com/v1/gifs";
+// Filled in with the site's public GIPHY key. A host environment variable with
+// the same name overrides it, so forks can use their own key without editing
+// the source.
+const GIPHY_API_KEY_FALLBACK = "";
 const GIPHY_MEDIA_HOST = /^(?:media\d?|i)\.giphy\.com$/i;
 const FREETOGAME_OPEN = "https://www.freetogame.com/open/";
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
@@ -93,47 +97,6 @@ function isPublicPage(value) {
   }
 }
 
-async function serveAvatar(req, res) {
-  try {
-    const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost";
-    const url = new URL(req.url, `https://${host}`);
-    const seed = url.searchParams.get("seed") || "Racer";
-    const style = url.searchParams.get("style") || "bottts";
-    const safeStyle = /^[a-z0-9-]+$/i.test(style) ? style : "bottts";
-    const dicebearUrl = `https://api.dicebear.com/9.x/${encodeURIComponent(safeStyle)}/svg?seed=${encodeURIComponent(seed)}`;
-
-    const upstream = await fetch(dicebearUrl, {
-      headers: {
-        "User-Agent": "PolyTrack-Hub/1.0",
-        Accept: "image/svg+xml",
-      },
-    });
-
-    if (upstream.ok) {
-      const svg = await upstream.text();
-      res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
-      res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000");
-      return res.status(200).send(svg);
-    }
-  } catch (err) {
-    console.error("Avatar proxy error:", err);
-  }
-
-  const seed = req.query && req.query.seed ? String(req.query.seed) : "R";
-  const initial = seed.charAt(0).toUpperCase() || "R";
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const colors = ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4"];
-  const bg = colors[Math.abs(hash) % colors.length];
-  const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><rect width="100" height="100" rx="50" fill="${bg}"/><text x="50" y="63" font-size="44" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">${initial}</text></svg>`;
-
-  res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=3600");
-  return res.status(200).send(fallbackSvg);
-}
-
 async function serveCover(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
@@ -196,7 +159,7 @@ async function serveGifs(req, res) {
     return res.status(405).json({ ok: false, error: "Use GET to search GIFs." });
   }
 
-  const key = process.env.GIPHY_API_KEY;
+  const key = process.env.GIPHY_API_KEY || GIPHY_API_KEY_FALLBACK;
   if (!key) {
     res.setHeader("Cache-Control", "no-store");
     return res.status(503).json({ ok: false, error: "GIF search is not set up yet." });
@@ -360,7 +323,6 @@ async function serveFreetogame(req, res) {
 
 module.exports = async function handler(req, res) {
   const type = req.query && req.query.type;
-  if (type === "avatar") return serveAvatar(req, res);
   if (type === "cover") return serveCover(req, res);
   if (type === "gifs") return serveGifs(req, res);
   if (type === "gif") return serveGif(req, res);

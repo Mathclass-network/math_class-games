@@ -55,8 +55,6 @@ interface SettingsModalProps {
   onTabCloakChange: (settings: TabCloakSettings) => void;
   sideChatEnabled: boolean;
   onSideChatChange: (enabled: boolean) => void;
-  footerHidden?: boolean;
-  onFooterHiddenChange?: (hidden: boolean) => void;
   sideNavHidden?: boolean;
   onSideNavHiddenChange?: (hidden: boolean) => void;
   updateReady?: boolean;
@@ -157,8 +155,6 @@ export function SettingsModal({
   onTabCloakChange,
   sideChatEnabled,
   onSideChatChange,
-  footerHidden = false,
-  onFooterHiddenChange,
   sideNavHidden = false,
   onSideNavHiddenChange,
   updateReady = false,
@@ -974,7 +970,7 @@ export function SettingsModal({
         <section className="flex flex-col gap-3 border-t border-white/[0.08] pt-3" aria-labelledby="layout-controls-title">
           <div>
             <h3 id="layout-controls-title" className="hidden text-base font-medium text-zinc-100 md:block">Layout & startup</h3>
-            <p className="mt-0.5 text-xs text-zinc-400">The side navigation, side chat and footer.</p>
+            <p className="mt-0.5 text-xs text-zinc-400">The side navigation and side chat.</p>
           </div>
           <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
             <div>
@@ -992,15 +988,6 @@ export function SettingsModal({
             </div>
             <button type="button" onClick={() => onSideChatChange(!sideChatEnabled)} className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ease-out ${sideChatEnabled ? "bg-emerald-600" : "bg-zinc-700"}`} role="switch" aria-checked={sideChatEnabled} aria-label="Side chat and visitor counter">
               <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-150 ease-out ${sideChatEnabled ? "translate-x-5" : "translate-x-0"}`} />
-            </button>
-          </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <div>
-              <div className="text-sm font-medium text-zinc-200">Show footer</div>
-              <div className="text-xs text-zinc-500">Show the footer links and report button at the bottom of the page</div>
-            </div>
-            <button type="button" onClick={() => onFooterHiddenChange?.(!footerHidden)} className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ease-out ${!footerHidden ? "bg-emerald-600" : "bg-zinc-700"}`} role="switch" aria-checked={!footerHidden} aria-label="Show footer">
-              <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-150 ease-out ${!footerHidden ? "translate-x-5" : "translate-x-0"}`} />
             </button>
           </div>
           {/* Check for updates card */}

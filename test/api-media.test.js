@@ -27,36 +27,20 @@ function mockResponse() {
   };
 }
 
-test("media route preserves the avatar proxy behavior", async () => {
-  const originalFetch = global.fetch;
-  let requestedUrl;
-  global.fetch = async (url) => {
-    requestedUrl = url;
-    return { ok: true, text: async () => "<svg />" };
-  };
+test("media route no longer serves avatar proxies", async () => {
+  const res = mockResponse();
+  await handler(
+    {
+      method: "GET",
+      query: { type: "avatar" },
+      headers: { host: "mathclass.uk" },
+      url: "/api/media/avatar?seed=Racer&style=bottts",
+    },
+    res,
+  );
 
-  try {
-    const res = mockResponse();
-    await handler(
-      {
-        method: "GET",
-        query: { type: "avatar" },
-        headers: { host: "mathclass.uk" },
-        url: "/api/media/avatar?seed=Racer&style=bottts",
-      },
-      res,
-    );
-
-    assert.equal(
-      requestedUrl,
-      "https://api.dicebear.com/9.x/bottts/svg?seed=Racer",
-    );
-    assert.equal(res.statusCode, 200);
-    assert.equal(res.headers["Content-Type"], "image/svg+xml; charset=utf-8");
-    assert.equal(res.body, "<svg />");
-  } finally {
-    global.fetch = originalFetch;
-  }
+  assert.equal(res.statusCode, 404);
+  assert.equal(res.body.ok, false);
 });
 
 test("media route preserves the cover proxy behavior", async () => {

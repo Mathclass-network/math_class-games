@@ -1,13 +1,9 @@
-// The chat emoji picker's data. The browser asks for this site's static
-// /emojis.json, built from the free gemoji list by scripts/build-emojis.mjs, so
-// a network that blocks GitHub still gets emojis to search.
+// The chat emoji picker's data lives in src/data/emojis.ts and is split into
+// its own lazy chunk, so the picker works without a separate static request.
 
-export interface ChatEmoji {
-  emoji: string;
-  name: string;
-  category: string;
-  keywords: string;
-}
+import type { ChatEmoji } from "../data/emojis";
+
+export type { ChatEmoji };
 
 let cache: ChatEmoji[] | null = null;
 let pending: Promise<ChatEmoji[]> | null = null;
@@ -16,13 +12,9 @@ let pending: Promise<ChatEmoji[]> | null = null;
 export function loadChatEmojis(): Promise<ChatEmoji[]> {
   if (cache) return Promise.resolve(cache);
   if (!pending) {
-    pending = fetch("/emojis.json", { headers: { Accept: "application/json" } })
-      .then(async (response) => {
-        const data = await response.json().catch(() => null);
-        if (!response.ok || !data?.ok || !Array.isArray(data.emojis)) {
-          throw new Error(data?.error || "The emoji list is unavailable right now.");
-        }
-        cache = (data.emojis as ChatEmoji[]).filter(
+    pending = import("../data/emojis")
+      .then(({ CHAT_EMOJIS }) => {
+        cache = CHAT_EMOJIS.filter(
           (item) => item && typeof item.emoji === "string" && item.emoji
         );
         return cache;
@@ -34,7 +26,7 @@ export function loadChatEmojis(): Promise<ChatEmoji[]> {
   return pending;
 }
 
-/** Filters on the name, category and aliases/tags the API supplies. */
+/** Filters on the name, category and aliases/tags the data supplies. */
 export function searchChatEmojis(emojis: ChatEmoji[], query: string): ChatEmoji[] {
   const trimmed = query.trim().toLowerCase();
   if (!trimmed) return emojis;

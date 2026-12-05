@@ -153,14 +153,6 @@ export function App() {
   const [bugReportGame, setBugReportGame] = React.useState("");
   const [changelogOpen, setChangelogOpen] = React.useState(false);
   const [sideChatEnabled, setSideChatEnabled] = React.useState(() => localStorage.getItem("polytrack_side_chat_enabled") !== "false");
-  // The footer starts hidden; Settings > Show footer turns it back on.
-  const [footerHidden, setFooterHidden] = React.useState(() => {
-    try {
-      return localStorage.getItem("polytrack_footer_hidden") !== "false";
-    } catch {
-      return true;
-    }
-  });
   // Settings > Show side navigation hides the left rail when turned off.
   const [sideNavHidden, setSideNavHidden] = React.useState(() => {
     try {
@@ -1275,8 +1267,8 @@ export function App() {
           </div>
         </nav>
 
-        {/* Bottom Footer with Bug Report; hidden until Settings shows it. */}
-        {!footerHidden && <footer className={`shrink-0 px-2.5 pt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-1.5 ${footerIsLight ? "text-[11px] text-black/70" : "text-[11px] text-zinc-500"}`}>
+        {/* Bottom Footer with Bug Report. */}
+        <footer className={`shrink-0 px-2.5 pt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-1.5 ${footerIsLight ? "text-[11px] text-black/70" : "text-[11px] text-zinc-500"}`}>
           <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-2.5">
             <span className={`hidden font-medium sm:inline ${footerIsLight ? "text-black/85" : "text-zinc-400"}`}>
               Built by {siteMeta.builtBy}
@@ -1311,7 +1303,7 @@ export function App() {
               hello@base31.org
             </a>
           </nav>
-        </footer>}
+        </footer>
       </div>
 
       {settingsOpen && (
@@ -1336,11 +1328,6 @@ export function App() {
             localStorage.setItem("polytrack_side_nav_hidden", hidden ? "true" : "false");
           } catch {}
           setSideNavHidden(hidden);
-        }}
-        footerHidden={footerHidden}
-        onFooterHiddenChange={(hidden) => {
-          localStorage.setItem("polytrack_footer_hidden", hidden ? "true" : "false");
-          setFooterHidden(hidden);
         }}
         onSideChatChange={(enabled) => {
           localStorage.setItem("polytrack_side_chat_enabled", enabled ? "true" : "false");

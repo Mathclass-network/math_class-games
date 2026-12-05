@@ -7,10 +7,10 @@ import { loadChatEmojis, searchChatEmojis, type ChatEmoji } from "@/lib/emojis";
 const MAX_RESULTS = 360;
 
 /**
- * A drop-up emoji picker for the chat composer. The list comes from this site's
- * static /emojis.json, then search filters names, categories and aliases locally
- * so results appear as fast as the visitor types. Picking an emoji inserts it
- * into the draft and leaves the picker open for the next one.
+ * A drop-up emoji picker for the chat composer. The list is a lazy-loaded
+ * client module, and search filters names, categories and aliases locally so
+ * results appear as fast as the visitor types. Picking an emoji inserts it into
+ * the draft and leaves the picker open for the next one.
  */
 export function EmojiPicker({
   onPick,

@@ -6,30 +6,39 @@
 // views, clicks, bug reports) stays in the /api/hub/* proxy in worker.js; this
 // file covers the rest of what the app asks for:
 //
-//   /api/flags (GET/POST), /api/games/flags
-//   /api/admin                          bug admin + badge changes
 //   /api/submissions, /api/hub/submit-game
-//   /api/avatar                         DiceBear proxy with an SVG fallback
-//   /api/gifs, /api/media/gifs          proxied to the Vercel deployment, which
-//                                       owns those integrations' keys
-//   /api/bidvertiser                    served here, so the ad slots stay
-//                                       same-origin without VERCEL_ORIGIN
+//   /api/gifs, /api/media/gifs
+//   /api/media/gif
+//   /api/media/ftg
+//   /api/bidvertiser
 //
-// Secrets and vars this expects on the Worker:
-//   ADMIN_PASSWORD             gates /api/admin and badge writes
-//   HUB_INTERNAL_KEY           optional, the same value as on the
-//                              polytrack-hub-api Worker, so the hub trusts
-//                              admin requests this Worker already checked
-//   VERCEL_ORIGIN              optional, the Vercel deployment serving api/
+// GIPHY and FreeToGame are served here directly, so the site does not depend
+// on a separate Vercel origin. Set GIPHY_API_KEY as a Worker secret to override
+// the committed fallback.
 const HUB_ORIGIN = "https://polytrack-hub-api.sawyerbobk563.workers.dev";
 const SUBMISSION_PREFIX = "__POLYTRACK_GAME_SUBMISSION__";
 const MAX_RESULTS = 120;
-const VERCEL_ROUTES = new Set([
-  "/api/gifs",
-  "/api/media/gifs",
-  "/api/media/gif",
-  "/api/media/ftg",
-]);
+
+const GIPHY_API = "https://api.giphy.com/v1/gifs";
+const GIPHY_MEDIA_HOST = /^(?:media\d?|i)\.giphy\.com$/i;
+// Filled in with the site's public GIPHY key. An environment secret overrides
+// it, so a fork can use its own key without editing the source.
+const GIPHY_API_KEY_FALLBACK = "";
+const FREETOGAME_OPEN = "https://www.freetogame.com/open/";
+const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
+const PROXY_TIMEOUT_MS = 20_000;
+const GIF_RESULTS = 24;
+const GIF_QUERY_MAX = 50;
+const GIF_OFFSET_MAX = 480;
+const GIF_MAX_BYTES = 500 * 1024;
+const GIF_PROXY_MAX_BYTES = 4_000_000;
+const GIF_RENDITIONS = [
+  "downsized",
+  "fixed_width",
+  "fixed_height",
+  "fixed_width_downsampled",
+  "fixed_width_small",
+];
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -39,16 +48,6 @@ const json = (data, status = 200) =>
 
 const fail = (error, status = 400, extra = {}) => json({ ok: false, error, ...extra }, status);
 
-const host = (value) => String(value || "").trim().replace(/\/+$/, "");
-
-function safeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string") return false;
-  const x = new TextEncoder().encode(a);
-  const y = new TextEncoder().encode(b);
-  let diff = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] || 0) ^ (y[i] || 0);
-  return diff === 0;
-}
 
 const clean = (value, max) => String(value == null ? "" : value).replace(/\s+/g, " ").trim().slice(0, max);
 
@@ -75,28 +74,13 @@ function forwarded(request, extra = {}) {
   return headers;
 }
 
-// After this Worker has checked the admin password, the hub checks it again
-// with its own ADMIN_PASSWORD (or trusts HUB_INTERNAL_KEY). When the hub has
-// neither, it answers 401 even for the right password, which the panel used to
-// show as "wrong password". Say what is actually missing instead.
-const HUB_ADMIN_SETUP_ERROR =
-  "Your admin password is correct, but the polytrack-hub-api Worker rejected it. " +
-  "In Cloudflare, open Workers & Pages > polytrack-hub-api > Settings > Variables and Secrets " +
-  "and add ADMIN_PASSWORD with the same value as this site.";
-
-async function toHub(request, path, extraHeaders = {}, text = "", env = {}) {
-  const headers = { ...extraHeaders };
-  const adminVerified = headers["x-vercel-admin-verified"] === "1";
-  if (adminVerified && env.HUB_INTERNAL_KEY) headers["x-hub-internal-key"] = env.HUB_INTERNAL_KEY;
-  const init = { method: request.method, headers: forwarded(request, headers), cf: { cacheTtl: 0 } };
+async function toHub(request, path, extraHeaders = {}, text = "") {
+  const init = { method: request.method, headers: forwarded(request, extraHeaders), cf: { cacheTtl: 0 } };
   if (request.method !== "GET" && request.method !== "HEAD") init.body = text;
   try {
     const response = await fetch(HUB_ORIGIN + path, init);
     if (!(response.headers.get("content-type") || "").includes("application/json")) {
       return fail("The hub backend returned an unexpected response.", 502);
-    }
-    if (adminVerified && response.status === 401) {
-      return fail(HUB_ADMIN_SETUP_ERROR, 502, { hubNeedsSetup: true });
     }
     return new Response(response.body, {
       status: response.status,
@@ -105,15 +89,6 @@ async function toHub(request, path, extraHeaders = {}, text = "", env = {}) {
   } catch {
     return fail("Could not reach the hub backend.", 502);
   }
-}
-
-function requireAdmin(request, payload, env) {
-  const given = request.headers.get("x-admin-password") || (typeof payload.password === "string" ? payload.password : "");
-  if (!env.ADMIN_PASSWORD) {
-    return { error: fail("ADMIN_PASSWORD is not configured on this Worker yet.", 503, { needsSetup: true }) };
-  }
-  if (!safeEqual(given, env.ADMIN_PASSWORD)) return { error: fail("Incorrect admin password.", 401) };
-  return { given };
 }
 
 let catalogCache = null;
@@ -152,109 +127,208 @@ async function search(request, url, env) {
   });
 }
 
-async function avatar(url) {
-  const seed = url.searchParams.get("seed") || "Racer";
-  const style = url.searchParams.get("style") || "bottts";
-  const safeStyle = /^[a-z0-9-]+$/i.test(style) ? style : "bottts";
+function gifRendition(images, name) {
+  const image = images && images[name];
+  if (!image || typeof image.url !== "string" || !image.url) return null;
+  return {
+    url: image.url,
+    width: Number(image.width) || 0,
+    height: Number(image.height) || 0,
+    size: Number(image.size) || 0,
+  };
+}
 
+function gifMediaSrc(url) {
+  return url ? `/api/media/gif?url=${encodeURIComponent(url)}` : "";
+}
+
+function proxyGifMedia(gif) {
+  return {
+    ...gif,
+    previewUrl: gifMediaSrc(gif.previewUrl),
+    directPreviewUrl: gif.previewUrl,
+    candidates: gif.candidates.map((candidate) => ({
+      ...candidate,
+      url: gifMediaSrc(candidate.url),
+      directUrl: candidate.url,
+    })),
+  };
+}
+
+function toGif(item) {
+  const images = item && item.images;
+  const preview =
+    gifRendition(images, "preview_gif") ||
+    gifRendition(images, "fixed_width_small") ||
+    gifRendition(images, "fixed_width") ||
+    gifRendition(images, "original");
+  if (!preview) return null;
+
+  const candidates = [];
+  for (const name of GIF_RENDITIONS) {
+    const variant = gifRendition(images, name);
+    if (!variant) continue;
+    if (variant.size && variant.size > GIF_MAX_BYTES) continue;
+    if (candidates.some((candidate) => candidate.url === variant.url)) continue;
+    candidates.push(variant);
+  }
+  if (candidates.length === 0) {
+    const fallback = gifRendition(images, "fixed_width_small") || gifRendition(images, "original");
+    if (fallback) candidates.push(fallback);
+  }
+
+  return {
+    id: String(item.id || ""),
+    title: String(item.title || "GIF").slice(0, 120),
+    width: preview.width,
+    height: preview.height,
+    previewUrl: preview.url,
+    candidates,
+  };
+}
+
+const GIF_CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, HEAD, OPTIONS",
+  "access-control-allow-headers": "Content-Type",
+};
+
+function gifJson(data, status = 200, cacheControl = "no-store") {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...GIF_CORS, "content-type": "application/json; charset=utf-8", "cache-control": cacheControl },
+  });
+}
+
+function giphyKey(env) {
+  return String((env && env.GIPHY_API_KEY) || GIPHY_API_KEY_FALLBACK).trim();
+}
+
+async function gifs(request, url, env) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: GIF_CORS });
+  if (request.method !== "GET") return gifJson({ ok: false, error: "Use GET to search GIFs." }, 405);
+
+  const key = giphyKey(env);
+  if (!key) return gifJson({ ok: false, error: "GIF search is not set up yet." }, 503);
+
+  const query = clean(url.searchParams.get("q"), GIF_QUERY_MAX);
+  const rawLimit = Number(url.searchParams.get("limit"));
+  const limit = Math.min(Math.max(Number.isFinite(rawLimit) && rawLimit > 0 ? Math.floor(rawLimit) : GIF_RESULTS, 1), GIF_RESULTS);
+  const rawOffset = Number(url.searchParams.get("offset"));
+  const offset = Math.min(Math.max(Number.isFinite(rawOffset) ? Math.floor(rawOffset) : 0, 0), GIF_OFFSET_MAX);
+
+  const upstreamUrl = new URL(`${GIPHY_API}/${query ? "search" : "trending"}`);
+  upstreamUrl.searchParams.set("api_key", key);
+  upstreamUrl.searchParams.set("limit", String(limit));
+  upstreamUrl.searchParams.set("rating", "pg");
+  if (offset > 0) upstreamUrl.searchParams.set("offset", String(offset));
+  if (query) upstreamUrl.searchParams.set("q", query);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROXY_TIMEOUT_MS);
   try {
-    const response = await fetch(
-      `https://api.dicebear.com/9.x/${encodeURIComponent(safeStyle)}/svg?seed=${encodeURIComponent(seed)}`,
-      { headers: { accept: "image/svg+xml", "user-agent": "PolyTrack-Hub/1.0" } },
+    const upstream = await fetch(upstreamUrl, {
+      signal: controller.signal,
+      headers: { accept: "application/json", "user-agent": BROWSER_UA },
+    });
+    const data = await upstream.json().catch(() => null);
+    if (!upstream.ok || !data || !Array.isArray(data.data)) {
+      return gifJson({ ok: false, error: "GIF search is temporarily unavailable." }, upstream.status === 429 ? 429 : 502);
+    }
+    const list = data.data.map(toGif).filter(Boolean).map(proxyGifMedia);
+    return gifJson(
+      { ok: true, query, gifs: list, hasMore: list.length >= limit, nextOffset: offset + list.length },
+      200,
+      "public, max-age=0, s-maxage=600, stale-while-revalidate=3600",
     );
-    if (response.ok) {
-      return new Response(await response.text(), {
-        status: 200,
-        headers: {
-          "content-type": "image/svg+xml; charset=utf-8",
-          "cache-control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000",
-        },
-      });
-    }
-  } catch {}
-
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) hash = seed.charCodeAt(i) + ((hash << 5) - hash);
-  const colors = ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4"];
-  const bg = colors[Math.abs(hash) % colors.length];
-  const initial = seed.charAt(0).toUpperCase() || "R";
-  return new Response(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><rect width="100" height="100" rx="50" fill="${bg}"/><text x="50" y="63" font-size="44" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">${initial}</text></svg>`,
-    { status: 200, headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=3600" } },
-  );
-}
-
-async function flags(request, env, method) {
-  if (method === "GET") {
-    try {
-      const response = await fetch(`${HUB_ORIGIN}/api/games/flags`, {
-        headers: { accept: "application/json", "user-agent": "PolyTrack-Hub/1.0" },
-      });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data) return fail("Game badges are temporarily unavailable.", 503);
-      return json({
-        ok: true,
-        verified: Array.isArray(data.verified) ? data.verified : [],
-        buggy: Array.isArray(data.buggy) ? data.buggy : [],
-        notMobile: Array.isArray(data.notMobile) ? data.notMobile : [],
-        blocked: Array.isArray(data.blocked) ? data.blocked : [],
-      });
-    } catch {
-      return fail("Game badges are temporarily unavailable.", 503);
-    }
+  } catch {
+    return gifJson({ ok: false, error: "GIF search timed out." }, 504);
+  } finally {
+    clearTimeout(timer);
   }
-  if (method !== "POST") return fail("Method not allowed.", 405);
-
-  const text = await request.text();
-  const payload = parse(text);
-  const auth = requireAdmin(request, payload, env);
-  if (auth.error) return auth.error;
-
-  return toHub(
-    request,
-    "/api/admin/flags",
-    { "content-type": "application/json", "x-admin-password": auth.given, "x-vercel-admin-verified": "1" },
-    text,
-    env,
-  );
 }
 
-async function admin(request, env) {
+async function gifMedia(request, url) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: GIF_CORS });
+  if (request.method !== "GET" && request.method !== "HEAD") return gifJson({ ok: false, error: "Method not allowed." }, 405);
+
+  const target = url.searchParams.get("url") || "";
+  let parsed;
+  try {
+    parsed = new URL(target);
+  } catch {
+    return gifJson({ ok: false, error: "Invalid GIF URL." }, 400);
+  }
+  if (parsed.protocol !== "https:" || !GIPHY_MEDIA_HOST.test(parsed.hostname)) {
+    return gifJson({ ok: false, error: "Invalid GIF URL." }, 400);
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROXY_TIMEOUT_MS);
+  try {
+    const upstream = await fetch(parsed.toString(), {
+      signal: controller.signal,
+      headers: { accept: "image/*,*/*", "user-agent": BROWSER_UA },
+    });
+    const type = upstream.headers.get("content-type") || "";
+    if (!upstream.ok || !type.toLowerCase().startsWith("image/")) {
+      return gifJson({ ok: false, error: "GIF could not be loaded." }, 502);
+    }
+    const bytes = await upstream.arrayBuffer();
+    if (!bytes.byteLength || bytes.byteLength > GIF_PROXY_MAX_BYTES) {
+      return gifJson({ ok: false, error: "GIF could not be loaded." }, 502);
+    }
+    return new Response(request.method === "HEAD" ? null : bytes, {
+      status: 200,
+      headers: {
+        ...GIF_CORS,
+        "content-type": type,
+        "content-length": String(bytes.byteLength),
+        "cache-control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000",
+      },
+    });
+  } catch {
+    return gifJson({ ok: false, error: "GIF could not be loaded." }, 504);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function escapeAttribute(value) {
+  return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+async function freetogame(request, url) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
-  if (request.method !== "POST") return fail("Use POST for the admin API.", 405);
+  if (request.method !== "GET" && request.method !== "HEAD") return fail("Method not allowed.", 405);
 
-  const text = await request.text();
-  const payload = parse(text);
-  const auth = requireAdmin(request, payload, env);
-  if (auth.error) return auth.error;
+  const slug = String(url.searchParams.get("slug") || "").trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]{0,80}$/.test(slug)) return fail("Invalid game slug.", 400);
 
-  const action = typeof payload.action === "string" ? payload.action : "";
-  const isSubscribers =
-    payload.target === "subscribers" ||
-    action.includes("subscriber");
-
-  if (isSubscribers) {
-    return toHub(
-      request,
-      "/api/admin/subscribers",
-      { "content-type": "application/json", "x-admin-password": auth.given, "x-vercel-admin-verified": "1" },
-      text,
-      env,
-    );
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROXY_TIMEOUT_MS);
+  try {
+    const upstream = await fetch(FREETOGAME_OPEN + slug, {
+      signal: controller.signal,
+      headers: { accept: "text/html,application/xhtml+xml", "user-agent": BROWSER_UA },
+    });
+    const type = upstream.headers.get("content-type") || "";
+    if (!upstream.ok || !type.includes("text/html")) return fail("Game preview is unavailable.", 502);
+    const body = await upstream.text();
+    const pageUrl = upstream.url || FREETOGAME_OPEN + slug;
+    const page = body.replace(/<head(\s[^>]*)?>/i, (match) => `${match}<base href="${escapeAttribute(pageUrl)}">`);
+    return new Response(request.method === "HEAD" ? null : page, {
+      status: 200,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+        "content-security-policy": "default-src * data: blob: 'unsafe-inline' 'unsafe-eval'; base-uri 'none'; frame-ancestors 'self'",
+      },
+    });
+  } catch {
+    return fail("Game preview timed out.", 504);
+  } finally {
+    clearTimeout(timer);
   }
-
-  const isFlags =
-    payload.target === "flags" ||
-    action.includes("flag") ||
-    /verified|buggy|blocked|not_mobile/.test(action);
-
-  return toHub(
-    request,
-    isFlags ? "/api/admin/flags" : "/api/admin/bugs",
-    { "content-type": "application/json", "x-admin-password": auth.given, "x-vercel-admin-verified": "1" },
-    text,
-    env,
-  );
 }
 
 const submissions = new Map();
@@ -333,8 +407,8 @@ async function submit(request, env) {
 // of which Cloudflare applies. A filtered network blocks the ad domains, so the
 // browser can only reach ad content through this origin; while /api/bidvertiser
 // answered 503 the ad slots were guaranteed to stay empty. The code below is the
-// Worker equivalent of api/bidvertiser.js, so ads no longer depend on
-// VERCEL_ORIGIN.
+// Worker equivalent of api/bidvertiser.js, so ads stay same-origin without
+// forwarding to another deployment.
 
 const BIDVERTISER_FEED = "http://2108662.bdv-w.bidvertiser.com/BidVertiser.dbm";
 const BIDVERTISER_WIDGET = "https://cdn.hyperpromote.com/bidvertiser/tags/active/bdvws.js";
@@ -610,25 +684,6 @@ async function bidvertiser(request, url) {
   }
 }
 
-// These integrations hold their keys in Vercel's environment, so the Worker
-// forwards to that deployment instead of carrying a second copy of the logic.
-async function toVercel(request, url, env) {
-  const origin = host(env.VERCEL_ORIGIN);
-  if (!origin) {
-    return fail("This integration is not configured on the Cloudflare deployment yet.", 503, { needsSetup: true });
-  }
-  const init = { method: request.method, headers: forwarded(request, { accept: "*/*" }) };
-  if (request.method !== "GET" && request.method !== "HEAD") init.body = await request.arrayBuffer();
-  try {
-    const response = await fetch(origin + url.pathname + url.search, init);
-    const headers = new Headers(response.headers);
-    headers.delete("set-cookie");
-    return new Response(request.method === "HEAD" ? null : response.body, { status: response.status, headers });
-  } catch {
-    return fail("The integration backend did not answer.", 502);
-  }
-}
-
 /**
  * Returns a Response for a route this module owns, or null so worker.js can
  * keep looking (the /api/hub proxy, game proxies, static assets).
@@ -637,31 +692,24 @@ export async function handleSiteApi(request, url, env) {
   const path = url.pathname.replace(/\/+$/, "") || "/";
 
   switch (path) {
-    case "/api/admin":
-      return admin(request, env);
     case "/api/newsletter/subscribe":
     case "/api/subscribe":
       return toHub(request, "/api/newsletter/subscribe", { "content-type": "application/json" });
-    case "/api/admin/subscribers":
-      return admin(request, env);
     case "/api/submissions":
     case "/api/hub/submit-game":
       return submit(request, env);
-    case "/api/flags":
-    case "/api/games/flags":
-    case "/api/hub/games/flags":
-      return flags(request, env, request.method);
-    case "/api/hub/admin/flags":
-      return flags(request, env, request.method === "GET" ? "GET" : request.method);
-    case "/api/avatar":
-      return avatar(url);
+    case "/api/gifs":
+    case "/api/media/gifs":
+      return gifs(request, url, env);
+    case "/api/media/gif":
+      return gifMedia(request, url);
+    case "/api/media/ftg":
+      return freetogame(request, url);
     case "/api/bidvertiser":
       return bidvertiser(request, url);
     default:
       break;
   }
 
-  if (path.startsWith("/api/avatar/")) return avatar(url);
-  if (VERCEL_ROUTES.has(path)) return toVercel(request, url, env);
   return null;
 }

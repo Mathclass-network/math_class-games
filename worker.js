@@ -89,7 +89,7 @@ function withCors(response, cacheControl = "no-store") {
   const headers = new Headers(response.headers);
   headers.set("Access-Control-Allow-Origin", "*");
   headers.set("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS");
-  headers.set("Access-Control-Allow-Headers", "Content-Type, X-Admin-Password");
+  headers.set("Access-Control-Allow-Headers", "Content-Type");
   headers.set("Cache-Control", cacheControl);
   return new Response(response.body, { status: response.status, headers });
 }
@@ -231,18 +231,15 @@ export default {
     if (pathname === "/api/version" || pathname === "/api/version/") {
       return env.ASSETS.fetch(new Request(new URL("/version.json", request.url), request));
     }
-    if (pathname === "/api/flags" && request.method === "GET") {
-      return withCors(await fetch(`${HUB_ORIGIN}/api/games/flags`, { headers: { Accept: "application/json" } }));
-    }
     // Routes that only existed as Vercel functions in api/ or as vercel.json
-    // rewrites. Handled before the generic /api/hub proxy so the aliases
-    // (/api/hub/submit-game, /api/hub/games/flags) keep their Vercel meaning.
-    // Returns null for anything it does not own.
+    // rewrites. Handled before the generic /api/hub proxy so the alias
+    // /api/hub/submit-game keeps its Vercel meaning. Returns null for anything
+    // it does not own.
     const siteApi = await handleSiteApi(request, url, env);
     if (siteApi) return siteApi;
 
     if (pathname.startsWith("/api/hub/")) {
-      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Admin-Password" } });
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
       return withCors(await proxyHub(request, pathname));
     }
     if (pathname.startsWith("/api/mp/")) return proxyMathpapers(request, pathname);

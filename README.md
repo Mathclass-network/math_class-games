@@ -19,7 +19,7 @@ Watch any movie or show free and unblocked here: [math_class-streaming](https://
   [![License](https://img.shields.io/badge/License-MIT-16a34a?style=for-the-badge)](LICENSE)
 </div>
 
-Math Class brings hundreds of browser games and PolyTrack builds together in one organized, customizable hub. It includes search and filters, favourites, play stats, offline support, tab disguises, panic controls, and a password-protected admin panel.
+Math Class brings hundreds of browser games and PolyTrack builds together in one organized, customizable hub. It includes search and filters, favourites, play stats, offline support, tab disguises, panic controls, and local privacy controls.
 
 <div align="center">
   <table>
@@ -46,7 +46,7 @@ Math Class brings hundreds of browser games and PolyTrack builds together in one
 | **Detailed stats** | Track session time, launches, games played, and most-played titles locally. |
 | **Privacy controls** | Set a tab cloak, panic redirect, Site Lock password, and blocked-search behavior. |
 | **Offline ready** | Download the hub and selected games for cache-first play during a schedule. |
-| **Built-in moderation** | Report bugs through a password-protected admin dashboard. |
+| **Bug reports** | Send a bug report from the in-app form to the hub; no admin dashboard is bundled. |
 
 ## Live mirrors
 
@@ -77,7 +77,7 @@ npm run build
   <a href="https://render.com/deploy?repo=https://github.com/NOTAM-bobk/math_class"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render"></a>
 </p>
 
-Each button creates a fresh copy in your account and deploys from `main`. Vercel and Cloudflare run the full application and API. Netlify and Render serve the static front end and proxy `/api/*` to the primary Cloudflare deployment at `games.mathclass.uk`, so chat, game and hub routes work through the same backend; GIF search is available when that deployment has `VERCEL_ORIGIN`.
+Each button creates a fresh copy in your account and deploys from `main`. Vercel and Cloudflare run the full application and API. Netlify and Render serve the static front end and proxy `/api/*` to the primary Cloudflare deployment at `games.mathclass.uk`, so chat, game and hub routes work through the same backend; GIF search uses that deployment's GIPHY key, and no second origin is needed.
 
 The `*.workers.dev` aliases only expose the game and version routes; the full API is on `games.mathclass.uk`. Vercel rewrites `/api/mp/*` to the game Worker and lets `/api/hub/*` go to the hub Worker, so it does not depend on that alias.
 
@@ -85,7 +85,7 @@ The `*.workers.dev` aliases only expose the game and version routes; the full AP
 | --- | --- | --- |
 | **Vercel** | Full app: `api/` functions and `vercel.json` rewrites. | Add `GIPHY_API_KEY` to enable GIF search. `games/` stays in `.vercelignore` for Vercel's size limit, so Cloudflare serves the self-hosted builds. |
 | **Cloudflare Workers** | Full app: `worker.js`, `worker-api.js` and every static file through `wrangler.jsonc`. | Set the Worker secrets listed under [Environment variables](#environment-variables). The button uses Workers Builds. |
-| **Netlify** | Static front end with `netlify.toml`; `/api/*` is proxied to `games.mathclass.uk`. | No build secrets. Chat, games and hub routes work; set `VERCEL_ORIGIN` on the deployment for GIF search and `ADMIN_PASSWORD` for admin. |
+| **Netlify** | Static front end with `netlify.toml`; `/api/*` is proxied to `games.mathclass.uk`. | No build secrets. Chat, games and hub routes work; GIF search uses the primary deployment's GIPHY key or its built-in fallback. |
 | **Render** | Static front end with `render.yaml`; `/api/*` is proxied to `games.mathclass.uk`. | Same scope as Netlify. |
 
 The repo is self-contained: every game cover lives in `covers/`, the catalog is committed as `catalog.json`, and no image API or screenshot service is needed at runtime. A fork deploys as-is.
@@ -97,7 +97,7 @@ npm ci
 npm run build
 ```
 
-- **Cloudflare (complete copy):** `npx wrangler deploy`. The Worker serves the repo's static assets, including `games/`, `0.5.0/` and `covers/`; set `ADMIN_PASSWORD` and, if you also run Vercel, `VERCEL_ORIGIN` as Worker secrets (`npx wrangler secret put …`). See [what the Cloudflare Worker does](#what-the-cloudflare-worker-does).
+- **Cloudflare (complete copy):** `npx wrangler deploy`. The Worker serves the repo's static assets, including `games/`, `0.5.0/` and `covers/`; set `GIPHY_API_KEY` as a Worker secret if you want to override the built-in fallback (`npx wrangler secret put GIPHY_API_KEY`). See [what the Cloudflare Worker does](#what-the-cloudflare-worker-does).
 - **Vercel:** import the fork with the committed `vercel.json`. Covers, icons, lazy chunks and PolyTrack ship with the deployment; the large `games/` folder stays in `.vercelignore` to fit Vercel's deployment size limit, so Cloudflare serves that part of the catalogue.
 - **Netlify / Render (static front end):** the committed `netlify.toml` or `render.yaml` sets the build command, publish directory, SPA fallback and `/api/*` proxy. Use a Node 18+ build image; no extra build flags are needed. The proxy points at `https://games.mathclass.uk`; change that host in the config file if you deploy your own backend.
 
@@ -105,27 +105,20 @@ To add artwork for a new game, drop a 512px `covers/<game-id>.webp` or run `npm 
 
 ## Environment variables
 
-Only four runtime keys are used, and none are needed to build or browse the catalogue. There are no client-side secrets: the hub Worker owns the D1 database, and all game metadata is committed or deployed with the static files.
+Only one runtime key is used, and it is not needed to build or browse the catalogue. There are no client-side secrets: the hub Worker owns the D1 database, and all game metadata is committed or deployed with the static files.
 
 | Key | Where it goes | Required? | What it does |
 | --- | --- | --- | --- |
-| `GIPHY_API_KEY` | Vercel project → Settings → Environment Variables, or `.env` locally | Optional | Server-side GIPHY key for `/api/media/gifs` and `/api/media/gif`. Without it, GIF search returns `503` and the chat picker falls back. |
-| `ADMIN_PASSWORD` | Cloudflare site Worker and the `polytrack-hub-api` Worker (same value) | Required for admin | Gates `/api/admin`, bug reports, badge changes and the hub admin routes. Without it, those routes return `503`. A Vercel-only deployment still needs it on the hub Worker. |
-| `VERCEL_ORIGIN` | Cloudflare site Worker secret (full URL, no trailing slash) | Optional | Lets the Cloudflare Worker forward `/api/gifs`, `/api/media/gifs`, `/api/media/gif` and `/api/media/ftg` to the Vercel deployment that owns the GIPHY integration. Without it, those routes return `503` and the app uses its fallbacks. |
-| `HUB_INTERNAL_KEY` | Cloudflare site Worker and the hub Worker (same value) | Optional | Lets the site Worker tell the hub that an admin request was already checked, so the hub does not re-check the password. |
+| `GIPHY_API_KEY` | Vercel project → Settings → Environment Variables, a Cloudflare Worker secret, or `.env` locally | Optional | Overrides the server-side GIPHY key used by `/api/gifs`, `/api/media/gifs` and `/api/media/gif`. The server checks this value first, then the fallback constant in `worker-api.js` (Cloudflare) or `api/media/[type].js` (Vercel); that constant is empty until the site key is added. If neither is set, GIF search returns `503` and the chat picker falls back. |
 
 ```bash
 # Cloudflare site Worker (worker.js)
-npx wrangler secret put ADMIN_PASSWORD
-npx wrangler secret put VERCEL_ORIGIN       # optional
-npx wrangler secret put HUB_INTERNAL_KEY    # optional
-
-# Hub Worker: Cloudflare dashboard → polytrack-hub-api → Settings → Variables and Secrets
-# ADMIN_PASSWORD   = same value as the site Worker
-# HUB_INTERNAL_KEY = same value as the site Worker (optional)
+npx wrangler secret put GIPHY_API_KEY   # optional override
 ```
 
-For Vercel, set `GIPHY_API_KEY` in the project's environment variables. It is read only by `api/media/[type].js` and never reaches the browser; `ADMIN_PASSWORD`, `VERCEL_ORIGIN` and `HUB_INTERNAL_KEY` are Worker secrets, not `VITE_*` variables.
+For Vercel, set `GIPHY_API_KEY` in the project's environment variables if you do not want to use the committed fallback. It is read only by `api/media/[type].js` and the Worker, never by the browser, and is not a `VITE_*` variable.
+
+The site no longer uses `VERCEL_ORIGIN`: GIF search and FreeToGame pages are handled inside `worker-api.js`, so Cloudflare, Vercel and any custom domain use the same code. Vercel's copies live in `api/media/[type].js`.
 
 Build scripts also accept optional, build-only variables such as `COVER_SCREENSHOT_ORIGIN`, `CHECK_BASE`, `GM_START`, `GM_PAGES`, `GM_REFRESH` and `FTG_REFRESH`; none are needed for a normal deploy.
 
@@ -136,27 +129,25 @@ Build scripts also accept optional, build-only variables such as `COVER_SCREENSH
 - **Static hosting:** serves `index.html`, the client bundle, covers, games and every other asset, including the SPA fallback for `/games`, `/game/*`, `/bug` and `/settings`.
 - **Per-domain HTML:** for the hostnames in `VERIFICATION_HOSTS`, rewrites the HTML response so BidVertiser sees only that domain's verification comment. The response is `no-store` because it depends on the hostname.
 - **Hub proxy:** forwards `/api/hub/*` to the D1-backed hub Worker at `https://polytrack-hub-api.sawyerbobk563.workers.dev`. That separate Worker owns chat, presence, page views, play counts, game clicks, bug reports, newsletter signups, game flags and the temporary checkout tables.
-- **Site APIs:** handles `/api/admin`, `/api/avatar`, `/api/flags`, `/api/submissions` and `/api/bidvertiser`. It forwards `/api/gifs`, `/api/media/gifs`, `/api/media/gif` and `/api/media/ftg` to `VERCEL_ORIGIN` when that secret is set.
+- **Site APIs:** handles `/api/submissions`, `/api/gifs`, `/api/media/gifs`, `/api/media/gif`, `/api/media/ftg` and `/api/bidvertiser`. GIPHY and FreeToGame are served here directly, so the Worker does not depend on another deployment's origin. There is no admin panel and no `/api/admin` route.
 - **Game proxies:** forwards `/api/mp/*` to `games.mathpapers.org`, `/api/g/*` to the configured external game hosts, `/api/proxy/*` to the listed CDNs, and `/api/cover` to the screenshot service. Vercel rewrites `/api/mp/*` to the Cloudflare game Worker at `https://polytrack.sawyerbobk563.workers.dev`, so the largest game traffic path does not run a Vercel Function and is cached at the edge.
 - **Unknown APIs:** returns JSON `404` for an unknown `/api/*` path instead of `index.html`, so API clients never receive HTML.
-- **Bindings:** only `ASSETS`. It does not own a database; the hub Worker's D1 database (`polytrack-hub-db`) is separate. `ADMIN_PASSWORD`, `VERCEL_ORIGIN` and `HUB_INTERNAL_KEY` are Worker secrets.
+- **Bindings:** only `ASSETS`. It does not own a database; the hub Worker's D1 database (`polytrack-hub-db`) is separate. `GIPHY_API_KEY` is the only optional Worker secret.
 
 | Route | Served by |
 | --- | --- |
 | `/api/hub/*` | the D1 hub Worker (`polytrack-hub-api`) |
-| `/api/admin` | bug reports and badge changes, gated by `ADMIN_PASSWORD` |
-| `/api/avatar` | DiceBear proxy with an offline SVG fallback |
-| `/api/gifs`, `/api/media/gifs` | forwarded to `VERCEL_ORIGIN`, which owns the GIPHY key |
-| `/emojis.json` | the chat picker's emoji list, a static file built with `npm run build:emojis` |
-| `/api/bidvertiser` | served by `worker-api.js` on the Worker itself, so in-page ad requests stay same-origin and do not need `VERCEL_ORIGIN` |
-| `/api/media/gif`, `/api/media/ftg` | forwarded to `VERCEL_ORIGIN`: GIPHY pictures and sandboxed FreeToGame game pages, so blocked media and publisher hosts still load |
+| `/api/gifs`, `/api/media/gifs` | `worker-api.js` calls GIPHY directly |
+| `/api/bidvertiser` | served by `worker-api.js` on the Worker itself, so in-page ad requests stay same-origin |
+| `/api/media/gif` | `worker-api.js` proxies a GIPHY image so blocked media hosts still load |
+| `/api/media/ftg` | `worker-api.js` returns a sandboxed FreeToGame page |
 | `/api/cover`, `/api/version`, `/api/mp/*`, `/api/proxy/og*` | `worker.js` |
 
 Deploy or update it with:
 
 ```bash
 npx wrangler deploy
-npx wrangler secret put ADMIN_PASSWORD
+npx wrangler secret put GIPHY_API_KEY   # optional override
 ```
 
 The hub Worker source is `cf/polytrack-hub-worker.js` and its D1 binding manifest is `cf/polytrack-hub.manifest.json`. The browser calls the hardcoded hub URL directly for chat, presence, play counts, game clicks and bug reports, with `/api/hub` as a fallback. The hub source allows every origin; redeploy that Worker after changing it so direct calls work on a custom domain.
@@ -181,7 +172,7 @@ Every card opens the game in a new tab today. That means one pageview per visit,
 The chat reports several dead games. In this category a kid who hits two broken games assumes the whole site is dead and does not come back.
 
 - [ ] Nightly job (GitHub Action + Playwright) that loads each game at 1366×768, 1920×1080 and 390×844, clicks the start control, and asserts that something rendered.
-- [ ] On failure, clear the verified badge and drop the game from "Most played". Write the result through the Worker's own flag routes (`/api/games/flags`, `/api/hub/admin/flags`); this site no longer reads them, so badges stay device-local until a shared read comes back.
+- [ ] On failure, clear the verified badge and drop the game from "Most played". Write the result through the Worker's own flag routes (`/api/games/flags`); this site no longer reads them, so badges stay device-local until a shared read comes back.
 - [ ] Re-check these first, reported by users: Retro Bowl (start button clipped), Basket Random, BitLife, Tiny Fishing (blocked), Flappy Bird, Slope, Moto X3M (keyboard stops working after switching tabs).
 - [ ] Attach the last check result to bug reports, so a report arrives with a verdict already on it.
 

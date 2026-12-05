@@ -5,7 +5,6 @@
     "build": "npm run build:css && node scripts/export-catalog.mjs && node scripts/export-offline-packs.mjs && node scripts/build-client.mjs",
     "build:css": "tailwindcss -i ./src/styles/tailwind.css -o ./dist/styles.css --minify",
     "build:catalog": "node scripts/export-catalog.mjs",
-    "build:emojis": "node scripts/build-emojis.mjs",
     "check:games": "node scripts/check-games.mjs",
     "build:covers": "node scripts/build-game-covers.mjs",
     "build:cover-art": "node scripts/fetch-cover-art.mjs",

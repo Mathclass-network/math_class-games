@@ -1,5 +1,5 @@
-// GIF search for the chat composer. The GIPHY key lives in the Vercel
-// environment (see api/gifs.js), so the browser only ever calls this site.
+// GIF search for the chat composer. The GIPHY key stays server-side in the
+// Worker or Vercel media function, so the browser only ever calls this site.
 import { CHAT_IMAGE_MAX_BYTES } from "./chatImages";
 
 export interface ChatGifRendition {

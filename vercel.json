@@ -42,15 +42,6 @@
       ]
     },
     {
-      "source": "/emojis.json",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400, stale-while-revalidate=604800"
-        }
-      ]
-    },
-    {
       "source": "/games",
       "headers": [
         {
@@ -422,14 +413,6 @@
       "destination": "https://polytrack.sawyerbobk563.workers.dev/api/mp/:path*"
     },
     {
-      "source": "/api/avatar",
-      "destination": "/api/media/avatar"
-    },
-    {
-      "source": "/api/avatar/:path*",
-      "destination": "/api/media/avatar"
-    },
-    {
       "source": "/api/cover",
       "destination": "/api/media/cover"
     },
@@ -476,14 +459,6 @@
     {
       "source": "/api/hub/bugs/",
       "destination": "https://polytrack-hub-api.sawyerbobk563.workers.dev/api/bugs"
-    },
-    {
-      "source": "/api/hub/admin/bugs",
-      "destination": "https://polytrack-hub-api.sawyerbobk563.workers.dev/api/admin/bugs"
-    },
-    {
-      "source": "/api/hub/admin/bugs/",
-      "destination": "https://polytrack-hub-api.sawyerbobk563.workers.dev/api/admin/bugs"
     },
     {
       "source": "/api/hub/:path*",
