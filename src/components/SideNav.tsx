@@ -247,28 +247,28 @@ export function SideNavDrawer({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
-    // The drawer is hidden from md up, so closing it there stops a phone that
-    // turns to landscape from finding it still open when it turns back.
-    const desktop = window.matchMedia?.("(min-width: 768px)");
-    if (desktop?.matches) {
+    // A mouse brings the desktop rail back, so close the drawer when this
+    // device gains a fine pointer instead of leaving it over the rail.
+    const finePointer = window.matchMedia?.(HOVER_QUERY);
+    if (finePointer?.matches) {
       onClose();
       return;
     }
-    const onBreakpoint = () => {
-      if (desktop?.matches) onClose();
+    const onPointerChange = () => {
+      if (finePointer?.matches) onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    desktop?.addEventListener("change", onBreakpoint);
+    finePointer?.addEventListener("change", onPointerChange);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      desktop?.removeEventListener("change", onBreakpoint);
+      finePointer?.removeEventListener("change", onPointerChange);
     };
   }, [open, onClose]);
 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[70] md:hidden">
+    <div className="fixed inset-0 z-[70]">
       <div
         aria-hidden="true"
         onClick={onClose}

@@ -320,6 +320,17 @@ export function App() {
     () => window.matchMedia("(max-width: 767px)").matches,
     []
   );
+  // The left rail is a computer affordance: touch screens (a phone or an iPad,
+  // whatever their width) get the drawer from the header instead.
+  const [hasFinePointer, setHasFinePointer] = React.useState(canHoverPointer);
+  React.useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setHasFinePointer(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   // A tablet is wider than a phone but still short of the desktop rail, and
   // its bug reports go to the form.
   const isTabletViewport = React.useMemo(
@@ -631,8 +642,7 @@ export function App() {
   // Back and forward open and close Settings with its address too.
   React.useEffect(() => {
     const syncSettingsWithUrl = () => {
-      const open = settingsOpenFromUrl();
-      setSettingsOpen(open);
+      setSettingsOpen(settingsOpenFromUrl());
     };
     window.addEventListener("popstate", syncSettingsWithUrl);
     return () => window.removeEventListener("popstate", syncSettingsWithUrl);
@@ -941,7 +951,7 @@ export function App() {
               aria-expanded={mobileNavOpen}
               title="Browse games"
               style={CHIP_STYLE}
-              className="order-1 col-start-1 row-start-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-[0.98] md:hidden"
+              className={`order-1 col-start-1 row-start-1 ${hasFinePointer ? "hidden" : "inline-flex"} h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-[0.98]`}
             >
               <Menu aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -1281,7 +1291,7 @@ export function App() {
         >
                     <h1 className="sr-only">math_games — browser games for a study break</h1>
 
-          {!sideNavHidden && (
+          {hasFinePointer && !sideNavHidden && (
             <SideNav
               sections={sideNavSections}
               expanded={sideNavExpanded}

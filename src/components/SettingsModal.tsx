@@ -1,6 +1,6 @@
 import { checkForUpdate, applyUpdate, type CheckUpdateResult } from "@/lib/updateChecker";
 import * as React from "react";
-import { X, ArrowLeft, ChevronRight, Lock, ShieldAlert, Check, Key, ShieldCheck, Eye, EyeOff, Bell, BellOff, Github, Globe, Download, Trash2, Bug, BarChart3, Timer, MousePointerClick, Gamepad2, Trophy, Search, LayoutGrid, Megaphone, WifiOff, EyeOff as CloakIcon, Siren, Link2, Mail, RotateCcw, Gift, ExternalLink, Keyboard, RefreshCw, CheckCircle2, Share2 } from "lucide-react";
+import { X, ArrowLeft, ChevronRight, Lock, ShieldAlert, Check, Key, ShieldCheck, Eye, EyeOff, Bell, BellOff, Github, Globe, Download, Trash2, Bug, BarChart3, Timer, MousePointerClick, Gamepad2, Trophy, Search, LayoutGrid, WifiOff, EyeOff as CloakIcon, Siren, Link2, Mail, RotateCcw, Gift, ExternalLink, Keyboard, RefreshCw, CheckCircle2, Share2 } from "lucide-react";
 import { loadReferrals, type ReferralLink } from "@/lib/referrals";
 import { SITE_VERSION } from "@/lib/changelog";
 import { useDialogFocus } from "@/lib/dialogFocus";
@@ -83,7 +83,7 @@ const SITE_MIRRORS = [
 
 type ProxyCheckStatus = "idle" | "checking" | "reachable" | "blocked";
 
-type DesktopTab = "general" | "install" | "shortcuts" | "stats" | "security" | "notifications" | "cloak" | "panic" | "ads" | "referrals" | "launched" | "support" | "offline" | "proxies";
+type DesktopTab = "general" | "install" | "shortcuts" | "stats" | "security" | "notifications" | "cloak" | "panic" | "referrals" | "launched" | "support" | "offline" | "proxies";
 
 const DESKTOP_NAV: { heading: string; items: { id: DesktopTab; label: string; icon: React.ComponentType<{ className?: string }>; keywords: string }[] }[] = [
   { heading: "General", items: [
@@ -101,12 +101,15 @@ const DESKTOP_NAV: { heading: string; items: { id: DesktopTab; label: string; ic
   { heading: "Other", items: [
     { id: "offline", label: "Offline games", icon: WifiOff, keywords: "offline download cache packs" },
     { id: "proxies", label: "Proxies & source", icon: Link2, keywords: "source code github proxies mirrors" },
-    { id: "ads", label: "Ad", icon: Megaphone, keywords: "ad ads notification ads block" },
     { id: "referrals", label: "Referrals", icon: Gift, keywords: "referral referrals reward rewards links partners support exclusive" },
     { id: "launched", label: "Launched on", icon: Trophy, keywords: "launched on launch streak launchstreak badge listed directory" },
     { id: "support", label: "Support", icon: Mail, keywords: "support contact email help games@mathclass.uk bug report message" },
   ] },
 ];
+
+// The two-column dialog needs a mouse: a tablet is wide enough for the breakpoint
+// but not for a fixed sidebar beside the cards.
+const DESKTOP_LAYOUT_QUERY = "(min-width: 768px) and (hover: hover) and (pointer: fine)";
 
 const DESKTOP_LIGHT_CSS = `
 @media (min-width: 768px) {
@@ -165,9 +168,11 @@ export function SettingsModal({
   updateReady = false,
   onUpdateReadyChange
 }: SettingsModalProps) {
-  const [isDesktop, setIsDesktop] = React.useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches);
+  const [isDesktop, setIsDesktop] = React.useState(
+    () => typeof window !== "undefined" && window.matchMedia(DESKTOP_LAYOUT_QUERY).matches
+  );
   React.useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
+    const mq = window.matchMedia(DESKTOP_LAYOUT_QUERY);
     const update = () => setIsDesktop(mq.matches);
     update();
     mq.addEventListener("change", update);
@@ -2207,22 +2212,6 @@ export function SettingsModal({
             <Mail aria-hidden="true" className="h-3.5 w-3.5 text-zinc-500" />
             Email support
           </a>
-        </section>
-        </div>
-
-        {/* Ad: kept last in the settings pages */}
-        <div style={paneStyle("ads")}>
-        <section
-          aria-labelledby="ads-title"
-          className="flex flex-col gap-3 border-t border-white/[0.08] pt-3"
-        >
-          <div className="flex items-center gap-2 text-base font-medium text-zinc-100">
-            <Megaphone aria-hidden="true" className="h-4 w-4 text-zinc-400" />
-            <h3 id="ads-title">Ad</h3>
-          </div>
-          <p className="text-xs text-zinc-400">
-            Ads keep the games free and are always on.
-          </p>
         </section>
         </div>
 
