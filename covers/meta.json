@@ -767,6 +767,12 @@
 "height": 341,
 "srcset": "/covers/game-iron-snout-128.webp 128w, /covers/game-iron-snout-256.webp 256w, /covers/game-iron-snout.webp 512w"
 },
+"game-krillion": {
+"src": "/covers/game-krillion.webp",
+"width": 256,
+"height": 256,
+"srcset": "/covers/game-krillion-128.webp 128w, /covers/game-krillion.webp 256w"
+},
 "game-learn-to-fly": {
 "src": "/covers/game-learn-to-fly.webp",
 "width": 512,

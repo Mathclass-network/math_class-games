@@ -483,6 +483,13 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Sports", "Basketball", "2 Player", "Physics", "Arcade"]
   },
   {
+    id: "game-krillion",
+    name: "Krillion",
+    url: "/games/krillion.html",
+    description: "Seven prompts, 25 seconds each: answer with the rarest thing you can think of and sink deeper than everyone else in this daily word game.",
+    tags: ["Word", "Daily", "Quiz", "Trivia", "Casual"]
+  },
+  {
     id: "game-ducklings",
 
     name: "Ducklings.io",

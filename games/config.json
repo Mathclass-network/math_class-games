@@ -569,6 +569,20 @@
         "Arcade"
       ],
       "category": "sports"
+    },
+    {
+      "subdomain": "krillion",
+      "name": "Krillion",
+      "url": "/games/krillion.html",
+      "description": "Seven prompts, 25 seconds each: answer with the rarest thing you can think of and sink deeper than everyone else in this daily word game.",
+      "tags": [
+        "Word",
+        "Daily",
+        "Quiz",
+        "Trivia",
+        "Casual"
+      ],
+      "category": "puzzle"
     }
   ]
 }
