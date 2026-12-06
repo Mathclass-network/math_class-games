@@ -76,7 +76,7 @@ export const CATEGORY_FILTERS = [
   { id: "verified", label: "Verified" },
   { id: "hidden", label: "Hidden" },
   { id: "trending", label: "Trending" },
-  { id: "quality", label: "Some Quality Games" },
+  { id: "quality", label: "Some Popular Games" },
   { id: "offline", label: "Offline" },
   { id: "flash", label: "Flash" },
   { id: "action", label: "Action" },
@@ -133,9 +133,9 @@ const GENRE_SHELVES = [
   "tools",
 ] as const;
 
-// The hand-picked shelf under Top 10 today. This list decides which games make
-// it; on the page they are ordered by plays, most played first, and games with
-// the same plays keep the order they have here.
+// The hand-picked popular shelf under Top 10 today. This list decides which
+// games make it; on the page they are ordered by plays, most played first, and
+// games with the same plays keep the order they have here.
 const QUALITY_GAME_IDS = [
   "game-paper-io-2",
   "game-dune-dash",
@@ -148,6 +148,7 @@ const QUALITY_GAME_IDS = [
   "game-awsome-tanks",
   "game-drift-boss",
   "game-drive-mad",
+  "game-krillion",
   "game-moto-x3m",
   "game-monster-track",
   "game-duck-life-5",
@@ -168,6 +169,16 @@ const QUALITY_GAME_IDS = [
   "game-geometry-dash",
 ] as const;
 const QUALITY_GAME_ID_SET: ReadonlySet<string> = new Set(QUALITY_GAME_IDS);
+
+// The hero carousel leads with these five games, in this order. If none of them
+// is playable, it falls back to today's pick and the editor's picks.
+const HERO_GAME_IDS = [
+  "game-drive-mad",
+  "game-retro-bowl",
+  "game-krillion",
+  "game-cookie-clicker",
+  "game-tiny-fishing",
+] as const;
 
 // Each genre gets its own accent colour so cards and chips read as distinct categories.
 const CATEGORY_ACCENTS: Record<string, string> = {
@@ -472,7 +483,7 @@ const CATEGORY_NAMES: Record<CategoryId, string> = {
   verified: "Verified",
   hidden: "Hidden games",
   trending: "Trending",
-  quality: "Some Quality Games",
+  quality: "Some Popular Games",
   offline: "Offline",
   flash: "Flash",
   action: "Action",
@@ -2087,10 +2098,15 @@ export function GameCatalog({
     );
   }, [gameOfTheDay, games, hiddenGames]);
 
-  // The hero rotates through the editor's picks, starting with today's pick
-  // (or the most played game when no pick has been set). The dots below the
-  // card report and switch the active game.
+  // The hero leads with the curated popular games, then falls back to today's
+  // pick and the editor's picks when none of them is playable. The dots below
+  // the card report and switch the active game.
   const heroGames = React.useMemo(() => {
+    const byId = new Map(games.map((game) => [game.id, game]));
+    const featured = HERO_GAME_IDS.map((id) => byId.get(id)).filter(
+      (game): game is GameItem => !!game && !game.disabled && !hiddenGames[game.id]
+    );
+    if (featured.length > 0) return featured;
     const picks = games.filter(
       (game) => isEditorPick(game) && !game.disabled && !hiddenGames[game.id]
     );
@@ -2512,7 +2528,7 @@ export function GameCatalog({
                         <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:p-5">
                           <span className="inline-flex w-fit items-center gap-1.5 text-[11px] font-medium text-amber-300">
                             <Flame aria-hidden="true" className="h-3 w-3" />
-                            {isEditorPick(game) ? "Editor's pick" : "#1 game today"}
+                            {isEditorPick(game) ? "Editor's pick" : "Popular game"}
                           </span>
                           <h2
                             id={active ? "top-game-heading" : undefined}
