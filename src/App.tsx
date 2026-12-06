@@ -898,6 +898,7 @@ export function App() {
                     { id: "movies", label: "Unblocked movies", icon: Film, href: "https://watch.benlaunches.icu" },
                     { id: "games", label: "Unblocked games", icon: Gamepad2, href: "https://games.mathclass.uk" },
                     { id: "chat", label: "Chat", icon: MessageCircle, href: "https://chat.mathclass.uk" },
+                    { id: "proxy", label: "Web proxy", icon: Globe, href: "https://browse.benlaunches.icu" },
                   ].map(({ id, label, icon: Icon, href }) => (
                     <a
                       key={id}
@@ -911,24 +912,6 @@ export function App() {
                       <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-zinc-400" />
                       {label}
                     </a>
-                  ))}
-                  <div role="separator" className="my-1 h-px bg-white/[0.06]" />
-                  {[
-                    { id: "proxy", label: "Web proxy", icon: Globe },
-                  ].map(({ id, label, icon: Icon }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      role="menuitem"
-                      disabled
-                      aria-disabled="true"
-                      title={`${label} is not built yet`}
-                      className="flex h-8 w-full cursor-not-allowed items-center gap-2 rounded-lg px-2.5 text-xs text-zinc-400"
-                    >
-                      <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-zinc-500" />
-                      {label}
-                      <span className="ml-auto font-mono text-[10px] text-zinc-500">Soon</span>
-                    </button>
                   ))}
                 </div>
               )}
