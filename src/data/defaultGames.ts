@@ -485,14 +485,14 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-infinite-craft",
     name: "Infinite Craft",
-    url: "/games/infinite-craft.html",
+    url: "/games/infinite-craft/index.html",
     description: "Combine water, fire, earth and air, then keep merging the results to discover thousands of new things.",
     tags: ["Casual", "Crafting", "Sandbox", "Word"]
   },
   {
     id: "game-agar-io-lite",
     name: "Agar.io Lite",
-    url: "/games/agar-io-lite.html",
+    url: "/games/agar-io-lite/index.html",
     description: "Eat smaller cells, dodge bigger ones, and grow into the biggest blob in this fast agar.io-style arena.",
     tags: ["IO", "Arena", "Casual", "Arcade"]
   },
