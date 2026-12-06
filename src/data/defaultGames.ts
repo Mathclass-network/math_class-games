@@ -483,6 +483,20 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Sports", "Basketball", "2 Player", "Physics", "Arcade"]
   },
   {
+    id: "game-infinite-craft",
+    name: "Infinite Craft",
+    url: "/games/infinite-craft.html",
+    description: "Combine water, fire, earth and air, then keep merging the results to discover thousands of new things.",
+    tags: ["Casual", "Crafting", "Sandbox", "Word"]
+  },
+  {
+    id: "game-agar-io-lite",
+    name: "Agar.io Lite",
+    url: "/games/agar-io-lite.html",
+    description: "Eat smaller cells, dodge bigger ones, and grow into the biggest blob in this fast agar.io-style arena.",
+    tags: ["IO", "Arena", "Casual", "Arcade"]
+  },
+  {
     id: "game-krillion",
     name: "Krillion",
     url: "/games/krillion.html",
