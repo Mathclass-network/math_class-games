@@ -47,10 +47,10 @@
     <script defer src="https://cloud.umami.is/script.js" data-website-id="aa6aa18f-f2d9-4b7f-be91-9fffdc04d89f"></script>
 
 
-    <!-- System Fonts: Clean, Retro Gaming, Sci-Fi, Playful, School, Developer & Unique -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Allo is the interface typeface, self-hosted from /fonts (SIL OFL 1.1),
+         so no third-party font host is needed. The faces are declared in
+         dist/styles.css; this preload starts the one the page always uses. -->
+    <link rel="preload" href="/fonts/AlloVariableFriendly.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Prebuilt Tailwind CSS (npm run build:css) -->
     <link rel="stylesheet" href="./dist/styles.css">
@@ -71,7 +71,9 @@
         background-color: #161616;
         color-scheme: dark;
         color: #fafafa;
-        font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-family: 'Allo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        /* Inline panels opt into the interface typeface through this variable. */
+        --app-font: 'Allo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         /* Counts, clocks and ranks all line up: figures are tabular by default. */
         font-variant-numeric: tabular-nums;
       }
