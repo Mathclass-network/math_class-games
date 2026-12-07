@@ -536,4 +536,11 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Casual", "Sandbox", "Minecraft", "Multiplayer"],
     disabled: true
   },
+  {
+    id: "game-chess",
+    name: "Chess!",
+    url: "/games/chess.html",
+    description: "Play white against a random-move opponent, or tick both Auto boxes and watch the whole game play itself at up to 20 moves a second.",
+    tags: ["Board", "Chess", "Strategy", "Classic", "Quick Play"]
+  },
 ];

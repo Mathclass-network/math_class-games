@@ -617,6 +617,12 @@
 "height": 341,
 "srcset": "/covers/game-brawl-sim-3d-128.webp 128w, /covers/game-brawl-sim-3d-256.webp 256w, /covers/game-brawl-sim-3d.webp 512w"
 },
+"game-chess": {
+"src": "/covers/game-chess.webp",
+"width": 512,
+"height": 512,
+"srcset": "/covers/game-chess-128.webp 128w, /covers/game-chess-256.webp 256w, /covers/game-chess.webp 512w"
+},
 "game-cookie-clicker": {
 "src": "/covers/game-cookie-clicker.webp",
 "width": 460,
