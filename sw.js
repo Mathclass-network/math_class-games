@@ -34,7 +34,7 @@ const REMOTE_CACHE_HOSTS = ["cdn.tailwindcss.com", "fonts.googleapis.com", "font
 // to the network first and only fall back to the cached copy when it is offline.
 // The entry bundle is not here: its name carries a content hash, so a cached
 // copy of it is always the right build.
-const NETWORK_FIRST_PATHS = ["/dist/styles.css", "/", "/index.html"];
+const NETWORK_FIRST_PATHS = ["/dist/styles.css", "/", "/index.html", "/catalog.json"];
 
 function isCacheable(response) {
 	return !!response && response.status !== 206 && (response.ok || response.type === "opaque");

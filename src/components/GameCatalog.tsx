@@ -2056,8 +2056,7 @@ export function GameCatalog({
 
   const filteredGames = React.useMemo(() => {
     const trimmedQuery = searchQuery.trim();
-    // Disabled games are not offered anywhere, so they do not count as matches.
-    let list = games.filter((game) => !game.disabled);
+    let list = games;
     if (selectedCategory !== "hidden") {
       list = list.filter((game) => !hiddenGames[game.id]);
     }
@@ -2129,6 +2128,11 @@ export function GameCatalog({
     () => sortGames(playableGames),
     [playableGames, sortGames]
   );
+  const comingSoonGames = React.useMemo(
+    () => sortGames(filteredGames.filter((game) => game.disabled)),
+    [filteredGames, sortGames]
+  );
+
   const clearSearch = React.useCallback(() => {
     onSearchQueryChange("");
     document.getElementById("game-search")?.focus();
@@ -2857,6 +2861,23 @@ export function GameCatalog({
               {sortedPlayableGames.length > allGamesLimit && (
                 <div ref={allGamesSentinelRef} aria-hidden="true" className="h-px w-full" />
               )}
+            </section>
+          )}
+
+          {comingSoonGames.length > 0 && (
+            <section aria-labelledby="catalog-soon-heading" className="flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <h3 id="catalog-soon-heading" className="text-xs font-semibold text-zinc-200">
+                  Coming soon
+                </h3>
+                <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
+                <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
+                  {comingSoonGames.length}
+                </span>
+              </div>
+              <div className={cardLayout === "mosaic" ? MOSAIC_GRID_CLASS : CLASSIC_GRID_CLASS}>
+              {comingSoonGames.map((game) => renderGameCard(game))}
+              </div>
             </section>
           )}
 
