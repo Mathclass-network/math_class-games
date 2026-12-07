@@ -12,7 +12,6 @@ import { NotificationsButton } from "./components/NotificationsButton";
 import { CommandPalette, type CommandPaletteItem } from "./components/CommandPalette";
 import { SiteLock } from "./components/SiteLock";
 import { BugReportModal } from "./components/BugReportModal";
-import { ReferralNudgeToast } from "./components/ReferralNudgeToast";
 import { useTour } from "./lib/useTour";
 import {
   Bug,
@@ -53,7 +52,7 @@ import {
 import { applyTabCloak, loadTabCloakSettings, saveTabCloakSettings, type TabCloakSettings } from "./lib/tabCloak";
 import { BUG_REPORT_FORM_URL } from "./lib/siteMeta";
 import { maybeNotifyNewGames, notifySiteUpdate } from "./lib/gameNotifications";
-import { canInstall, isInstalled, onInstallAvailabilityChange, promptInstall } from "./lib/pwaInstall";
+import { canInstall, onInstallAvailabilityChange, promptInstall } from "./lib/pwaInstall";
 import { finalizePlaySession, startPlayStatsClock } from "./lib/playStats";
 import { loadCatalog } from "./lib/catalog";
 import { useDialogFocus } from "./lib/dialogFocus";
@@ -107,14 +106,6 @@ const NETWORK_SITES = [
   { id: "proxy", label: "Web proxy", href: "https://browse.benlaunches.icu", logo: "/images/network/proxy.svg" },
 ] as const;
 
-const INSTALL_NOTICE_SEEN_KEY = "polytrack_install_notice_seen";
-const SITE_VISITS_KEY = "polytrack_site_visits";
-// Partner referral reminders come back every so often instead of once ever:
-// a few visits in, then again after the gap has passed.
-const REFERRAL_NUDGE_AT_KEY = "polytrack_referral_nudge_at";
-const REFERRAL_NUDGE_FIRST_VISIT = 3;
-const REFERRAL_NUDGE_EVERY_VISITS = 4;
-const REFERRAL_NUDGE_GAP_MS = 2 * 24 * 60 * 60 * 1000;
 // The bug report has its own shareable address, so /bug can be sent to anyone.
 const BUG_REPORT_PATH = "/bug";
 
@@ -146,10 +137,6 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = React.useState(settingsOpenFromUrl);
   const [commandPaletteOpen, setCommandPaletteOpen] = React.useState(false);
   const [installAvailable, setInstallAvailable] = React.useState(canInstall);
-  const [installed, setInstalled] = React.useState(isInstalled);
-  const [referralNudgeOpen, setReferralNudgeOpen] = React.useState(false);
-  const closeReferralNudge = React.useCallback(() => setReferralNudgeOpen(false), []);
-  const visitCountedRef = React.useRef(false);
   const [bugModalOpen, setBugModalOpen] = React.useState(bugReportOpenFromUrl);
   // The page the report is about, captured before /bug takes over the address bar.
   const [bugReportSourcePath, setBugReportSourcePath] = React.useState("/");
@@ -161,13 +148,6 @@ export function App() {
   const [sideNavHidden, setSideNavHidden] = React.useState(() => {
     try {
       return localStorage.getItem("polytrack_side_nav_hidden") === "true";
-    } catch {
-      return false;
-    }
-  });
-  const [installNoticeVisible, setInstallNoticeVisible] = React.useState(() => {
-    try {
-      return localStorage.getItem(INSTALL_NOTICE_SEEN_KEY) !== "true";
     } catch {
       return false;
     }
@@ -350,62 +330,15 @@ export function App() {
     };
   }, []);
 
-  React.useEffect(() => {
-    if (visitCountedRef.current) return;
-    visitCountedRef.current = true;
-
-    try {
-      const previousVisits = Number.parseInt(localStorage.getItem(SITE_VISITS_KEY) || "0", 10);
-      const visits = Number.isFinite(previousVisits) && previousVisits > 0 ? previousVisits + 1 : 1;
-      localStorage.setItem(SITE_VISITS_KEY, String(visits));
-
-      // Referrals get a corner reminder on their own rhythm.
-      const referralDueEveryFewVisits =
-        visits >= REFERRAL_NUDGE_FIRST_VISIT &&
-        (visits - REFERRAL_NUDGE_FIRST_VISIT) % REFERRAL_NUDGE_EVERY_VISITS === 0;
-      const previousReferralNudge = Number(localStorage.getItem(REFERRAL_NUDGE_AT_KEY) || "0");
-      const referralQuietEnough =
-        !Number.isFinite(previousReferralNudge) ||
-        previousReferralNudge <= 0 ||
-        Date.now() - previousReferralNudge > REFERRAL_NUDGE_GAP_MS;
-
-      if (referralDueEveryFewVisits && referralQuietEnough) {
-        localStorage.setItem(REFERRAL_NUDGE_AT_KEY, String(Date.now()));
-        setReferralNudgeOpen(true);
-      }
-    } catch {
-      // The visit prompt is optional when browser storage is unavailable.
-    }
-  }, []);
-
-  React.useEffect(() => {
-    if (!installNoticeVisible) return;
-    try {
-      localStorage.setItem(INSTALL_NOTICE_SEEN_KEY, "true");
-    } catch {}
-    const timer = window.setTimeout(() => setInstallNoticeVisible(false), 5000);
-    return () => window.clearTimeout(timer);
-  }, [installNoticeVisible]);
-
-  // The browser can hand over its install prompt at any time; the notice and
-  // the command palette both follow its availability.
+  // The browser can hand over its install prompt at any time; the command
+  // palette follows its availability.
   React.useEffect(
-    () =>
-      onInstallAvailabilityChange(() => {
-        setInstallAvailable(canInstall());
-        setInstalled(isInstalled());
-      }),
+    () => onInstallAvailabilityChange(() => setInstallAvailable(canInstall())),
     []
   );
 
   const handleInstallApp = React.useCallback(async () => {
-    const outcome = await promptInstall();
-    if (outcome === "accepted") {
-      setInstallNoticeVisible(false);
-      try {
-        localStorage.setItem(INSTALL_NOTICE_SEEN_KEY, "true");
-      } catch {}
-    }
+    await promptInstall();
   }, []);
 
   // Visitors who allowed notifications hear about games that were actually added.
@@ -999,32 +932,6 @@ export function App() {
           </div>
         </header>
 
-        {installNoticeVisible && !installed && (
-          <div className="fixed right-3 top-3 z-50 flex max-w-[min(24rem,calc(100vw-1.5rem))] items-start gap-3 rounded-2xl border border-white/10 bg-zinc-900/95 p-3.5 pr-2.5 text-zinc-100 shadow-[0_16px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl animate-enter" role="status">
-            <div className="min-w-0 flex-1">
-              <p className="text-xs leading-relaxed">Install math_games to use it like an app: its own window, home-screen icon and faster launches.</p>
-              {installAvailable && (
-                <button
-                  type="button"
-                  onClick={() => void handleInstallApp()}
-                  className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 active:scale-[0.98]"
-                >
-                  <Download aria-hidden="true" className="h-3 w-3" />
-                  Install app
-                </button>
-              )}
-            </div>
-            <button type="button" aria-label="Close install notice" onClick={() => {
-              setInstallNoticeVisible(false);
-              try {
-                localStorage.setItem(INSTALL_NOTICE_SEEN_KEY, "true");
-              } catch {}
-            }} className="shrink-0 rounded-full p-1 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white">
-              <X aria-hidden="true" className="h-4 w-4" />
-            </button>
-          </div>
-        )}
-
         {updateReady && (
           <div className="fixed left-1/2 top-3 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-zinc-900/95 py-1.5 pl-3.5 pr-1.5 text-xs text-zinc-100 shadow-[0_16px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl animate-enter" role="status">
             <span className="whitespace-nowrap">New version is ready</span>
@@ -1214,11 +1121,6 @@ export function App() {
         sourcePath={bugReportSourcePath}
         initialGame={bugReportGame}
         onClose={closeBugReport}
-      />
-
-      <ReferralNudgeToast
-        isOpen={referralNudgeOpen}
-        onClose={closeReferralNudge}
       />
 
       <CommandPalette

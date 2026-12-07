@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, SlidersHorizontal, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ShieldCheck, WifiOff, ChevronLeft, ChevronRight, Film, MessageCircle, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost } from "lucide-react";
+import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, SlidersHorizontal, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ShieldCheck, WifiOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost } from "lucide-react";
 import { loadBuggyGameIds, onBuggyGamesChange } from "@/lib/buggyGames";
 import { loadVerifiedGameIds, onVerifiedGamesChange } from "@/lib/verifiedGames";
 import { loadNotMobileGameIds, onNotMobileGamesChange } from "@/lib/notMobileGames";
@@ -2056,7 +2056,8 @@ export function GameCatalog({
 
   const filteredGames = React.useMemo(() => {
     const trimmedQuery = searchQuery.trim();
-    let list = games;
+    // Disabled games are not offered anywhere, so they do not count as matches.
+    let list = games.filter((game) => !game.disabled);
     if (selectedCategory !== "hidden") {
       list = list.filter((game) => !hiddenGames[game.id]);
     }
@@ -2128,11 +2129,6 @@ export function GameCatalog({
     () => sortGames(playableGames),
     [playableGames, sortGames]
   );
-  const comingSoonGames = React.useMemo(
-    () => sortGames(filteredGames.filter((game) => game.disabled)),
-    [filteredGames, sortGames]
-  );
-
   const clearSearch = React.useCallback(() => {
     onSearchQueryChange("");
     document.getElementById("game-search")?.focus();
@@ -2817,29 +2813,6 @@ export function GameCatalog({
                 <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
                 Browse all {playableGames.length} games
               </button>
-              {/* The network's other unblocked sites, right under Browse all. */}
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <a
-                  href="https://watch.benlaunches.icu"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-400/[0.08] px-3 py-1.5 text-[11px] font-semibold text-amber-200 transition-colors hover:border-amber-300/35 hover:bg-amber-400/[0.14] hover:text-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
-                >
-                  <Film aria-hidden="true" className="h-3.5 w-3.5" />
-                  Unblocked movies
-                  <ExternalLink aria-hidden="true" className="h-3 w-3 text-amber-300/70" />
-                </a>
-                <a
-                  href="https://chat.mathclass.uk"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/20 bg-sky-400/[0.08] px-3 py-1.5 text-[11px] font-semibold text-sky-200 transition-colors hover:border-sky-300/35 hover:bg-sky-400/[0.14] hover:text-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
-                >
-                  <MessageCircle aria-hidden="true" className="h-3.5 w-3.5" />
-                  Unblocked chat
-                  <ExternalLink aria-hidden="true" className="h-3 w-3 text-sky-300/70" />
-                </a>
-              </div>
             </div>
           )}
 
@@ -2884,23 +2857,6 @@ export function GameCatalog({
               {sortedPlayableGames.length > allGamesLimit && (
                 <div ref={allGamesSentinelRef} aria-hidden="true" className="h-px w-full" />
               )}
-            </section>
-          )}
-
-          {comingSoonGames.length > 0 && (
-            <section aria-labelledby="catalog-soon-heading" className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <h3 id="catalog-soon-heading" className="text-xs font-semibold text-zinc-200">
-                  Coming soon
-                </h3>
-                <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
-                <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
-                  {comingSoonGames.length}
-                </span>
-              </div>
-              <div className={cardLayout === "mosaic" ? MOSAIC_GRID_CLASS : CLASSIC_GRID_CLASS}>
-              {comingSoonGames.map((game) => renderGameCard(game))}
-              </div>
             </section>
           )}
 
