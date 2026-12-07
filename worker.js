@@ -192,17 +192,33 @@ async function proxyMathpapers(request, pathname) {
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
     });
   }
-  const output = new Response(upstream.body, upstream);
   // Game files never change under a given path, so the CDN (Vercel's, when this
   // Worker answers a rewrite from there) holds assets for a week and the entry
   // document only briefly. s-maxage is what lets that edge cache at all; the
   // browser keeps the shorter max-age.
-  output.headers.set(
-    "Cache-Control",
-    /\.html?$/i.test(suffix)
-      ? "public, max-age=300, s-maxage=60, stale-while-revalidate=600"
-      : "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
-  );
+  const cacheControl = /\.html?$/i.test(suffix)
+    ? "public, max-age=300, s-maxage=60, stale-while-revalidate=600"
+    : "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400";
+  const contentType = (upstream.headers.get("content-type") || "").toLowerCase();
+  // Some mirrors link their own files from the origin root: 1v1lol's page asks
+  // for /1v1lol-unblocked/UnityLoader.js, its stylesheet and its logo. On this
+  // site those paths belong to us, so they 404 and the game sits on a white
+  // loader with a broken image. Sending root refs back through /api/mp/ keeps
+  // every file on the mirror, which is the prefix every deployment forwards
+  // here. Only the small entry document is buffered; the Unity build streams.
+  if (request.method === "GET" && upstream.ok && contentType.startsWith("text/html")) {
+    const html = (await upstream.text()).replace(
+      /(\b(?:src|href|action|poster)=["'])\/(?!\/|api\/)/gi,
+      "$1/api/mp/",
+    );
+    const headers = new Headers(upstream.headers);
+    headers.delete("content-length");
+    headers.delete("content-encoding");
+    headers.set("Cache-Control", cacheControl);
+    return new Response(html, { status: upstream.status, headers });
+  }
+  const output = new Response(upstream.body, upstream);
+  output.headers.set("Cache-Control", cacheControl);
   return output;
 }
 
