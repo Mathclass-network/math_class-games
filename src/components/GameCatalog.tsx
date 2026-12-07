@@ -21,6 +21,7 @@ import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { GameCoverArt } from "./GameCoverArt";
 import { AdRow, BidvertiserAd } from "./BidvertiserAd";
 import { GameLaunchAd } from "./GameLaunchAd";
+import { SPONSOR_OFFER_URL } from "@/lib/sponsorAd";
 import { PanicButton } from "./PanicButton";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
 import { CONTINUE_GAME_EVENT } from "./NotificationsButton";
@@ -1304,9 +1305,13 @@ export function GameCatalog({
   // The launcher fades out before it unmounts, so leaving a game does not snap.
   const [launcherClosing, setLauncherClosing] = React.useState(false);
   const launcherCloseTimerRef = React.useRef<number | null>(null);
+  // In-game "resume to game" popup: shows every 5-10 minutes while a game runs.
+  const [resumePopupOpen, setResumePopupOpen] = React.useState(false);
+  const resumeTimerRef = React.useRef<number | null>(null);
   React.useEffect(() => {
     return () => {
       if (launcherCloseTimerRef.current) window.clearTimeout(launcherCloseTimerRef.current);
+      if (resumeTimerRef.current) window.clearTimeout(resumeTimerRef.current);
     };
   }, []);
   // A game click is parked here while the ad popup is up; the game opens when
@@ -1328,6 +1333,19 @@ export function GameCatalog({
     if (adSpotTimerRef.current) window.clearTimeout(adSpotTimerRef.current);
     adSpotTimerRef.current = window.setTimeout(() => setAdSpotHidden(false), 30_000);
   }, []);
+
+  const clearResumeTimer = React.useCallback(() => {
+    if (resumeTimerRef.current) {
+      window.clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleResumePopup = React.useCallback(() => {
+    clearResumeTimer();
+    const delay = (5 + Math.random() * 5) * 60 * 1000;
+    resumeTimerRef.current = window.setTimeout(() => setResumePopupOpen(true), delay);
+  }, [clearResumeTimer]);
   const launcherPanelRef = React.useRef<HTMLDivElement>(null);
   const launcherBackRef = React.useRef<HTMLButtonElement>(null);
   const [popularGameIds, setPopularGameIds] = React.useState<Set<string>>(() => new Set());
@@ -1741,6 +1759,8 @@ export function GameCatalog({
 
   const dismissLauncher = React.useCallback(() => {
     setFeedbackPrompt(false);
+    setResumePopupOpen(false);
+    clearResumeTimer();
     setLauncherClosing(true);
     if (launcherCloseTimerRef.current) window.clearTimeout(launcherCloseTimerRef.current);
     launcherCloseTimerRef.current = window.setTimeout(() => {
@@ -1760,6 +1780,15 @@ export function GameCatalog({
     return () => window.clearTimeout(timer);
   }, [launcherGame, launcherLoaded, launcherIssue]);
 
+  // Schedule the in-game "resume to game" popup on a 5-10 minute cadence.
+  React.useEffect(() => {
+    setResumePopupOpen(false);
+    clearResumeTimer();
+    if (!launcherGame || !launcherLoaded) return;
+    scheduleResumePopup();
+    return () => clearResumeTimer();
+  }, [launcherGame, launcherLoaded, launcherNonce, clearResumeTimer, scheduleResumePopup]);
+
   const answerFeedback = React.useCallback(
     (answer: "worked" | "broken" | "dismissed") => {
       if (!launcherGame) return;
@@ -1771,6 +1800,17 @@ export function GameCatalog({
     },
     [launcherGame, onReportBug],
   );
+
+  const dismissResumePopup = React.useCallback(() => {
+    setResumePopupOpen(false);
+    if (launcherGame && launcherLoaded) scheduleResumePopup();
+  }, [launcherGame, launcherLoaded, scheduleResumePopup]);
+
+  const resumeToGame = React.useCallback(() => {
+    window.open(SPONSOR_OFFER_URL, "_blank", "noopener,noreferrer");
+    setResumePopupOpen(false);
+    if (launcherGame && launcherLoaded) scheduleResumePopup();
+  }, [launcherGame, launcherLoaded, scheduleResumePopup]);
 
   const closeLauncher = React.useCallback(() => {
     finalizePlaySession();
@@ -3024,6 +3064,35 @@ export function GameCatalog({
                   allow="autoplay; fullscreen; gamepad; clipboard-write; encrypted-media; picture-in-picture"
                   allowFullScreen
                 />
+                {resumePopupOpen && (
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Resume to game"
+                    className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-4"
+                  >
+                    <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#171717] p-5 text-center shadow-[0_24px_60px_rgba(0,0,0,0.6)]">
+                      <p className="text-base font-semibold text-zinc-100">Resume to game</p>
+                      <p className="mt-1 text-xs text-zinc-400">
+                        Continue playing {launcherGame?.name}.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={resumeToGame}
+                        className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-100 active:scale-[0.98]"
+                      >
+                        Resume to game
+                      </button>
+                      <button
+                        type="button"
+                        onClick={dismissResumePopup}
+                        className="mt-2 inline-flex w-full cursor-pointer items-center justify-center rounded-full px-4 py-2 text-xs font-medium text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-white"
+                      >
+                        Stay here
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {feedbackPrompt && launcherLoaded && !launcherIssue && (
                   <div
                     role="status"
