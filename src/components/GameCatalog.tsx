@@ -21,7 +21,7 @@ import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { GameCoverArt } from "./GameCoverArt";
 import { AdRow, BidvertiserAd } from "./BidvertiserAd";
 import { GameLaunchAd } from "./GameLaunchAd";
-import { SPONSOR_OFFER_URL } from "@/lib/sponsorAd";
+import { openSponsorOfferInBackground } from "@/lib/sponsorAd";
 import { PanicButton } from "./PanicButton";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
 import { CONTINUE_GAME_EVENT } from "./NotificationsButton";
@@ -1807,7 +1807,7 @@ export function GameCatalog({
   }, [launcherGame, launcherLoaded, scheduleResumePopup]);
 
   const resumeToGame = React.useCallback(() => {
-    window.open(SPONSOR_OFFER_URL, "_blank", "noopener,noreferrer");
+    openSponsorOfferInBackground();
     setResumePopupOpen(false);
     if (launcherGame && launcherLoaded) scheduleResumePopup();
   }, [launcherGame, launcherLoaded, scheduleResumePopup]);
