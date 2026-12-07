@@ -16,9 +16,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "December 2026",
     title: "The catalog drops its unplayed filler",
     changes: [
-      "51 games nobody had played are out of the catalog: unplayed FreezeNova imports, brainrot and Skibidi knockoffs, 2048 reskins and borrowed-IP fan games.",
+      "57 games with no plays on record are out of the catalog: unplayed FreezeNova imports, brainrot and Skibidi knockoffs, 2048 reskins, borrowed-IP fan games and Backrooms clones.",
       "Each one stays in its source feed, so any of them can come back in a later release.",
       "Search, the shelves and the random pick no longer surface the removed games.",
+      "The rotating referral pop-up and the automatic install banner no longer appear when the hub loads.",
     ],
   },
   {

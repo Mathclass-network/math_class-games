@@ -13,8 +13,8 @@
 //    attribution, not just the shortened descriptions kept in this repo.
 //  - Trend-chasing imports with no plays: brainrot, Skibidi, Poppy Playtime,
 //    Among Us and Squid Game knockoffs, 2048 reskins, borrowed-IP fan games,
-//    and four Nova-named imports nobody played. They add nothing the catalog
-//    does not already have.
+//    Backrooms clones, and four Nova-named imports nobody played. They add
+//    nothing the catalog does not already have.
 export const FROZEN_GAMES = [
   // FreezeNova imports with no recorded plays.
   { id: "og-fps-strike", name: "FPS Strike" },
@@ -70,4 +70,10 @@ export const FROZEN_GAMES = [
   { id: "hf-fnaw", name: "Fnaw" },
   { id: "gm-halo-platformer", name: "Halo: Platformer" },
   { id: "gm-half-life-2-beat-em-up", name: "Half Life 2: Beat Em Up" },
+  { id: "gm-half-life-2-platformer", name: "Half Life 2: Platformer" },
+  { id: "gm-blocktrail-2048", name: "Blocktrail 2048" },
+  { id: "gm-rainbow-ball-runner-2048", name: "Rainbow Ball Runner 2048" },
+  { id: "gm-2244-number-match", name: "2244 Number Match" },
+  { id: "hf-backrooms", name: "Backrooms" },
+  { id: "hf-backrooms-2d", name: "Backrooms 2d" },
 ] as const;
