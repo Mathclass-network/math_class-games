@@ -20,16 +20,22 @@ export const CATALOG_SOURCES = [
  *
  * Frozen games stay in their feed but never reach the catalog: the build and
  * the health scanner both read this entry, so a frozen game is neither listed
- * nor checked until its id leaves src/data/frozenGames.ts.
+ * nor checked until its id leaves src/data/frozenGames.ts. A frozen id that no
+ * feed has is a mistake (a typo or a retired import), so it fails the build
+ * instead of quietly doing nothing.
  */
 export function catalogStdinCode() {
   const imports = [
     ...CATALOG_SOURCES.map(({ name, path }) => `import { ${name} } from "${path}";`),
-    'import { FROZEN_GAME_IDS } from "@/data/frozenGames";',
+    'import { FROZEN_GAMES } from "@/data/frozenGames";',
   ];
   const spread = CATALOG_SOURCES.map(({ name }) => `...${name}`).join(", ");
   return [
     ...imports,
-    `process.stdout.write(JSON.stringify([${spread}].filter((game) => !FROZEN_GAME_IDS.has(game.id))));`,
+    `const catalog = [${spread}];`,
+    "const frozenIds = new Set(FROZEN_GAMES.map((game) => game.id));",
+    "const missing = FROZEN_GAMES.filter((game) => !catalog.some((entry) => entry.id === game.id));",
+    'if (missing.length) throw new Error("frozenGames.ts lists ids no feed has: " + missing.map((game) => game.id + " (" + game.name + ")").join(", "));',
+    "process.stdout.write(JSON.stringify(catalog.filter((game) => !frozenIds.has(game.id))));",
   ].join("\n");
 }

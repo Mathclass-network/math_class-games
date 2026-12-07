@@ -78,7 +78,9 @@ async function handleSameOrigin(request) {
 
 	if (isCorePath) {
 		try {
-			const response = await fetch(request);
+			// Revalidate instead of trusting the HTTP cache: catalog.json and the
+			// shell keep their names across deploys, so a cached copy can be old.
+			const response = await fetch(request, { cache: "no-cache" });
 			if (isCacheable(response)) void cache.put(request, response.clone());
 			return response;
 		} catch (error) {

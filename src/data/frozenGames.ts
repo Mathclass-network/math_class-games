@@ -8,8 +8,10 @@
 // These are the FreezeNova imports the hub showed no plays for on 2026-12-07.
 // The hub's /api/games/stats lists only the 200 most-played games, and none of
 // these appeared on it, so every one of them reads as "No plays yet" in the
-// catalog. Freezing keeps unplayed feed imports out of search, shelves and the
-// random picker while the FreezeNova games people do play stay available.
+// catalog. The set was checked against the OnlineGames feed's own FreezeNova
+// attribution, not just the shortened descriptions kept in this repo. Freezing
+// keeps unplayed feed imports out of search, shelves and the random picker
+// while the FreezeNova games people do play stay available.
 export const FROZEN_GAMES = [
   { id: "og-fps-strike", name: "FPS Strike" },
   { id: "og-escape-car", name: "Escape Car" },
@@ -30,6 +32,7 @@ export const FROZEN_GAMES = [
   { id: "og-hill-climb-cars", name: "Hill Climb Cars" },
   { id: "og-run-freezenova", name: "Run FreezeNova" },
   { id: "og-jeep-racing", name: "Jeep Racing" },
+  { id: "og-julie-beauty-salon", name: "Julie Beauty Salon" },
+  { id: "og-drako-io", name: "Drako IO" },
+  { id: "og-escape-car-2", name: "Escape Car 2" },
 ] as const;
-
-export const FROZEN_GAME_IDS: ReadonlySet<string> = new Set(FROZEN_GAMES.map((game) => game.id));
