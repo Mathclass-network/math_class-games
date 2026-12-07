@@ -337,9 +337,7 @@ export function App() {
     []
   );
 
-  const handleInstallApp = React.useCallback(async () => {
-    await promptInstall();
-  }, []);
+  const handleInstallApp = React.useCallback(() => promptInstall(), []);
 
   // Visitors who allowed notifications hear about games that were actually added.
   React.useEffect(() => {
