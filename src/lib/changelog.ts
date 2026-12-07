@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.15";
+export const SITE_VERSION = "1.7.16";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.16",
+    date: "December 2026",
+    title: "The catalog drops its unplayed filler",
+    changes: [
+      "51 games nobody had played are out of the catalog: unplayed FreezeNova imports, brainrot and Skibidi knockoffs, 2048 reskins and borrowed-IP fan games.",
+      "Each one stays in its source feed, so any of them can come back in a later release.",
+      "Search, the shelves and the random pick no longer surface the removed games.",
+    ],
+  },
   {
     version: "1.7.15",
     date: "December 2026",

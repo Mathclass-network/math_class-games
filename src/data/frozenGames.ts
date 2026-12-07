@@ -12,8 +12,9 @@
 //    catalog. The set was checked against the OnlineGames feed's own FreezeNova
 //    attribution, not just the shortened descriptions kept in this repo.
 //  - Trend-chasing imports with no plays: brainrot, Skibidi, Poppy Playtime,
-//    Among Us and Squid Game knockoffs, a meme 2048 reskin, and four Nova-named
-//    imports nobody played. They add nothing the catalog does not already have.
+//    Among Us and Squid Game knockoffs, 2048 reskins, borrowed-IP fan games,
+//    and four Nova-named imports nobody played. They add nothing the catalog
+//    does not already have.
 export const FROZEN_GAMES = [
   // FreezeNova imports with no recorded plays.
   { id: "og-fps-strike", name: "FPS Strike" },
@@ -62,4 +63,11 @@ export const FROZEN_GAMES = [
   { id: "gm-break-a-lucky-egg-brainrots", name: "Break a Lucky Egg Brainrots" },
   { id: "gm-steal-an-egg", name: "Steal An Egg" },
   { id: "hf-meme2048", name: "Meme2048" },
+  { id: "hf-2048-multitask", name: "2048 Multitask" },
+  { id: "hf-cupcake2048", name: "Cupcake2048" },
+  { id: "hf-doge2048", name: "Doge2048" },
+  { id: "hf-flappy-2048", name: "Flappy 2048" },
+  { id: "hf-fnaw", name: "Fnaw" },
+  { id: "gm-halo-platformer", name: "Halo: Platformer" },
+  { id: "gm-half-life-2-beat-em-up", name: "Half Life 2: Beat Em Up" },
 ] as const;
