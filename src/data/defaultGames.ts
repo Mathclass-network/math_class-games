@@ -543,4 +543,11 @@ export const DEFAULT_GAMES: GameItem[] = [
     description: "Play white against a random-move opponent, or tick both Auto boxes and watch the whole game play itself at up to 20 moves a second.",
     tags: ["Board", "Chess", "Strategy", "Classic", "Quick Play"]
   },
+  {
+    id: "game-minecraft-beta",
+    name: "Minecraft Beta",
+    url: "/games/minecraft.html",
+    description: "Mine, craft and build in this browser port of Minecraft Beta 1.3, with offline singleplayer worlds and multiplayer servers.",
+    tags: ["Sandbox", "Building", "Survival", "Minecraft", "Classic"]
+  },
 ];
