@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, SlidersHorizontal, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ShieldCheck, WifiOff, ChevronLeft, ChevronRight, Film, MessageCircle, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost } from "lucide-react";
+import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, SlidersHorizontal, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ShieldCheck, WifiOff, ChevronLeft, ChevronRight, Film, MessageCircle, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost } from "lucide-react";
 import { loadBuggyGameIds, onBuggyGamesChange } from "@/lib/buggyGames";
 import { loadVerifiedGameIds, onVerifiedGamesChange } from "@/lib/verifiedGames";
 import { loadNotMobileGameIds, onNotMobileGamesChange } from "@/lib/notMobileGames";
@@ -77,6 +77,7 @@ export const CATEGORY_FILTERS = [
   { id: "verified", label: "Verified" },
   { id: "hidden", label: "Hidden" },
   { id: "trending", label: "Trending" },
+  { id: "fresh", label: "Freshly released" },
   { id: "quality", label: "Some Popular Games" },
   { id: "offline", label: "Offline" },
   { id: "flash", label: "Flash" },
@@ -138,6 +139,7 @@ const GENRE_SHELVES = [
 // games make it; on the page they are ordered by plays, most played first, and
 // games with the same plays keep the order they have here.
 const QUALITY_GAME_IDS = [
+  "game-minecraft-beta",
   "game-paper-io-2",
   "game-dune-dash",
   "game-real-pool-3d",
@@ -170,6 +172,25 @@ const QUALITY_GAME_IDS = [
   "game-geometry-dash",
 ] as const;
 const QUALITY_GAME_ID_SET: ReadonlySet<string> = new Set(QUALITY_GAME_IDS);
+
+// The Freshly released shelf, newest first. Only games added to the hub in the
+// last few releases belong here, and the shelf keeps this order instead of
+// sorting by plays so a brand-new game is never buried at the end.
+const FRESH_GAME_IDS = [
+  "game-minecraft-beta",
+  "game-chess",
+  "game-infinite-craft",
+  "game-agar-io-lite",
+  "game-krillion",
+  "game-fireboy-and-watergirl",
+  "game-basketball-legends",
+  "game-paper-io-2",
+  "game-dune-dash",
+  "game-real-pool-3d",
+  "game-snow-rider-3d",
+  "game-only-up",
+] as const;
+const FRESH_GAME_ID_SET: ReadonlySet<string> = new Set(FRESH_GAME_IDS);
 
 // The hero carousel leads with these five games, in this order. If none of them
 // is playable, it falls back to today's pick and the editor's picks.
@@ -217,6 +238,7 @@ const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>
   idle: Hourglass,
   tools: Wrench,
   quality: Sparkles,
+  fresh: Rocket,
   platformer: Footprints,
   adventure: Compass,
   sandbox: Boxes,
@@ -484,6 +506,7 @@ const CATEGORY_NAMES: Record<CategoryId, string> = {
   verified: "Verified",
   hidden: "Hidden games",
   trending: "Trending",
+  fresh: "Freshly released",
   quality: "Some Popular Games",
   offline: "Offline",
   flash: "Flash",
@@ -696,6 +719,8 @@ function matchesCategory(game: GameItem, categoryId: CategoryId): boolean {
   switch (categoryId) {
     case "quality":
       return QUALITY_GAME_ID_SET.has(game.id);
+    case "fresh":
+      return FRESH_GAME_ID_SET.has(game.id);
     case "flash":
       return (
         tagsLower.includes("flash") ||
@@ -2307,6 +2332,13 @@ export function GameCatalog({
       .map(({ game }) => game);
   }, [playableGames]);
 
+  const freshGames = React.useMemo(() => {
+    const byId = new Map(playableGames.map((game) => [game.id, game]));
+    return FRESH_GAME_IDS.map((id) => byId.get(id)).filter(
+      (game): game is GameItem => !!game
+    );
+  }, [playableGames]);
+
   const genreShelves = React.useMemo(() => {
     if (isFiltered) return [];
     return GENRE_SHELVES.map((id) => {
@@ -2727,6 +2759,18 @@ export function GameCatalog({
 
           {selectedCategory === "trending" && !searching && trendingGames.length > 0 && (
             <TopTenChart games={trendingGames} onLaunch={launchGame} />
+          )}
+
+          {!isFiltered && freshGames.length > 0 && (
+            <GameRail
+              id="fresh"
+              title={CATEGORY_NAMES.fresh}
+              icon={CATEGORY_ICONS.fresh}
+              total={freshGames.length}
+              games={freshGames}
+              onSeeAll={() => seeAllCategory("fresh")}
+              renderGame={(game) => renderGameCard(game, "rail")}
+            />
           )}
 
           {!isFiltered && qualityGames.length > 0 && (
