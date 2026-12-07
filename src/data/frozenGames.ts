@@ -5,14 +5,17 @@
 // of removing its id from this list and rebuilding; the catalog picks it up
 // again on the next build.
 //
-// These are the FreezeNova imports the hub showed no plays for on 2026-12-07.
-// The hub's /api/games/stats lists only the 200 most-played games, and none of
-// these appeared on it, so every one of them reads as "No plays yet" in the
-// catalog. The set was checked against the OnlineGames feed's own FreezeNova
-// attribution, not just the shortened descriptions kept in this repo. Freezing
-// keeps unplayed feed imports out of search, shelves and the random picker
-// while the FreezeNova games people do play stay available.
+// The list has two groups:
+//  - FreezeNova imports the hub showed no plays for on 2026-12-07. The hub's
+//    /api/games/stats lists only the 200 most-played games, and none of these
+//    appeared on it, so every one of them reads as "No plays yet" in the
+//    catalog. The set was checked against the OnlineGames feed's own FreezeNova
+//    attribution, not just the shortened descriptions kept in this repo.
+//  - Trend-chasing imports with no plays: brainrot, Skibidi, Poppy Playtime,
+//    Among Us and Squid Game knockoffs, a meme 2048 reskin, and four Nova-named
+//    imports nobody played. They add nothing the catalog does not already have.
 export const FROZEN_GAMES = [
+  // FreezeNova imports with no recorded plays.
   { id: "og-fps-strike", name: "FPS Strike" },
   { id: "og-escape-car", name: "Escape Car" },
   { id: "og-velocity-rush", name: "Velocity Rush" },
@@ -35,4 +38,28 @@ export const FROZEN_GAMES = [
   { id: "og-julie-beauty-salon", name: "Julie Beauty Salon" },
   { id: "og-drako-io", name: "Drako IO" },
   { id: "og-escape-car-2", name: "Escape Car 2" },
+
+  // Trend-chasing and knockoff imports with no recorded plays.
+  { id: "og-nova-billiard", name: "Nova Billiard" },
+  { id: "og-nova-craft", name: "Nova Craft" },
+  { id: "gm-novabrick-rush", name: "NovaBrick Rush" },
+  { id: "ftg-crystal-saga-nova", name: "Crystal Saga Nova" },
+  { id: "og-skibidi-toilet-io", name: "Skibidi Toilet io" },
+  { id: "og-cool-brainrot-clicker", name: "Cool Brainrot Clicker" },
+  { id: "og-five-nights-at-poppy", name: "Five Nights at Poppy" },
+  { id: "og-among-impostor", name: "Among Impostor" },
+  { id: "og-squid-race-simulator", name: "Squid Race Simulator" },
+  { id: "gm-italian-brainrot-tung-tung-tung-sahur", name: "ITALIAN BRAINROT TUNG TUNG TUNG SAHUR" },
+  { id: "gm-brainrot-brawl", name: "Brainrot Brawl" },
+  { id: "gm-find-67-in-brainrot-world", name: "Find 67 in brainrot World" },
+  { id: "gm-brainrot-escape-diamond-quest", name: "Brainrot Escape: Diamond Quest" },
+  { id: "gm-float-for-brainrots", name: "Float for Brainrots" },
+  { id: "gm-brainrot-mega-parkour", name: "Brainrot Mega Parkour" },
+  { id: "gm-poppy-playtime-impostor-hunt", name: "Poppy Playtime: Impostor Hunt" },
+  { id: "gm-sniper-for-brainrot", name: "Sniper for Brainrot" },
+  { id: "gm-collect-brainrot-arena", name: "Collect Brainrot Arena" },
+  { id: "gm-brainrot-crush", name: "Brainrot Crush" },
+  { id: "gm-break-a-lucky-egg-brainrots", name: "Break a Lucky Egg Brainrots" },
+  { id: "gm-steal-an-egg", name: "Steal An Egg" },
+  { id: "hf-meme2048", name: "Meme2048" },
 ] as const;
