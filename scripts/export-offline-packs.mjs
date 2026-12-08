@@ -41,6 +41,10 @@ const ATTR_REF = /(?:src|data|movie)\s*=\s*["']([^"']+)["']/gi;
 const LINK_REF = /<link\b[^>]*href\s*=\s*["']([^"']+)["']/gi;
 // Loader pages often point at a game build on a code CDN without a src= tag.
 const REMOTE_GAME_REF = /["'](https?:\/\/(?:cdn\.jsdelivr\.net\/gh\/|github\.io\/)[^"']*\/)["']/i;
+// A same-origin build manifest (Unity's .json descriptor) names the engine's own
+// payload files, which the page itself never mentions. Those payloads have to be
+// in the pack or the download boots into a missing-data error.
+const MANIFEST_ASSET = /["']([^"']*?\.(?:unityweb|unity3d|data|mem|wasm|bundle|assetbundle))["']/gi;
 
 function collapse(relativeDir) {
   return relativeDir.split(path.sep).join("/");
@@ -95,6 +99,7 @@ function pageFiles(pathname) {
 
   const files = [];
   const seen = new Set();
+  const manifests = [];
   addFile(files, seen, pathname);
 
   const html = fs.readFileSync(absolute, "utf8");
@@ -131,11 +136,36 @@ function pageFiles(pathname) {
     if (/(^|\/)ruffle(\/|\.|$)/i.test(resolved)) needsRuffle = true;
 
     const target = path.join(root, resolved.replace(/^\//, ""));
-    if (fs.existsSync(target) && fs.statSync(target).isFile()) addFile(files, seen, resolved);
+    if (fs.existsSync(target) && fs.statSync(target).isFile()) {
+      addFile(files, seen, resolved);
+      if (resolved.toLowerCase().endsWith(".json")) manifests.push(resolved);
+    }
   }
 
   // Ruffle's loader pulls hashed core/wasm files at runtime, so ship its folder.
   if (needsRuffle) walk(files, seen, "games/ruffle");
+
+  // Follow any same-origin manifest the page points at for the payloads it
+  // loads, so a Unity build ships whole instead of just its loader.
+  for (const manifest of manifests) {
+    const absoluteManifest = path.join(root, manifest.replace(/^\//, ""));
+    let text = "";
+    try {
+      text = fs.readFileSync(absoluteManifest, "utf8");
+    } catch {
+      continue;
+    }
+    // Manifest paths are relative to the manifest itself, the way the engine
+    // resolves them at runtime.
+    const baseDir = manifest.replace(/[^/]*$/, "");
+    MANIFEST_ASSET.lastIndex = 0;
+    let asset;
+    while ((asset = MANIFEST_ASSET.exec(text)) !== null) {
+      if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(asset[1])) continue;
+      const resolvedAsset = sameOriginPath(baseDir + asset[1].replace(/^\.\//, ""));
+      if (resolvedAsset) addFile(files, seen, resolvedAsset);
+    }
+  }
 
   // The page itself is the only thing a pack can hold when everything else it
   // loads is streamed through /api/*: nothing else is cacheable, so the

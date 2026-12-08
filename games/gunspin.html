@@ -1,10 +1,16 @@
 <!doctype html>
+<!--
+  GunSpin, the Miniplay Unity WebGL build, served entirely from this repo so the
+  game still boots on networks that block CDNs. The engine, the compressed data
+  and the wasm build live in games/gunspin/; the .unityweb files keep Unity's
+  gzip marker, which the loader detects and inflates in the browser.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- Keeps the ad/portal scripts the original build pulls at runtime out of the page. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' data: blob:; img-src * data: blob:; media-src * data: blob:; font-src * data: blob:; connect-src * data: blob:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; style-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: blob:; connect-src 'self' data: blob: https:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none';">
 <title>GunSpin — play free in your browser</title>
 <meta name="description" content="Spin the revolver, pick your moment and fire: GunSpin is a one-button physics shooter where every bullet pushes the gun further down the range.">
 <meta name="theme-color" content="#100b0e">
@@ -281,13 +287,12 @@
   </button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/gh/organig-schools6/99@2de8e3959f085a9a1f18620910901392bb58c8d0/Build/UnityLoader.js" onerror="window.gunspinFail&&window.gunspinFail('The game engine could not be downloaded','A network filter may be blocking the game files. Allow cdn.jsdelivr.net and reload.')"></script>
+<script src="/games/gunspin/UnityLoader.js" onerror="window.gunspinFail&&window.gunspinFail('The game engine could not be downloaded','The engine file did not load from this site. Reload the page to try again.')"></script>
 <script>
   (function () {
     "use strict";
 
-    var MANIFEST =
-      "https://cdn.jsdelivr.net/gh/kendinemuzi/b@6e5be8d9f8378e4f48143df7d0305402d153c147/GunSpin%20WebGL%20FinalVersion1.json";
+    var MANIFEST = "/games/gunspin/gunspin.json";
 
     var boot = document.getElementById("boot");
     var bar = document.getElementById("bar");
@@ -360,7 +365,7 @@
       return;
     }
     if (typeof window.UnityLoader === "undefined") {
-      fail("The game engine did not load", "Check your connection, allow cdn.jsdelivr.net, then reload the page.");
+      fail("The game engine did not load", "The engine file did not load from this site. Reload the page to try again.");
       return;
     }
 
