@@ -32,7 +32,6 @@ import {
   Hourglass,
   Infinity as InfinityIcon,
   Link2,
-  Menu,
   MessageCircle,
   Puzzle,
   Rocket,
@@ -916,7 +915,11 @@ export function App() {
               style={CHIP_STYLE}
               className={`order-1 col-start-1 row-start-1 ${hasFinePointer ? "hidden" : "inline-flex"} h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-[0.98]`}
             >
-              <Menu aria-hidden="true" className="h-4 w-4" />
+              {/* Two rules, the lower one shorter: the open-navigation glyph. */}
+              <span aria-hidden="true" className="flex w-4 flex-col gap-[4px]">
+                <span className="h-[2px] w-4 rounded-full bg-current" />
+                <span className="h-[2px] w-2.5 rounded-full bg-current" />
+              </span>
             </button>
 
             {/* The network's sites sit at the top left, each its own round logo button. */}

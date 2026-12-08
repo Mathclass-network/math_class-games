@@ -214,16 +214,53 @@ for (const game of games) {
   packs.push({ gameId: game.id, name: game.name, url: game.url, bytes, files });
 }
 
+// A file several packs need (the Flash runtime is the one that matters, at
+// ~29 MB of wasm per Flash game) is written once in `shared` and named by every
+// pack that uses it. The downloader asks the browser cache before the network,
+// so a second Flash game fetches only its own page and .swf.
+const useCount = new Map();
+for (const pack of packs) {
+  for (const file of pack.files) useCount.set(file.url, (useCount.get(file.url) || 0) + 1);
+}
+const shared = new Map();
+for (const pack of packs) {
+  const own = [];
+  const sharedUrls = [];
+  for (const file of pack.files) {
+    if ((useCount.get(file.url) || 0) < 2) {
+      own.push(file);
+      continue;
+    }
+    if (!shared.has(file.url)) shared.set(file.url, file.bytes);
+    if (!sharedUrls.includes(file.url)) sharedUrls.push(file.url);
+  }
+  pack.files = own;
+  if (sharedUrls.length) pack.shared = sharedUrls;
+  // `bytes` stays the whole footprint, so the size in Settings is what the game
+  // needs on disk, not what this download happens to fetch.
+  const ownBytes = own.reduce((total, file) => total + file.bytes, 0);
+  const sharedBytes = sharedUrls.reduce((total, url) => total + (shared.get(url) || 0), 0);
+  pack.bytes = ownBytes + sharedBytes;
+}
+
 packs.sort((a, b) => a.name.localeCompare(b.name));
+
+const sharedFiles = [...shared.entries()]
+  .map(([url, bytes]) => ({ url, bytes }))
+  .sort((a, b) => a.url.localeCompare(b.url));
 
 fs.writeFileSync(
   path.join(root, "offline-packs.json"),
-  `${JSON.stringify({ version: 1, generatedAt: new Date().toISOString(), packs })}\n`,
+  `${JSON.stringify({ version: 2, generatedAt: new Date().toISOString(), shared: sharedFiles, packs })}\n`,
 );
 
 const totalBytes = packs.reduce((total, pack) => total + pack.bytes, 0);
 console.log(
   `Wrote offline-packs.json (${packs.length} games, ${(totalBytes / 1024 / 1024).toFixed(1)} MB total)`,
+);
+const sharedBytes = sharedFiles.reduce((total, file) => total + file.bytes, 0);
+console.log(
+  `  ${sharedFiles.length} shared files (${(sharedBytes / 1024 / 1024).toFixed(1)} MB) are listed once and reused`,
 );
 if (skipped.length) {
   console.log(`  not downloadable offline (redirect or remote-only): ${skipped.join(", ")}`);
