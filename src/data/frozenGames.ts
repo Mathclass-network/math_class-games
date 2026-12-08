@@ -5,7 +5,7 @@
 // of removing its id from this list and rebuilding; the catalog picks it up
 // again on the next build.
 //
-// The list has three groups:
+// The list has four groups:
 //  - FreezeNova imports the hub showed no plays for on 2026-12-07. The hub's
 //    /api/games/stats lists only the 200 most-played games, and none of these
 //    appeared on it, so every one of them reads as "No plays yet" in the
@@ -17,6 +17,11 @@
 //    nothing the catalog does not already have.
 //  - Dead embeds found by `npm run check:games` on 2026-12-08, and a last
 //    batch of zero-play Roblox, troll-platformer and anime-IP imports.
+//  - The 2026-12-08 curation pass: ten games called out by name (Craftmine,
+//    the two Dogeminers, Mineblocks, Dust Dynamite, Bloxy Last Stand, Stand
+//    Modes, Goblox, Noob save the village, Blockland Oneblock), the rest of
+//    the fake Minecraft clones in the imported feeds, and 100 borrowed-IP
+//    knockoffs plus dressup, sort/match and idle-tycoon filler.
 export const FROZEN_GAMES = [
   // FreezeNova imports with no recorded plays.
   { id: "og-fps-strike", name: "FPS Strike" },
@@ -112,4 +117,136 @@ export const FROZEN_GAMES = [
   { id: "gm-hazard-pay", name: "Hazard Pay" },
   { id: "ftg-naruto-online", name: "Naruto Online" },
   { id: "ftg-one-piece-online-2", name: "One Piece Online 2" },
+  // Named by request: Minecraft-style and noob games.
+  { id: "hf-craftmine", name: "Craftmine" },
+  { id: "hf-dogeminer", name: "DogeMiner" },
+  { id: "hf-dogeminer2", name: "Dogeminer2" },
+  { id: "hf-mineblocks", name: "Mineblocks" },
+  { id: "gm-dust-dynamite-voxel-bomberman", name: "Dust Dynamite: Voxel Bomberman" },
+  { id: "gm-bloxy-last-stand", name: "Bloxy Last Stand" },
+  { id: "gm-stand-modes-and-cases-3d", name: "Stand Modes and Cases 3D" },
+  { id: "gm-goblox-grow-your-empire", name: "GOBLOX: Grow Your Empire" },
+  { id: "gm-noob-save-the-village", name: "Noob save the village" },
+  { id: "gm-blockland-oneblock-skyblock", name: "Blockland Oneblock Skyblock" },
+
+  // The remaining fake Minecraft clones in the imported feeds.
+  { id: "hf-grindcraft", name: "Grindcraft" },
+  { id: "gm-blockcraft-racing-championship", name: "Blockcraft Racing Championship" },
+  { id: "gm-embercraft", name: "EmberCraft" },
+  { id: "gm-blockcrafter", name: "BlockCrafter" },
+  { id: "gm-melon-craft-ragdoll", name: "Melon Craft Ragdoll" },
+  { id: "gm-skyblock-3d", name: "Skyblock 3D" },
+  { id: "gm-verity-block-survival", name: "Verity Block Survival" },
+  { id: "gm-block-tower-smash", name: "Block Tower Smash" },
+  { id: "og-voxel-world", name: "Voxel World" },
+  { id: "og-survival-craft", name: "Survival Craft" },
+  { id: "og-cubecraft-survival", name: "CubeCraft Survival" },
+
+  // Borrowed-IP knockoffs with no plays.
+  { id: "gm-batman-chase", name: "Batman Chase" },
+  { id: "gm-teen-titans-bad-guy", name: "Teen Titans Bad Guy" },
+  { id: "gm-god-of-war-titan-revolt", name: "God of War: Titan Revolt" },
+  { id: "gm-bioshock-last-light", name: "BioShock: Last Light" },
+  { id: "gm-castle-crashers-stolen-sun", name: "Castle Crashers: Stolen Sun" },
+  { id: "gm-katana-zero-borrowed-seconds", name: "Katana Zero: Borrowed Seconds" },
+  { id: "gm-streets-of-rage-neon-district", name: "Streets of Rage: Neon District" },
+  { id: "gm-contra-jungle-breach", name: "Contra: Jungle Breach" },
+  { id: "gm-cadillacs-dino-riot", name: "Cadillacs: Dino Riot" },
+  { id: "gm-narcos-crime-master", name: "Narcos: Crime Master" },
+  { id: "gm-left-dead-last-convoy", name: "Left Dead: Last Convoy" },
+  { id: "gm-terminator-robot-uprising", name: "Terminator Robot Uprising" },
+  { id: "gm-f-e-a-r-silent-facility", name: "F.E.A.R.: Silent Facility" },
+  { id: "gm-call-of-duty-modern-warfare-4-beat-em-up", name: "Call of Duty Modern Warfare 4: Beat Em Up" },
+  { id: "gm-double-dragon-broken-district", name: "Double Dragon: Broken District" },
+  { id: "gm-final-fight-harbor-justice", name: "Final Fight: Harbor Justice" },
+  { id: "gm-hollow-knight-silksong-game", name: "Hollow Knight Silksong Game" },
+  { id: "gm-doom-eternal-platformer", name: "Doom Eternal Platformer" },
+  { id: "gm-gears-of-war-platformer", name: "Gears Of War Platformer" },
+  { id: "gm-grand-father-action-6", name: "Grand Father Action 6" },
+  { id: "gm-brookhaven-real-life", name: "Brookhaven Real Life" },
+  { id: "gm-scrap-arms-neo", name: "SCRAP ARMS NEO" },
+
+  // Dressup, family and kids filler.
+  { id: "gm-avatar-maker-for-girl", name: "Avatar Maker For Girl" },
+  { id: "gm-barbee-fashion-influencer", name: "Barbee Fashion Influencer" },
+  { id: "gm-cheerleader-magazine-dressup", name: "Cheerleader Magazine Dressup" },
+  { id: "gm-fashion-show-dressup", name: "Fashion Show Dressup" },
+  { id: "gm-glam-dressup-girls-games", name: "Glam Dressup Girls Games" },
+  { id: "gm-night-silk-dark-city-fashionistas", name: "Night Silk Dark City Fashionistas" },
+  { id: "gm-sporty-chic-athleisure", name: "Sporty Chic Athleisure" },
+  { id: "gm-vlinder-garden-dress-princess", name: "Vlinder Garden Dress Princess" },
+  { id: "gm-spookily-stylish-duo", name: "Spookily Stylish Duo" },
+  { id: "gm-jenni-styles", name: "Jenni Styles" },
+  { id: "gm-freestyle-asmr-makeup-artist", name: "Freestyle ASMR Makeup Artist" },
+  { id: "gm-skincare-makeover-makeup-game", name: "Skincare Makeover Makeup Game" },
+  { id: "gm-strike-a-pose", name: "Strike a Pose" },
+  { id: "gm-dressup-wheel", name: "Dressup Wheel" },
+  { id: "gm-halloween-dentist-for-kids-2", name: "Halloween Dentist For Kids 2" },
+  { id: "gm-little-dentist-for-kids-3", name: "Little Dentist For Kids 3" },
+  { id: "gm-halloween-hand-care", name: "Halloween Hand Care" },
+  { id: "gm-easy-halloween-coloring-quest", name: "Easy Halloween Coloring Quest" },
+  { id: "gm-besties-chinese-new-year-celebration", name: "Besties Chinese New Year Celebration" },
+  { id: "gm-lollipop-escape-mania-kids", name: "Lollipop Escape Mania Kids" },
+  { id: "gm-diy-sticker-dream-house", name: "DIY Sticker Dream House" },
+  { id: "gm-dream-room-arrangement-of-objects", name: "Dream room: arrangement of objects" },
+  { id: "gm-paint-quest-kiddo", name: "Paint Quest Kiddo" },
+  { id: "gm-hospital-surgeon-doctor-game", name: "Hospital Surgeon: Doctor Game" },
+  { id: "gm-mother-simulator-husband-wife-games", name: "Mother Simulator Husband Wife Games" },
+  { id: "gm-rich-mom-family-simulator-luxury-life", name: "Rich Mom Family Simulator Luxury Life" },
+  { id: "gm-anime-mom-family-life-simulator", name: "Anime Mom: Family Life Simulator" },
+  { id: "gm-body-evolution-game", name: "Body Evolution Game" },
+  { id: "gm-crazy-aunty-slap-punch", name: "Crazy Aunty: Slap & Punch" },
+
+  // Sort and match-three filler.
+  { id: "gm-candy-sort", name: "Candy Sort" },
+  { id: "gm-car-sort", name: "Car Sort" },
+  { id: "gm-fish-sort-puzzle", name: "Fish Sort Puzzle" },
+  { id: "gm-cake-sort", name: "Cake Sort" },
+  { id: "gm-jewel-loop-color-sort", name: "Jewel Loop Color Sort" },
+  { id: "gm-fruit-box-sort", name: "Fruit Box Sort" },
+  { id: "gm-fruit-shelf-sort", name: "Fruit Shelf Sort" },
+  { id: "gm-goods-sort-match-puzzle", name: "Goods Sort Match Puzzle" },
+  { id: "gm-bus-jam-sort-escape", name: "Bus Jam Sort Escape" },
+  { id: "gm-bucket-sort-3d", name: "Bucket Sort 3D" },
+  { id: "gm-category-match-puzzle", name: "Category Match Puzzle" },
+  { id: "gm-tile-match-guard-baby", name: "Tile Match Guard Baby" },
+  { id: "gm-animal-pair-card-match", name: "Animal Pair Card Match" },
+  { id: "gm-cute-aquarium-triple-match", name: "Cute Aquarium: Triple Match" },
+  { id: "gm-3d-triple-match", name: "3D Triple Match" },
+  { id: "gm-ocean-match-crush", name: "Ocean Match Crush" },
+  { id: "gm-candy-match-pop", name: "Candy Match Pop" },
+  { id: "gm-match-3-forest-crew", name: "Match 3: Forest Crew" },
+  { id: "gm-castle-story-match3", name: "Castle Story Match3!" },
+  { id: "gm-mahjong-master-tile-sort-and-match", name: "mahjong master tile sort and match" },
+  { id: "gm-mahjong-tasty-pairs", name: "Mahjong Tasty Pairs" },
+  { id: "gm-crazy-plinko", name: "Crazy Plinko" },
+  { id: "gm-galaxy-pop", name: "Galaxy Pop" },
+  { id: "gm-4-in-a-blow", name: "4 in a Blow" },
+  { id: "gm-blast-round-puzzle-block", name: "Blast Round Puzzle Block" },
+  { id: "gm-candy-bubble-2", name: "CANDY BUBBLE 2" },
+  { id: "gm-royal-jelly-jam", name: "Royal Jelly Jam" },
+  { id: "gm-spin-unlock", name: "Spin Unlock" },
+  { id: "gm-jewel-jam-color-sort", name: "Jewel Jam: Color Sort" },
+  { id: "gm-word-game-2026", name: "Word Game 2026" },
+
+  // Idle, tycoon and shop filler.
+  { id: "gm-storky-idle-delivery", name: "Storky Idle Delivery" },
+  { id: "gm-storky-number-drop", name: "Storky Number Drop" },
+  { id: "gm-storky-survivors", name: "Storky Survivors" },
+  { id: "gm-idle-junkyard-empire", name: "Idle Junkyard Empire" },
+  { id: "gm-wrecking-ball-tycoon", name: "Wrecking Ball Tycoon" },
+  { id: "gm-garage-tycoon-3d", name: "Garage Tycoon 3D" },
+  { id: "gm-harbor-master-container-tycoon", name: "Harbor Master Container Tycoon" },
+  { id: "gm-junkyard-builder-3d", name: "Junkyard Builder 3D" },
+  { id: "gm-town-builder-inc", name: "Town Builder Inc." },
+  { id: "gm-wood-builder-tycoon", name: "Wood Builder Tycoon" },
+  { id: "gm-crush-yard-tycoon", name: "Crush Yard Tycoon" },
+  { id: "gm-demolition-tycoon-3d", name: "Demolition Tycoon 3D" },
+  { id: "gm-roll-rush-ice-cream-tycoon", name: "Roll Rush: Ice Cream Tycoon" },
+  { id: "gm-obby-park-tycoon", name: "Obby Park Tycoon" },
+  { id: "gm-monster-caf-eacute-idle-tycoon", name: "Monster Caf&eacute;: Idle Tycoon" },
+  { id: "gm-mimi-fish-market", name: "Mimi Fish Market" },
+  { id: "gm-little-monster-shop", name: "Little Monster Shop" },
+  { id: "gm-chips-bakery-simulator", name: "Chips bakery simulator" },
+  { id: "gm-live-eating-simulator", name: "Live Eating Simulator" },
 ] as const;
