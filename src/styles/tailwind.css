@@ -79,3 +79,100 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Small motions for the top-left network row: the circles pop in one after
+   another, a soft sheen crosses the one under the pointer, and a mirror menu
+   settles in with its rows. All of them are pure transform/opacity, so they
+   cost nothing to paint, and all of them stop for reduced-motion visitors. */
+@keyframes network-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes network-sheen {
+  from {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(230%) skewX(-18deg);
+  }
+}
+
+@keyframes menu-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.network-pop {
+  animation: network-pop 320ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.network-icon {
+  isolation: isolate;
+}
+
+.network-icon::after {
+  content: "";
+  position: absolute;
+  inset: -20% -70%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 65%
+  );
+}
+
+.network-icon:hover::after,
+.network-icon:focus-visible::after {
+  opacity: 1;
+  animation: network-sheen 620ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.menu-panel-in {
+  animation: menu-panel-in 140ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.menu-item-in {
+  animation: menu-item-in 160ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-pop,
+  .menu-panel-in,
+  .menu-item-in,
+  .network-icon:hover::after,
+  .network-icon:focus-visible::after {
+    animation: none;
+  }
+
+  .network-icon::after {
+    display: none;
+  }
+}

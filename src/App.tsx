@@ -148,14 +148,16 @@ const NETWORK_SITES: NetworkSite[] = [
 ];
 
 const NETWORK_ICON_CLASS =
-  "flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-0 bg-[#18181b] p-0 ring-1 ring-white/10 transition duration-150 hover:brightness-110 hover:ring-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95 sm:h-8 sm:w-8";
+  "network-icon group flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-0 bg-[#18181b] p-0 ring-1 ring-white/10 transition duration-150 hover:-translate-y-px hover:brightness-110 hover:ring-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:translate-y-0 active:scale-95 sm:h-8 sm:w-8";
 
 // One circle in the top-left row. A site with mirrors opens its list on click
-// instead of navigating; a single-address site is a plain link.
-function NetworkSiteButton({ site }: { site: NetworkSite }) {
+// instead of navigating; a single-address site is a plain link. `index` staggers
+// the first paint so the row fans in from the left.
+function NetworkSiteButton({ site, index }: { site: NetworkSite; index: number }) {
   const [open, setOpen] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const entrance = { animationDelay: `${index * 45}ms` };
 
   React.useEffect(() => {
     if (!open) return;
@@ -181,7 +183,7 @@ function NetworkSiteButton({ site }: { site: NetworkSite }) {
       alt=""
       aria-hidden="true"
       draggable={false}
-      className="h-full w-full object-cover"
+      className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:-rotate-3 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:rotate-0 motion-reduce:group-hover:scale-100"
     />
   );
 
@@ -193,7 +195,8 @@ function NetworkSiteButton({ site }: { site: NetworkSite }) {
         rel="noreferrer"
         aria-label={site.label}
         title={site.label}
-        className={NETWORK_ICON_CLASS}
+        style={entrance}
+        className={`${NETWORK_ICON_CLASS} network-pop`}
       >
         {logo}
       </a>
@@ -201,7 +204,7 @@ function NetworkSiteButton({ site }: { site: NetworkSite }) {
   }
 
   return (
-    <div ref={rootRef} className="relative shrink-0">
+    <div ref={rootRef} className="network-pop relative shrink-0" style={entrance}>
       <button
         ref={buttonRef}
         type="button"
@@ -218,12 +221,12 @@ function NetworkSiteButton({ site }: { site: NetworkSite }) {
         <div
           role="menu"
           aria-label={`${site.label} sites`}
-          className="absolute left-0 top-[calc(100%+0.4rem)] z-50 w-56 overflow-hidden rounded-xl border border-white/[0.09] bg-[#1d1d1d] p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
+          className="menu-panel-in absolute left-0 top-[calc(100%+0.4rem)] z-50 w-56 overflow-hidden rounded-xl border border-white/[0.09] bg-[#1d1d1d] p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
         >
           <p className="px-2.5 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
             {site.label}
           </p>
-          {site.menu.map((item) => (
+          {site.menu.map((item, itemIndex) => (
             <a
               key={item.href}
               role="menuitem"
@@ -231,7 +234,8 @@ function NetworkSiteButton({ site }: { site: NetworkSite }) {
               target="_blank"
               rel="noreferrer"
               onClick={() => setOpen(false)}
-              className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-zinc-200 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              style={{ animationDelay: `${70 + itemIndex * 45}ms` }}
+              className="menu-item-in flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-zinc-200 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             >
               <span className="truncate">{item.label}</span>
               {item.note ? (
@@ -920,8 +924,8 @@ export function App() {
               aria-label="math_class:network"
               className="order-1 col-start-2 row-start-1 flex min-w-0 shrink-0 items-center gap-1 justify-self-start sm:col-auto sm:row-auto sm:gap-1.5"
             >
-              {NETWORK_SITES.map((site) => (
-                <NetworkSiteButton key={site.id} site={site} />
+              {NETWORK_SITES.map((site, index) => (
+                <NetworkSiteButton key={site.id} site={site} index={index} />
               ))}
             </nav>
 

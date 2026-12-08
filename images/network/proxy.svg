@@ -1,4 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Web proxy">
   <rect width="64" height="64" rx="16" fill="#09090b"/>
-  <path d="M15 46V18h7.5L32 31.5 41.5 18H49v28h-7.5V30.5L32 43.5 22.5 30.5V46z" fill="#fbbf24"/>
+  <g stroke="#fbbf24" fill="none">
+    <circle cx="32" cy="33" r="13" stroke-width="4"/>
+    <ellipse cx="32" cy="33" rx="6" ry="13" stroke-width="3.2"/>
+    <path d="M19.5 33h25" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="32" cy="33" r="22" stroke-width="4" stroke-linecap="round" stroke-dasharray="103.6 34.6" transform="rotate(-45 32 33)"/>
+  </g>
+  <path d="M19.9 13.9 17.1 22.3 11.5 16.7z" fill="#fbbf24"/>
 </svg>
