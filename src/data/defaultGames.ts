@@ -551,6 +551,20 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Sandbox", "Building", "Survival", "Minecraft", "Classic"]
   },
   {
+    id: "game-minecraft-1-8",
+    name: "Minecraft 1.8 (Eaglercraft)",
+    url: "/games/minecraft-1-8.html",
+    description: "EaglercraftX 1.8.8, the full Minecraft 1.8 client running from a single self-contained file: singleplayer worlds, multiplayer servers and skins, with no install and no launcher.",
+    tags: ["Sandbox", "Building", "Survival", "Minecraft", "Arcade", "Multiplayer"]
+  },
+  {
+    id: "game-minecraft-1-12-2",
+    name: "Minecraft 1.12.2 (Eaglercraft)",
+    url: "/games/minecraft-1-12-2.html",
+    description: "Eaglercraft 1.12.2, the Minecraft 1.12.2 port running entirely in the browser: explore and build in singleplayer worlds or join a server, no install needed.",
+    tags: ["Sandbox", "Building", "Survival", "Minecraft", "Arcade", "Multiplayer"]
+  },
+  {
     id: "game-gunspin",
     name: "GunSpin",
     url: "/games/gunspin.html",

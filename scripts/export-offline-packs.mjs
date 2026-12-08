@@ -24,6 +24,15 @@ const games = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
 const packs = [];
 const skipped = [];
 
+// The two self-hosted Minecraft clients are one self-contained HTML file each,
+// 18 MB and 24 MB. A pack for them would download those same bytes again into
+// the browser's pack cache (~42 MB for both) on top of the HTTP cache the game
+// already fills, and would dominate every pack-size figure in Settings, so they
+// stay out of the offline list and are played online. The wrappers themselves
+// are a few KB and are not worth a pack on their own.
+const EXCLUDED_FROM_PACKS = new Set(["game-minecraft-1-8", "game-minecraft-1-12-2"]);
+const excluded = [];
+
 // Third-party requests that are optional for play (analytics, or a CDN fallback
 // for a runtime this site already ships locally).
 const OPTIONAL_REMOTE = [
@@ -192,6 +201,10 @@ function filesFor(url) {
 
 for (const game of games) {
   if (!game || typeof game.id !== "string" || game.disabled) continue;
+  if (EXCLUDED_FROM_PACKS.has(game.id)) {
+    excluded.push(game.name);
+    continue;
+  }
   const files = filesFor(game.url);
   if (!files.length) {
     if (sameOriginPath(game.url)) skipped.push(game.name);
@@ -214,4 +227,7 @@ console.log(
 );
 if (skipped.length) {
   console.log(`  not downloadable offline (redirect or remote-only): ${skipped.join(", ")}`);
+}
+if (excluded.length) {
+  console.log(`  too large to pack (played online): ${excluded.join(", ")}`);
 }
