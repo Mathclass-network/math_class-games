@@ -139,6 +139,8 @@ const GENRE_SHELVES = [
 // games make it; on the page they are ordered by plays, most played first, and
 // games with the same plays keep the order they have here.
 const QUALITY_GAME_IDS = [
+  "game-minecraft-1-8",
+  "game-minecraft-1-12-2",
   "game-minecraft-beta",
   "game-paper-io-2",
   "game-dune-dash",
@@ -2761,18 +2763,6 @@ export function GameCatalog({
             <TopTenChart games={trendingGames} onLaunch={launchGame} />
           )}
 
-          {!isFiltered && freshGames.length > 0 && (
-            <GameRail
-              id="fresh"
-              title={CATEGORY_NAMES.fresh}
-              icon={CATEGORY_ICONS.fresh}
-              total={freshGames.length}
-              games={freshGames}
-              onSeeAll={() => seeAllCategory("fresh")}
-              renderGame={(game) => renderGameCard(game, "rail")}
-            />
-          )}
-
           {!isFiltered && qualityGames.length > 0 && (
             <GameRail
               id="quality"
@@ -2781,6 +2771,18 @@ export function GameCatalog({
               total={qualityGames.length}
               games={qualityGames}
               onSeeAll={() => seeAllCategory("quality")}
+              renderGame={(game) => renderGameCard(game, "rail")}
+            />
+          )}
+
+          {!isFiltered && freshGames.length > 0 && (
+            <GameRail
+              id="fresh"
+              title={CATEGORY_NAMES.fresh}
+              icon={CATEGORY_ICONS.fresh}
+              total={freshGames.length}
+              games={freshGames}
+              onSeeAll={() => seeAllCategory("fresh")}
               renderGame={(game) => renderGameCard(game, "rail")}
             />
           )}

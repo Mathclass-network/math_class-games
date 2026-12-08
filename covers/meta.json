@@ -797,6 +797,18 @@
 "height": 384,
 "srcset": "/covers/game-learn-to-fly-128.webp 128w, /covers/game-learn-to-fly-256.webp 256w, /covers/game-learn-to-fly.webp 512w"
 },
+"game-minecraft-1-12-2": {
+"src": "/covers/game-minecraft-1-12-2.webp",
+"width": 512,
+"height": 512,
+"srcset": "/covers/game-minecraft-1-12-2-128.webp 128w, /covers/game-minecraft-1-12-2-256.webp 256w, /covers/game-minecraft-1-12-2.webp 512w"
+},
+"game-minecraft-1-8": {
+"src": "/covers/game-minecraft-1-8.webp",
+"width": 512,
+"height": 512,
+"srcset": "/covers/game-minecraft-1-8-128.webp 128w, /covers/game-minecraft-1-8-256.webp 256w, /covers/game-minecraft-1-8.webp 512w"
+},
 "game-minecraft-beta": {
 "src": "/covers/game-minecraft-beta.webp",
 "width": 512,
@@ -9316,17 +9328,5 @@
 "width": 512,
 "height": 512,
 "srcset": "/covers/tool-yt-128.webp 128w, /covers/tool-yt-256.webp 256w, /covers/tool-yt.webp 512w"
-},
-"game-minecraft-1-8": {
-"src": "/covers/game-minecraft-1-8.webp",
-"width": 512,
-"height": 512,
-"srcset": "/covers/game-minecraft-1-8-128.webp 128w, /covers/game-minecraft-1-8-256.webp 256w, /covers/game-minecraft-1-8.webp 512w"
-},
-"game-minecraft-1-12-2": {
-"src": "/covers/game-minecraft-1-12-2.webp",
-"width": 512,
-"height": 512,
-"srcset": "/covers/game-minecraft-1-12-2-128.webp 128w, /covers/game-minecraft-1-12-2-256.webp 256w, /covers/game-minecraft-1-12-2.webp 512w"
 }
 }
