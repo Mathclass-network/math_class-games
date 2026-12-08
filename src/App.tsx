@@ -13,6 +13,7 @@ import { CommandPalette, type CommandPaletteItem } from "./components/CommandPal
 import { SiteLock } from "./components/SiteLock";
 import { BugReportModal } from "./components/BugReportModal";
 import { useTour } from "./lib/useTour";
+import { NETWORK_SITES, type NetworkSite } from "./lib/networkSites";
 import {
   Bug,
   Car,
@@ -96,56 +97,8 @@ const ICON_BUTTON_STYLE: React.CSSProperties = {
   border: HAIRLINE,
 };
 
-type NetworkMenuItem = { label: string; href: string; note?: string };
-
-type NetworkSite = {
-  id: string;
-  label: string;
-  href: string;
-  logo: string;
-  // Sites with more than one address open a menu; the rest leave straight away.
-  menu?: NetworkMenuItem[];
-};
-
-// The network's other sites. Each button wears the logo its site serves, so the
-// top left is a row of separate circles instead of a menu behind one chip.
-const NETWORK_SITES: NetworkSite[] = [
-  {
-    id: "games",
-    label: "Unblocked games",
-    href: "https://games.mathclass.uk",
-    logo: "/images/app-icon.svg",
-    menu: [
-      { label: "games.mathclass.uk", href: "https://games.mathclass.uk" },
-      { label: "poly2.benlaunches.icu", href: "https://poly2.benlaunches.icu" },
-      { label: "games.base31.org", href: "https://games.base31.org" },
-    ],
-  },
-  {
-    id: "movies",
-    label: "Unblocked movies",
-    href: "https://watch.benlaunches.icu",
-    logo: "/images/network/movies.png",
-    menu: [
-      { label: "watch.benlaunches.icu", href: "https://watch.benlaunches.icu" },
-      { label: "videos.mathclass.uk", href: "https://videos.mathclass.uk" },
-    ],
-  },
-  { id: "chat", label: "Chat", href: "https://chat.mathclass.uk", logo: "/images/network/chat.svg" },
-  {
-    id: "proxy",
-    label: "Web proxy",
-    href: "https://browse.benlaunches.icu",
-    logo: "/images/network/proxy.svg",
-    menu: [
-      { label: "browse.benlaunches.icu", href: "https://browse.benlaunches.icu", note: "v1 proxy" },
-      { label: "studyorbit.benlaunches.icu", href: "https://studyorbit.benlaunches.icu", note: "v2 proxy" },
-      { label: "browse.mathclass.uk", href: "https://browse.mathclass.uk", note: "v1 proxy" },
-    ],
-  },
-  { id: "chatgpt", label: "ChatGPT", href: "https://chatgpt.benlaunches.icu", logo: "/images/network/chatgpt.svg" },
-];
-
+// Every network button wears the logo its site serves, so the top left is a row
+// of separate circles instead of a menu behind one chip.
 const NETWORK_ICON_CLASS =
   "network-icon group flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-0 bg-[#18181b] p-0 ring-1 ring-white/10 transition duration-150 hover:-translate-y-px hover:brightness-110 hover:ring-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:translate-y-0 active:scale-95 sm:h-8 sm:w-8";
 

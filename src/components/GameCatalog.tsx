@@ -33,6 +33,7 @@ import { markFeedbackPromptSeen, recordGameFeedback, shouldPromptFeedback } from
 import { detectOffline, loadDownloadedPackIds, onDownloadedPacksChange } from "@/lib/gamePacks";
 import type { GameItem } from "@/data/gameItem";
 import { buildInGameReportUrl } from "@/lib/siteMeta";
+import { NETWORK_SITES } from "@/lib/networkSites";
 
 export type { GameItem } from "@/data/gameItem";
 
@@ -491,6 +492,78 @@ function GameRail({
             </button>
           </>
         )}
+      </div>
+    </section>
+  );
+}
+
+/** The network's other sites (games, movies, chat, proxy, AI) in one shelf. */
+function MathClassToolsSection() {
+  return (
+    <section aria-labelledby="catalog-tools-heading" className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <h3
+          id="catalog-tools-heading"
+          className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-zinc-200"
+        >
+          <Wrench aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+          <span className="truncate">Math class tools</span>
+        </h3>
+        <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
+          {NETWORK_SITES.length}
+        </span>
+        <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-2.5 sm:grid-cols-2">
+        {NETWORK_SITES.map((site) => {
+          // A site with one address shows that address; mirrors keep their names.
+          const links = site.menu ?? [
+            { label: site.href.replace(/^https?:\/\//, "").replace(/\/$/, ""), href: site.href },
+          ];
+          return (
+            <article
+              key={site.id}
+              className="flex flex-col gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.035] p-3"
+            >
+              <div className="flex items-start gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-inset ring-white/10">
+                  <img
+                    src={site.logo}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <h4 className="truncate text-xs font-semibold text-zinc-100">{site.label}</h4>
+                  <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{site.blurb}</p>
+                </div>
+              </div>
+              <div className="mt-auto flex flex-col gap-1">
+                {links.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={link.note ? `${link.label} (${link.note})` : link.label}
+                    aria-label={`${site.label}: ${link.label}`}
+                    className="group/link flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2 py-1.5 text-[11px] text-zinc-300 transition-colors hover:border-white/[0.18] hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    <span className="truncate">{link.label}</span>
+                    <ExternalLink
+                      aria-hidden="true"
+                      className="h-3 w-3 shrink-0 opacity-50 transition-opacity group-hover/link:opacity-100"
+                    />
+                  </a>
+                ))}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
@@ -2782,6 +2855,8 @@ export function GameCatalog({
               renderGame={(game) => renderGameCard(game, "rail")}
             />
           )}
+
+          {!isFiltered && <MathClassToolsSection />}
 
           {!isFiltered && genreShelves.length > 0 && (
             <div className="flex flex-col gap-8">
