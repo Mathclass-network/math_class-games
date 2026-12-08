@@ -5,7 +5,7 @@
 // of removing its id from this list and rebuilding; the catalog picks it up
 // again on the next build.
 //
-// The list has two groups:
+// The list has three groups:
 //  - FreezeNova imports the hub showed no plays for on 2026-12-07. The hub's
 //    /api/games/stats lists only the 200 most-played games, and none of these
 //    appeared on it, so every one of them reads as "No plays yet" in the
@@ -15,6 +15,8 @@
 //    Among Us and Squid Game knockoffs, 2048 reskins, borrowed-IP fan games,
 //    Backrooms clones, and four Nova-named imports nobody played. They add
 //    nothing the catalog does not already have.
+//  - Dead embeds found by `npm run check:games` on 2026-12-08, and a last
+//    batch of zero-play Roblox, troll-platformer and anime-IP imports.
 export const FROZEN_GAMES = [
   // FreezeNova imports with no recorded plays.
   { id: "og-fps-strike", name: "FPS Strike" },
@@ -87,4 +89,27 @@ export const FROZEN_GAMES = [
   { id: "gm-minecraft-times-counter-strike-2-5d-fps", name: "Minecraft x Counter Strike: 2.5D FPS" },
   { id: "gm-countercraft-nether-strike", name: "Countercraft Nether Strike" },
   { id: "gm-destroy-minecraft", name: "Destroy Minecraft" },
+  // Dead embeds confirmed by the 2026-12-08 game scan: 404 pages, disabled
+  // mirror deployments, dead subdomains and one removed host page.
+  { id: "tool-chat", name: "Chat" },
+  { id: "game-hexgl", name: "HexGL" },
+  { id: "game-cut-the-rope", name: "Cut the Rope" },
+  { id: "game-slope", name: "Slope" },
+  { id: "game-super-liquid-soccer", name: "Super Liquid Soccer" },
+  { id: "hf-edgenotfound", name: "Edgenotfound" },
+  { id: "hf-geoneondash", name: "Geoneondash" },
+  { id: "gm-rally-art", name: "RALLY ART" },
+
+  // Zero-play slop: Roblox knockoffs, troll platformers, a Granny clone and
+  // anime-IP browser MMOs nobody played.
+  { id: "hf-robuxclicker", name: "Robuxclicker" },
+  { id: "gm-roblox-hero-city-adventure", name: "Roblox Hero City Adventure" },
+  { id: "gm-trust-issues-lying-signs", name: "Trust Issues: Lying Signs" },
+  { id: "gm-i-get-you", name: "I Get You" },
+  { id: "gm-trick-paws", name: "TRICK PAWS" },
+  { id: "gm-scary-granny-horror-maze-escape", name: "Scary Granny: Horror Maze Escape" },
+  { id: "gm-sneaky-spikes", name: "Sneaky Spikes" },
+  { id: "gm-hazard-pay", name: "Hazard Pay" },
+  { id: "ftg-naruto-online", name: "Naruto Online" },
+  { id: "ftg-one-piece-online-2", name: "One Piece Online 2" },
 ] as const;

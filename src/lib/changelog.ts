@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.16";
+export const SITE_VERSION = "1.7.17";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.17",
+    date: "December 2026",
+    title: "Dead embeds are gone, and the last troll games leave",
+    changes: [
+      "Eight games whose pages stopped loading are out of the catalog: Edgenotfound and Geoneondash answer 404, Chat and HexGL point at dead subdomains, Cut the Rope, Slope and Super Liquid Soccer return \"deployment disabled\" from their mirrors, and Rally Art's host rejects the page.",
+      "Ten more unplayed imports are out: the Robux and Roblox Hero City clickers, the troll platformers Trust Issues, I Get You, Trick Paws, Sneaky Spikes and Hazard Pay, Scary Granny, plus Naruto Online and One Piece Online 2.",
+      "The automated game check now scans the working mirror, and embeds that only fail a bot challenge are left in place.",
+    ],
+  },
   {
     version: "1.7.16",
     date: "December 2026",
