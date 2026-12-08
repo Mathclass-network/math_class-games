@@ -541,8 +541,6 @@ const TAG_FILTERS = [
   { id: "verified", icon: BadgeCheck, label: "Verified" },
   { id: "mobile", icon: Smartphone, label: "Mobile only" },
   { id: "hidden", icon: EyeOff, label: "Hidden" },
-  { id: "buggy", icon: Bug, label: "Error: bug" },
-  { id: "blocked", icon: Ban, label: "Blocked" },
 ] as const satisfies readonly {
   id: CategoryId;
   icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
@@ -2280,11 +2278,9 @@ export function GameCatalog({
       editors: games.filter((game) => isEditorPick(game)).length,
       verified: games.filter((game) => verifiedIds.has(game.id) || !!game.verified).length,
       hidden: Object.keys(hiddenGames).length,
-      buggy: games.filter((game) => buggyIds.has(game.id) || !!game.errorBug).length,
-      blocked: blockedIds.size,
       mobile: games.filter((game) => !!game.mobile).length,
     }),
-    [games, verifiedIds, buggyIds, blockedIds, hiddenGames, isEditorPick]
+    [games, verifiedIds, hiddenGames, isEditorPick]
   );
 
   const isFiltered = searching || selectedCategory !== "all";

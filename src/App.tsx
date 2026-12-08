@@ -97,14 +97,155 @@ const ICON_BUTTON_STYLE: React.CSSProperties = {
   border: HAIRLINE,
 };
 
+type NetworkMenuItem = { label: string; href: string; note?: string };
+
+type NetworkSite = {
+  id: string;
+  label: string;
+  href: string;
+  logo: string;
+  // Sites with more than one address open a menu; the rest leave straight away.
+  menu?: NetworkMenuItem[];
+};
+
 // The network's other sites. Each button wears the logo its site serves, so the
 // top left is a row of separate circles instead of a menu behind one chip.
-const NETWORK_SITES = [
-  { id: "games", label: "Unblocked games", href: "https://games.mathclass.uk", logo: "/images/app-icon.svg" },
-  { id: "movies", label: "Unblocked movies", href: "https://watch.benlaunches.icu", logo: "/images/network/movies.png" },
+const NETWORK_SITES: NetworkSite[] = [
+  {
+    id: "games",
+    label: "Unblocked games",
+    href: "https://games.mathclass.uk",
+    logo: "/images/app-icon.svg",
+    menu: [
+      { label: "games.mathclass.uk", href: "https://games.mathclass.uk" },
+      { label: "poly2.benlaunches.icu", href: "https://poly2.benlaunches.icu" },
+      { label: "games.base31.org", href: "https://games.base31.org" },
+    ],
+  },
+  {
+    id: "movies",
+    label: "Unblocked movies",
+    href: "https://watch.benlaunches.icu",
+    logo: "/images/network/movies.png",
+    menu: [
+      { label: "watch.benlaunches.icu", href: "https://watch.benlaunches.icu" },
+      { label: "videos.mathclass.uk", href: "https://videos.mathclass.uk" },
+    ],
+  },
   { id: "chat", label: "Chat", href: "https://chat.mathclass.uk", logo: "/images/network/chat.svg" },
-  { id: "proxy", label: "Web proxy", href: "https://browse.benlaunches.icu", logo: "/images/network/proxy.svg" },
-] as const;
+  {
+    id: "proxy",
+    label: "Web proxy",
+    href: "https://browse.benlaunches.icu",
+    logo: "/images/network/proxy.svg",
+    menu: [
+      { label: "browse.benlaunches.icu", href: "https://browse.benlaunches.icu", note: "v1 proxy" },
+      { label: "studyorbit.benlaunches.icu", href: "https://studyorbit.benlaunches.icu", note: "v2 proxy" },
+      { label: "browse.mathclass.uk", href: "https://browse.mathclass.uk", note: "v1 proxy" },
+    ],
+  },
+  { id: "chatgpt", label: "ChatGPT", href: "https://chatgpt.benlaunches.icu", logo: "/images/network/chatgpt.svg" },
+];
+
+const NETWORK_ICON_CLASS =
+  "flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-0 bg-[#18181b] p-0 ring-1 ring-white/10 transition duration-150 hover:brightness-110 hover:ring-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95 sm:h-8 sm:w-8";
+
+// One circle in the top-left row. A site with mirrors opens its list on click
+// instead of navigating; a single-address site is a plain link.
+function NetworkSiteButton({ site }: { site: NetworkSite }) {
+  const [open, setOpen] = React.useState(false);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
+  const logo = (
+    <img
+      src={site.logo}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className="h-full w-full object-cover"
+    />
+  );
+
+  if (!site.menu) {
+    return (
+      <a
+        href={site.href}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={site.label}
+        title={site.label}
+        className={NETWORK_ICON_CLASS}
+      >
+        {logo}
+      </a>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className="relative shrink-0">
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-label={`${site.label} sites`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title={`${site.label} sites`}
+        className={NETWORK_ICON_CLASS}
+      >
+        {logo}
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label={`${site.label} sites`}
+          className="absolute left-0 top-[calc(100%+0.4rem)] z-50 w-56 overflow-hidden rounded-xl border border-white/[0.09] bg-[#1d1d1d] p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
+        >
+          <p className="px-2.5 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+            {site.label}
+          </p>
+          {site.menu.map((item) => (
+            <a
+              key={item.href}
+              role="menuitem"
+              href={item.href}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setOpen(false)}
+              className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-zinc-200 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            >
+              <span className="truncate">{item.label}</span>
+              {item.note ? (
+                <span className="shrink-0 rounded-full bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+                  {item.note}
+                </span>
+              ) : null}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 // The bug report has its own shareable address, so /bug can be sent to anyone.
 const BUG_REPORT_PATH = "/bug";
@@ -779,24 +920,8 @@ export function App() {
               aria-label="math_class:network"
               className="order-1 col-start-2 row-start-1 flex min-w-0 shrink-0 items-center gap-1 justify-self-start sm:col-auto sm:row-auto sm:gap-1.5"
             >
-              {NETWORK_SITES.map(({ id, label, href, logo }) => (
-                <a
-                  key={id}
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={label}
-                  title={label}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#18181b] ring-1 ring-white/10 transition duration-150 hover:brightness-110 hover:ring-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95 sm:h-8 sm:w-8"
-                >
-                  <img
-                    src={logo}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    className="h-full w-full object-cover"
-                  />
-                </a>
+              {NETWORK_SITES.map((site) => (
+                <NetworkSiteButton key={site.id} site={site} />
               ))}
             </nav>
 
