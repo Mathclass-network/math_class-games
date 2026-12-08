@@ -737,6 +737,12 @@
 "height": 200,
 "srcset": "/covers/game-getaway-shootout-128.webp 128w, /covers/game-getaway-shootout.webp 200w"
 },
+"game-gunspin": {
+"src": "/covers/game-gunspin.webp",
+"width": 512,
+"height": 512,
+"srcset": "/covers/game-gunspin-128.webp 128w, /covers/game-gunspin-256.webp 256w, /covers/game-gunspin.webp 512w"
+},
 "game-happy-wheels": {
 "src": "/covers/game-happy-wheels.webp",
 "width": 512,

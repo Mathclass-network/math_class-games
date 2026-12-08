@@ -637,6 +637,20 @@
         "Classic"
       ],
       "category": "adventure"
+    },
+    {
+      "subdomain": "gunspin",
+      "name": "GunSpin",
+      "url": "/games/gunspin.html",
+      "description": "Spin the revolver, pick your moment and fire: every bullet pushes the gun further down the range in this one-thumb physics shooter.",
+      "tags": [
+        "Shooter",
+        "Physics",
+        "Arcade",
+        "Skill",
+        "Casual"
+      ],
+      "category": "arcade"
     }
   ]
 }

@@ -550,4 +550,11 @@ export const DEFAULT_GAMES: GameItem[] = [
     description: "Mine, craft and build in this browser port of Minecraft Beta 1.3, with offline singleplayer worlds and multiplayer servers.",
     tags: ["Sandbox", "Building", "Survival", "Minecraft", "Classic"]
   },
+  {
+    id: "game-gunspin",
+    name: "GunSpin",
+    url: "/games/gunspin.html",
+    description: "Spin the revolver, pick your moment and fire: every bullet pushes the gun further down the range in this one-thumb physics shooter.",
+    tags: ["Shooter", "Physics", "Arcade", "Skill", "Casual"]
+  },
 ];
