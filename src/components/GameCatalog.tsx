@@ -428,7 +428,10 @@ function GameRail({
   const Icon = icon;
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-3 [contain-intrinsic-size:auto_30rem] [content-visibility:auto]"
+    >
       <div className="flex items-center gap-2">
         <h3
           id={headingId}
@@ -1124,7 +1127,7 @@ const RAIL_COVER_SIZES =
 const MOSAIC_COVER_SIZES = "(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw";
 const CLASSIC_COVER_SIZES = "(min-width: 1536px) 33vw, (min-width: 640px) 50vw, 100vw";
 
-function GameCard({
+const GameCard = React.memo(function GameCard({
   game,
   isPopular,
   isFavorite,
@@ -1334,7 +1337,7 @@ function GameCard({
       )}
     </article>
   );
-}
+});
 
 function BlockedCheckRow({
   game,
@@ -1416,6 +1419,16 @@ export function GameCatalog({
   const launcherCloseTimerRef = React.useRef<number | null>(null);
   // In-game "resume to game" popup: shows every 5-10 minutes while a game runs.
   const [resumePopupOpen, setResumePopupOpen] = React.useState(false);
+  // While a game fills the screen, the catalog behind it (thousands of cards,
+  // ads and the chat) is still laid out and painted on every frame the game
+  // draws. Skipping its rendering frees that work and memory for the game; the
+  // catalog keeps its state and scroll position and comes back on close.
+  React.useEffect(() => {
+    const root = document.documentElement;
+    const covering = !!launcherGame && launcherLoaded && !launcherClosing;
+    root.classList.toggle("game-running", covering);
+    return () => root.classList.remove("game-running");
+  }, [launcherGame, launcherLoaded, launcherClosing]);
   const resumeTimerRef = React.useRef<number | null>(null);
   React.useEffect(() => {
     return () => {
@@ -2002,6 +2015,16 @@ export function GameCatalog({
     return true;
   };
 
+  // Cards are memoized, so they get one handler that never changes identity and
+  // always calls the newest launchGame. Without it every catalog render (the
+  // hero carousel ticks every 5 s) re-rendered every card on the page.
+  const launchGameRef = React.useRef(launchGame);
+  launchGameRef.current = launchGame;
+  const playGame = React.useCallback(
+    (game: GameItem, event?: React.MouseEvent) => launchGameRef.current(game, event),
+    []
+  );
+
   // The shuffle button in the header asks for a random game; the catalog owns
   // the list, so it picks one and launches it the same way a card does.
   const launchRandomGameRef = React.useRef<() => void>(() => {});
@@ -2287,13 +2310,14 @@ export function GameCatalog({
   // Advance on its own, but not while the reader is hovering or tabbing through
   // the card, and never when the OS asks for reduced motion.
   React.useEffect(() => {
-    if (heroGames.length < 2 || heroPaused) return;
+    // A running game covers the catalog, so the carousel has nothing to show.
+    if (heroGames.length < 2 || heroPaused || launcherGame) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       setHeroIndex((index) => (index + 1) % heroGames.length);
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [heroGames.length, heroPaused, heroCycle]);
+  }, [heroGames.length, heroPaused, heroCycle, launcherGame]);
 
   const selectHeroGame = (index: number) => {
     setHeroIndex(index);
@@ -2466,7 +2490,7 @@ export function GameCatalog({
       blockedEmoji={blockedEmoji}
       plays={totalPlays(game)}
       searchQuery={searchQuery}
-      onPlay={launchGame}
+      onPlay={playGame}
       onToggleFavorite={toggleFavorite}
       onRestoreHidden={restoreGame}
     />

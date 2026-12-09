@@ -25,6 +25,11 @@
     the hub around it. The frame has no sandbox either, so Safari gives the
     game the same worker and storage access it has on a page of its own.
 
+  Every device gets light default options once (render distance 4, no clouds,
+  shadows, mipmaps, smooth lighting or fancy graphics, 60 fps cap), and the
+  client draws at one pixel per CSS pixel. Players can raise any of it in the
+  game's own options; it is never forced again.
+
   Apple devices get the JavaScript build instead of the WASM-GC build. Safari
   gives WebAssembly a smaller call stack than Chrome, and the game's integrated
   (singleplayer) server recurses deeply, so the WASM-GC build stops with
@@ -154,7 +159,7 @@
       <p class="tagline" id="boot-tagline">EaglercraftX 1.8.8 compiled to WebAssembly — the whole client runs in this page.</p>
       <div class="spinner" aria-hidden="true"></div>
       <p id="status" role="status" aria-live="polite">Downloading the game…</p>
-      <p class="size-note" id="boot-size">One self-contained file of about 17&nbsp;MB, so the first load takes a moment. It needs a browser with WebAssembly GC and is cached afterwards.</p>
+      <p class="size-note" id="boot-size">About 13&nbsp;MB the first time, then it is cached. Needs a browser with WebAssembly GC.</p>
       <p id="save-note" class="size-note">Your world and settings are saved in this browser.</p>
       <div class="actions">
         <a id="alt-client" href="/games/minecraft-1-8/client.html">Too slow on this device? Try the JavaScript build</a>
@@ -194,7 +199,9 @@
 
     // Eaglercraft keeps its options as gzip+base64 text in this key.
     var SETTINGS_KEY = "_eaglercraftX.g";
-    var PERF_MARKER = "polytrack_minecraft_perf_v2";
+    // iPads keep their v2 marker so their tuned options are not touched again.
+    // Every other device gets the lighter defaults once, under the v3 marker.
+    var PERF_MARKER = IS_IOS ? "polytrack_minecraft_perf_v2" : "polytrack_minecraft_perf_v3";
     // Only the expensive options are forced. Everything else the player saved,
     // such as keys, skin and audio, stays exactly as it is.
     var PERF_OPTIONS = {
@@ -210,6 +217,14 @@
       ao: "0",
       fog: "true"
     };
+    // Chromebooks, laptops and desktops: the same cheap options with a little
+    // more view distance. Render distance and the frame cap are only ever
+    // lowered, so a player already on fewer chunks keeps that.
+    if (!IS_IOS) {
+      PERF_OPTIONS.renderDistance = "4";
+      PERF_OPTIONS.particles = "1";
+    }
+    var AT_MOST = { renderDistance: true, maxFps: true };
 
     function toBase64(bytes) {
       var out = "";
@@ -260,6 +275,8 @@
         });
         for (var key in PERF_OPTIONS) {
           if (!(key in map)) order.push(key);
+          var current = parseInt(map[key], 10);
+          if (AT_MOST[key] && !isNaN(current) && current < parseInt(PERF_OPTIONS[key], 10)) continue;
           map[key] = PERF_OPTIONS[key];
         }
         var next = order.map(function (k) { return k + ":" + map[k]; }).join("\n") + "\n";
@@ -375,7 +392,7 @@
           return;
         } catch (e) {}
       }
-      if (IS_IOS) await applyFastDefaults();
+      await applyFastDefaults();
       frame.src = CLIENT_URL;
     })();
   })();

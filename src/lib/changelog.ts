@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.27";
+export const SITE_VERSION = "1.7.28";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,19 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.28",
+    date: "December 2026",
+    title: "Smoother games and Minecraft",
+    changes: [
+      "Minecraft draws one game pixel per screen pixel, which is up to 4 times less work per frame on Chromebooks and laptops with sharp screens.",
+      "Minecraft 1.8.8 starts with lighter settings on every device: render distance 4, no clouds, shadows or fancy graphics, and a 60 fps cap. You can raise any of them in the game's options.",
+      "Minecraft 1.8.8 and 1.12.2 load their game data as a separate file instead of one huge page, so they start faster and use less memory, and the 5 second countdown is gone.",
+      "While a game is open, the hub behind it stops drawing, so the game gets that power and memory.",
+      "Games are no longer copied into the browser's offline storage every time you play, which kept filling up memory and downloaded each game twice. Games you save for offline in Settings still work offline.",
+      "The game list redraws far less often while you browse.",
+    ],
+  },
   {
     version: "1.7.27",
     date: "December 2026",
