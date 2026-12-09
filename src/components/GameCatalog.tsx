@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, SlidersHorizontal, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ShieldCheck, WifiOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost } from "lucide-react";
+import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, SlidersHorizontal, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ShieldCheck, WifiOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost, Youtube, Server } from "lucide-react";
 import { loadBuggyGameIds, onBuggyGamesChange } from "@/lib/buggyGames";
 import { loadVerifiedGameIds, onVerifiedGamesChange } from "@/lib/verifiedGames";
 import { loadNotMobileGameIds, onNotMobileGamesChange } from "@/lib/notMobileGames";
@@ -500,6 +500,25 @@ function GameRail({
   );
 }
 
+// Tools that are on the board but not open yet. They show as greyed-out cards
+// with no link, so a visitor knows what is coming without a dead click.
+const UPCOMING_TOOLS: { id: string; label: string; blurb: string; icon: ToolUpcomingIcon }[] = [
+  {
+    id: "youtube",
+    label: "YT unblocked",
+    blurb: "Watch YouTube on a network that blocks it.",
+    icon: Youtube,
+  },
+  {
+    id: "vms",
+    label: "VMs",
+    blurb: "A virtual machine in the browser for classwork.",
+    icon: Server,
+  },
+];
+
+type ToolUpcomingIcon = React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+
 /** The network's other sites (games, movies, chat, proxy, AI) in one shelf. */
 function MathClassToolsSection() {
   return (
@@ -513,12 +532,14 @@ function MathClassToolsSection() {
           <span className="truncate">Math class tools</span>
         </h3>
         <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
-          {NETWORK_SITES.length}
+          {NETWORK_SITES.length + UPCOMING_TOOLS.length}
         </span>
         <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
       </div>
 
-      <div className="grid grid-cols-2 items-start gap-2 sm:gap-2.5 lg:grid-cols-3">
+      {/* One row that scrolls sideways: every card sits left and right of the
+          next one, never on a second line. */}
+      <div className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-2 sm:gap-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {NETWORK_SITES.map((site) => {
           // A site with one address shows that address; mirrors keep their names.
           const links = site.menu ?? [
@@ -527,7 +548,7 @@ function MathClassToolsSection() {
           return (
             <article
               key={site.id}
-              className="flex flex-col gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.035] p-3"
+              className="flex w-[15.5rem] shrink-0 snap-start flex-col gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.035] p-3 sm:w-[17rem]"
             >
               <div className="flex items-start gap-2.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-inset ring-white/10">
@@ -567,6 +588,28 @@ function MathClassToolsSection() {
             </article>
           );
         })}
+
+        {UPCOMING_TOOLS.map((tool) => (
+          <article
+            key={tool.id}
+            aria-disabled="true"
+            className="flex w-[15.5rem] shrink-0 snap-start flex-col gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 opacity-55 sm:w-[17rem]"
+          >
+            <div className="flex items-start gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] text-zinc-400 ring-1 ring-inset ring-white/10">
+                <tool.icon aria-hidden={true} className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <h4 className="text-xs font-semibold leading-snug text-zinc-300">{tool.label}</h4>
+                <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{tool.blurb}</p>
+              </div>
+            </div>
+            <div className="mt-auto flex items-center justify-between gap-2 rounded-lg border border-dashed border-white/[0.1] px-2 py-1.5 text-[11px] text-zinc-500">
+              <span>Coming soon</span>
+              <Hourglass aria-hidden="true" className="h-3 w-3" />
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -1407,6 +1450,7 @@ export function GameCatalog({
   const filterButtonRef = React.useRef<HTMLButtonElement>(null);
   const [launcherGame, setLauncherGame] = React.useState<GameItem | null>(null);
   const [launcherNonce, setLauncherNonce] = React.useState(0);
+  const launcherReloadedRef = React.useRef(false);
   const [launcherLoaded, setLauncherLoaded] = React.useState(false);
   const [launcherSlow, setLauncherSlow] = React.useState(false);
   const launcherIframeRef = React.useRef<HTMLIFrameElement>(null);
@@ -1825,6 +1869,7 @@ export function GameCatalog({
     setLauncherClosing(false);
     setLauncherGame(game);
     setLauncherNonce((value) => value + 1);
+    launcherReloadedRef.current = false;
     setLauncherLoaded(false);
     setLauncherSlow(false);
     setLauncherIssue(null);
@@ -2054,6 +2099,24 @@ export function GameCatalog({
       window.clearTimeout(slowTimer);
     };
   }, [launcherGame, launcherNonce]);
+
+  // An ad tab can take the focus away while the game frame is still starting,
+  // and the browser then leaves the frame on a blank page. Coming back to the
+  // tab loads the frame once more, so the game appears without a manual
+  // refresh.
+  React.useEffect(() => {
+    if (!launcherGame || launcherLoaded) return;
+    const reloadOnReturn = () => {
+      if (document.visibilityState !== "visible") return;
+      if (launcherReloadedRef.current) return;
+      launcherReloadedRef.current = true;
+      setLauncherLoaded(false);
+      setLauncherSlow(false);
+      setLauncherNonce((value) => value + 1);
+    };
+    document.addEventListener("visibilitychange", reloadOnReturn);
+    return () => document.removeEventListener("visibilitychange", reloadOnReturn);
+  }, [launcherGame, launcherLoaded]);
 
   // If the frame never reports a load, treat the game as erroring out and hide
   // it. The generous window keeps slow Unity downloads from being flagged.
@@ -3099,6 +3162,7 @@ export function GameCatalog({
                   onClick={() => {
                     setLauncherLoaded(false);
                     setLauncherSlow(false);
+                    launcherReloadedRef.current = false;
                     setLauncherNonce((value) => value + 1);
                   }}
                   aria-label="Reload game"

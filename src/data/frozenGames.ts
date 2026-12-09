@@ -100,7 +100,6 @@ export const FROZEN_GAMES = [
   { id: "game-hexgl", name: "HexGL" },
   { id: "game-cut-the-rope", name: "Cut the Rope" },
   { id: "game-slope", name: "Slope" },
-  { id: "game-super-liquid-soccer", name: "Super Liquid Soccer" },
   { id: "hf-edgenotfound", name: "Edgenotfound" },
   { id: "hf-geoneondash", name: "Geoneondash" },
   { id: "gm-rally-art", name: "RALLY ART" },

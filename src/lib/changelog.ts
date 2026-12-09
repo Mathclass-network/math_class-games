@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.26";
+export const SITE_VERSION = "1.7.27";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.27",
+    date: "December 2026",
+    title: "Two new tools, Super Liquid Soccer is back, and a game reload after an ad",
+    changes: [
+      "Math class tools has two more cards: YT unblocked and VMs. Both are greyed out with no link until they open.",
+      "The tool cards now sit in one row that scrolls sideways, so each card is left and right of the next one and none go on a second line.",
+      "Super Liquid Soccer is back in the catalog with its own cover art, on a mirror that loads.",
+      "When you come back to the hub from the sponsor tab that the game popup opens, the game frame loads again by itself. Before, it stayed blank until you refreshed the page.",
+    ],
+  },
   {
     version: "1.7.26",
     date: "December 2026",

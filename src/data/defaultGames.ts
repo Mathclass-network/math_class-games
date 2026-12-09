@@ -351,7 +351,7 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-super-liquid-soccer",
     name: "Super Liquid Soccer",
-    url: "/api/g/sls/",
+    url: "https://unblockedgames88.gitlab.io/s4/superliquidsoccer/",
     description: "Boot wobbling ragdoll players around a chaotic physics pitch and score wild goals in this two-player soccer brawler.",
     tags: ["Sports", "Soccer", "Physics", "2 Player", "Funny"]
   },
