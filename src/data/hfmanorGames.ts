@@ -2177,6 +2177,9 @@ export const HFMANOR_GAMES: GameItem[] = [
     url: "/api/mp/yohoho/privacypolicy.html",
     description: "A free browser arcade game that loads right here — no download needed.",
     tags: ["Arcade"],
+    // The mirror only holds this game's privacy page, so the card opened
+    // nothing. The self-hosted copy at /games/yohoho.html replaces it.
+    disabled: true,
   },
   {
     id: "hf-yoshifabrication",

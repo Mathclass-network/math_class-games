@@ -565,6 +565,13 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Sandbox", "Building", "Survival", "Minecraft", "Arcade", "Multiplayer"]
   },
   {
+    id: "game-yohoho",
+    name: "YoHoHo.io",
+    url: "/games/yo-ho-ho-io.html",
+    description: "Fight as a pixel pirate: grab the treasure, grow your crew, and cut down rival pirates in this fast battle royale.",
+    tags: ["Action", "Battle Royale", "Pirates", "Multiplayer", "Arcade"]
+  },
+  {
     id: "game-gunspin",
     name: "GunSpin",
     url: "/games/gunspin.html",
