@@ -20,6 +20,7 @@ import { censorChatText, useChatBlockedWords } from "@/lib/chatBlockedWords";
 import { useOnlineCount } from "@/lib/presence";
 import { checkChatRateLimit, recordChatSend } from "@/lib/chatRateLimit";
 import { useOnScreen } from "@/lib/useOnScreen";
+import { chatTimeLabel } from "@/lib/chatTime";
 import { BUG_REPORT_FORM_URL } from "@/lib/siteMeta";
 
 export interface ChatMessage extends HubMessage {
@@ -33,7 +34,7 @@ function toChatMessage(message: HubMessage, from: ChatMessage["from"] = "racer")
   return {
     ...message,
     from,
-    timestamp: new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    timestamp: chatTimeLabel(message.createdAt),
     badge: from === "user" ? "PILOT" : "RACER",
     color: from === "user" ? "cyan" : "blue",
   };
@@ -670,7 +671,7 @@ export function LiveMessageBoard({
                     {censorChatText(message.author)}
                   </span>
                   <span className="text-zinc-500 text-[11px]">
-                    {message.timestamp}
+                    {chatTimeLabel(message.createdAt) || message.timestamp}
                   </span>
                 </div>
 
@@ -777,8 +778,8 @@ export function LiveMessageBoard({
           title="Send a GIF"
           className={`flex h-6 shrink-0 cursor-pointer items-center justify-center rounded-md border px-1.5 text-[9px] font-bold leading-none tracking-[0.02em] transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
             showGifPicker
-              ? "border-white/25 bg-white/[0.12] text-white"
-              : "border-white/[0.12] text-zinc-300 hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+              ? "border-violet-300/70 bg-violet-500/40 text-white"
+              : "border-violet-400/40 bg-violet-500/20 text-violet-200 hover:border-violet-300/60 hover:bg-violet-500/30 hover:text-white"
           }`}
         >
           GIF
@@ -796,8 +797,8 @@ export function LiveMessageBoard({
           title="Add an emoji"
           className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
             showEmojiPicker
-              ? "border-white/25 bg-white/[0.12] text-white"
-              : "border-white/[0.12] text-zinc-300 hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+              ? "border-amber-300/70 bg-amber-500/40 text-white"
+              : "border-amber-400/40 bg-amber-500/20 text-amber-200 hover:border-amber-300/60 hover:bg-amber-500/30 hover:text-white"
           }`}
         >
           <Smile aria-hidden="true" className="h-3 w-3" />
@@ -853,7 +854,6 @@ export function LiveMessageBoard({
 
       {/* Input Form with Enter-to-send */}
       <form
-        data-tour-target="chat-composer"
         onSubmit={handleSendMessage}
         className="p-2.5 sm:p-3 border-t border-white/[0.04] flex items-center gap-2 shrink-0 bg-[#191919]"
       >

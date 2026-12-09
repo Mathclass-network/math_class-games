@@ -1,6 +1,8 @@
 // The hub Worker is the source of truth for chat, presence and play counts.
 // Call it directly so the app keeps working on any domain, including hosts
 // without the /api/hub rewrite.
+import { normalizeChatTime } from "./chatTime";
+
 const WORKER_ORIGIN = "https://polytrack-hub-api.sawyerbobk563.workers.dev";
 const HUB_API = `${WORKER_ORIGIN}/api`;
 const PROXY_API = "/api/hub";
@@ -52,7 +54,7 @@ function normalizeMessage(message: any): HubMessage {
   const image = resolveChatImage(message?.image);
   return {
     id: String(message?.id || ""),
-    createdAt: String(message?.createdAt || ""),
+    createdAt: normalizeChatTime(message?.createdAt),
     author: String(message?.author || "Guest"),
     text: String(message?.text || ""),
     ...(image ? { image } : {}),

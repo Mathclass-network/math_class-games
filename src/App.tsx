@@ -12,7 +12,6 @@ import { NotificationsButton } from "./components/NotificationsButton";
 import { CommandPalette, type CommandPaletteItem } from "./components/CommandPalette";
 import { SiteLock } from "./components/SiteLock";
 import { BugReportModal } from "./components/BugReportModal";
-import { useTour } from "./lib/useTour";
 import { NETWORK_SITES, type NetworkSite } from "./lib/networkSites";
 import {
   Bug,
@@ -56,11 +55,6 @@ import { canInstall, onInstallAvailabilityChange, promptInstall } from "./lib/pw
 import { finalizePlaySession, startPlayStatsClock } from "./lib/playStats";
 import { loadCatalog } from "./lib/catalog";
 import { useDialogFocus } from "./lib/dialogFocus";
-import {
-  CHAT_COMPOSER_TARGET,
-  getOnboardingSteps,
-  ONBOARDING_STORAGE_KEY,
-} from "./lib/onboardingSteps";
 
 // The settings and change log dialogs are large and most visits never
 // open them, so each one is a separate chunk loaded on first use.
@@ -76,11 +70,6 @@ if (typeof window !== "undefined") {
 }
 const ChangelogModal = React.lazy(() =>
   import("./components/ChangelogModal").then((module) => ({ default: module.ChangelogModal }))
-);
-// The walkthrough is the only entry consumer of framer-motion, so keep it out
-// of the first load; it downloads when a first-time visitor actually sees it.
-const TourDialog = React.lazy(() =>
-  import("./components/Tour").then((module) => ({ default: module.Tour }))
 );
 
 const HAIRLINE = "1px solid rgba(255, 255, 255, 0.07)";
@@ -322,19 +311,6 @@ export function App() {
     panelRef: chatDialogRef,
   });
 
-  // First-visit walkthrough; the storage flag keeps it to one showing.
-  const onboarding = useTour(ONBOARDING_STORAGE_KEY);
-  const {
-    open: onboardingOpen,
-    setOpen: setOnboardingOpen,
-    index: onboardingIndex,
-    setIndex: setOnboardingIndex,
-  } = onboarding;
-  // The side rail is desktop-only, so phones get the same tour without it.
-  const isPhoneViewport = React.useMemo(
-    () => window.matchMedia("(max-width: 767px)").matches,
-    []
-  );
   // The left rail is a computer affordance: touch screens (a phone or an iPad,
   // whatever their width) get the drawer from the header instead.
   const [hasFinePointer, setHasFinePointer] = React.useState(canHoverPointer);
@@ -352,8 +328,6 @@ export function App() {
     () => window.matchMedia("(min-width: 768px) and (max-width: 1279px)").matches,
     []
   );
-  const tourSteps = React.useMemo(() => getOnboardingSteps(isPhoneViewport), [isPhoneViewport]);
-
   React.useEffect(() => {
     document.getElementById("boot-loader")?.remove();
   }, []);
@@ -491,39 +465,6 @@ export function App() {
   };
 
   const isLocked = siteLockEnabled && siteLockPassword.trim().length > 0 && !isUnlocked;
-
-  // On phones the chat lives in its own panel, so switch to it while the tour
-  // is on that step and go back to the games panel when the tour closes.
-  const handleTourIndexChange = React.useCallback(
-    (nextIndex: number) => {
-      setOnboardingIndex(nextIndex);
-      if (isPhoneViewport) {
-        setMobilePanel(tourSteps[nextIndex]?.target === CHAT_COMPOSER_TARGET ? "chat" : "games");
-      }
-    },
-    [isPhoneViewport, setOnboardingIndex, tourSteps]
-  );
-
-  const handleTourOpenChange = React.useCallback(
-    (nextOpen: boolean) => {
-      setOnboardingOpen(nextOpen);
-      if (!nextOpen && isPhoneViewport) setMobilePanel("games");
-    },
-    [isPhoneViewport, setOnboardingOpen]
-  );
-
-  // Show the walkthrough once, after the intro reveal and any gate has cleared.
-  React.useEffect(() => {
-    if (isLocked || settingsOpen || onboarding.seen()) return;
-    const timer = window.setTimeout(() => {
-      // Expand the side rail so its labels are readable while it is highlighted.
-      // Phones have no rail step and touch screens must not be left open, so
-      // only a desktop pointer expands it.
-      if (!isPhoneViewport && canHoverPointer()) setSideNavExpanded(true);
-      onboarding.start();
-    }, 1600);
-    return () => window.clearTimeout(timer);
-  }, [isLocked, settingsOpen, onboarding.seen, onboarding.start, isPhoneViewport]);
 
   // Remember whether the nav options are open or closed between visits.
   const bugReturnUrlRef = React.useRef("/");
@@ -891,7 +832,7 @@ export function App() {
                 mobilePanel === "chat" ? "hidden md:block" : ""
               }`}
             >
-              <div ref={searchMenuRef} data-tour-target="search" className="relative w-full">
+              <div ref={searchMenuRef} className="relative w-full">
                 {/* Phones get a search button; the field opens in a dropdown
                     under it so the header keeps one compact row. */}
                 <button
@@ -999,7 +940,6 @@ export function App() {
               <ShareButton />
               <button
                 type="button"
-                data-tour-target="settings"
                 onClick={() => openSettings()}
                 title="Settings & Site Lock"
                 aria-label="Settings"
@@ -1212,22 +1152,6 @@ export function App() {
         commands={commandPaletteCommands}
         shortcutLabel={typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}
       />
-
-      {onboardingOpen && (
-        <React.Suspense fallback={null}>
-          <TourDialog
-            steps={tourSteps}
-            open={onboardingOpen}
-            onOpenChange={handleTourOpenChange}
-            index={onboardingIndex}
-            onIndexChange={handleTourIndexChange}
-            onFinish={onboarding.markSeen}
-            onSkip={onboarding.markSeen}
-            showProgress
-            dark
-          />
-        </React.Suspense>
-      )}
     </div>
   );
 }

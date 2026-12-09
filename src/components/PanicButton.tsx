@@ -40,7 +40,6 @@ export function PanicButton({ className = "" }: { className?: string }) {
   return (
     <button
       type="button"
-      data-tour-target="panic"
       onClick={triggerPanic}
       title="Panic: press ] anywhere to leave this site instantly"
       aria-keyshortcuts="]"

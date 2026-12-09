@@ -2466,10 +2466,7 @@ export function GameCatalog({
     <div className="solid-3d-panel flex min-h-0 flex-1 flex-col overflow-hidden">
       {/* Catalog top controls with search and category filters */}
       <div className="flex shrink-0 flex-col gap-2 border-b border-white/[0.06] p-2.5 sm:gap-2.5 sm:p-4">
-        <div
-          data-tour-target="game-categories"
-          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
-        >
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto sm:overflow-visible">
             <h2
               aria-live="polite"
