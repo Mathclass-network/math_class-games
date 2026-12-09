@@ -4,6 +4,9 @@
   game still boots on networks that block CDNs. The engine, the compressed data
   and the wasm build live in games/gunspin/; the .unityweb files keep Unity's
   gzip marker, which the loader detects and inflates in the browser.
+  Two loader quirks are handled: gunspin.json names its files without a path, so
+  UnityLoader finds them beside the manifest, and its wasm lookup no longer adds
+  a "Build/" folder that this site does not have.
 -->
 <html lang="en">
 <head>
@@ -292,7 +295,9 @@
   (function () {
     "use strict";
 
-    var MANIFEST = "/games/gunspin/gunspin.json";
+    // The version in the query keeps a browser from reusing an older manifest
+    // after the game files change.
+    var MANIFEST = "/games/gunspin/gunspin.json?v=3";
 
     var boot = document.getElementById("boot");
     var bar = document.getElementById("bar");
@@ -374,13 +379,17 @@
     }, 12000);
 
     stallTimer = window.setTimeout(function () {
-      if (!finished) {
+      // Only the download can stall. Once the files are in, Unity inflates them
+      // and starts the engine, and that work sends no progress for a while.
+      if (!finished && !(lastProgress >= 0.9)) {
         fail("Loading is taking too long", "The 24 MB game download stalled. Reload to start it again.");
       }
     }, 90000);
 
     /* A stalled download left the page on a black screen. If the bar does not
-       move for 30 seconds, load the page once more, then show the error. */
+       move for 45 seconds, load the page once more, then show the error. The
+       check stops once the download is done: inflating and starting a 24 MB
+       build is slow on a tablet and sends no progress at all. */
     var lastProgress = 0;
     var lastMove = Date.now();
     var retried = false;
@@ -391,7 +400,8 @@
     }
     window.setInterval(function () {
       if (finished) return;
-      if (Date.now() - lastMove < 30000) return;
+      if (lastProgress >= 0.9) return;
+      if (Date.now() - lastMove < 45000) return;
       if (retried) {
         fail("The game download stalled", "Reload the page to try again.");
         return;

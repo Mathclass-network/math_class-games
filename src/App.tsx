@@ -16,7 +16,6 @@ import { NETWORK_SITES, type NetworkSite } from "./lib/networkSites";
 import {
   Bug,
   Car,
-  CheckCircle2,
   ChevronDown,
   Crosshair,
   Download,
@@ -723,7 +722,6 @@ export function App() {
       {
         items: [
           category("editors", "Editor's picks", Star),
-          category("verified", "Verified", CheckCircle2),
         ],
       },
       {

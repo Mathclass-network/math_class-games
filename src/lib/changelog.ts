@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.31";
+export const SITE_VERSION = "1.7.32";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.32",
+    date: "December 2026",
+    title: "GunSpin starts on an iPad, and a shorter filter menu",
+    changes: [
+      "GunSpin loads again, on an iPad and everywhere else. The game asked this site for its engine and WebAssembly files at the wrong addresses, so the download got an error page and a script error, and the game stopped.",
+      "The game now asks for the right files. A slow start after the download is also no longer treated as a stalled download, so the page stops reloading itself on a tablet.",
+      "The filter menu no longer has Verified and Mobile only, and the side menu no longer has Verified.",
+      "The filter menu no longer has Run Blocked Check.",
+    ],
+  },
   {
     version: "1.7.31",
     date: "December 2026",
