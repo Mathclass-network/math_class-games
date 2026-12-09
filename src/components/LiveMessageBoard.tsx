@@ -1,4 +1,5 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { Send, Radio, RefreshCw, AlertTriangle, ArrowDown, Sparkles, X, ImagePlus, Loader2, Smile, Bug } from "lucide-react";
 import {
   HubMessage,
@@ -49,19 +50,82 @@ function ChatPhoto({ message }: { message: ChatMessage }) {
   const proxied = proxiedChatImageUrl(message.image) || message.image || "";
   const direct = directChatImageUrl(message.image);
   const [src, setSrc] = React.useState(proxied);
+  const [viewerOpen, setViewerOpen] = React.useState(false);
+  const closeRef = React.useRef<HTMLButtonElement>(null);
+
+  // The photo opens in a viewer on the page, so the chat keeps its place and
+  // no new tab is needed. Escape or the backdrop closes the viewer again.
+  React.useEffect(() => {
+    if (!viewerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setViewerOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    closeRef.current?.focus();
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [viewerOpen]);
+
+  const photoError = () => {
+    if (direct && src !== direct) setSrc(direct);
+  };
 
   return (
-    <a href={src} target="_blank" rel="noopener noreferrer" title="Open photo" className="block">
-      <img
-        src={src}
-        alt={`Photo from ${message.author}`}
-        loading="lazy"
-        onError={() => {
-          if (direct && src !== direct) setSrc(direct);
-        }}
-        className={`max-h-52 w-auto max-w-full rounded-xl object-cover ${message.text ? "mb-1.5" : ""}`}
-      />
-    </a>
+    <>
+      <button
+        type="button"
+        onClick={() => setViewerOpen(true)}
+        title="View photo"
+        aria-label={`View the photo from ${message.author}`}
+        className="block cursor-zoom-in rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+      >
+        <img
+          src={src}
+          alt={`Photo from ${message.author}`}
+          loading="lazy"
+          onError={photoError}
+          className={`max-h-52 w-auto max-w-full rounded-xl object-cover ${message.text ? "mb-1.5" : ""}`}
+        />
+      </button>
+
+      {viewerOpen &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Photo from ${message.author}`}
+            onClick={() => setViewerOpen(false)}
+            className="fixed inset-0 z-[130] flex items-center justify-center bg-black/85 p-3 backdrop-blur-sm animate-enter"
+          >
+            <div
+              onClick={(event) => event.stopPropagation()}
+              className="relative flex max-h-full w-full max-w-3xl flex-col items-center gap-2"
+            >
+              <div className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#1d1d1d]/95 px-3 py-2 text-zinc-200">
+                <span className="min-w-0 truncate text-xs font-semibold">
+                  Photo from {censorChatText(message.author)}
+                </span>
+                <button
+                  ref={closeRef}
+                  type="button"
+                  onClick={() => setViewerOpen(false)}
+                  aria-label="Close photo"
+                  title="Close photo (Esc)"
+                  className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-white/[0.1] hover:text-white"
+                >
+                  <X aria-hidden="true" className="h-4 w-4" />
+                </button>
+              </div>
+              <img
+                src={src}
+                alt={`Photo from ${message.author}`}
+                onError={photoError}
+                className="max-h-[calc(100dvh-8rem)] w-auto max-w-full rounded-xl bg-black object-contain shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
+              />
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }
 
