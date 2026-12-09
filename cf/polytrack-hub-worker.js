@@ -8,9 +8,11 @@ const CHAT_IMAGE_CHUNK_BYTES = 48 * 1024;
 // sweep runs when the chat is used, at most once an hour.
 const CHAT_IMAGE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const CHAT_IMAGE_SWEEP_MS = 60 * 60 * 1000;
-// "Online now" counts the browser tabs that sent a heartbeat in the last minute
-// and a half, so a closed tab drops out on its own without a sign-out call.
-const PRESENCE_TTL_MS = 90 * 1000;
+// "Online now" counts the browser tabs that sent a heartbeat in the last three
+// minutes, so a closed tab drops out on its own without a sign-out call. The
+// window is reported with every answer, and the browser beats at 80% of it, so
+// one heartbeat every few minutes keeps a session counted.
+const PRESENCE_TTL_MS = 3 * 60 * 1000;
 const PRESENCE_MAX_SESSIONS = 20_000;
 let ready;
 
@@ -754,7 +756,7 @@ async function views(r, e) {
 }
 
 // ONLINE NOW (live presence)
-// A tab posts its session id every few seconds while it is open; the reply is
+// A tab posts its session id every few minutes while it is open; the reply is
 // the number of sessions seen inside the presence window.
 async function presence(r, e) {
   const now = Date.now();

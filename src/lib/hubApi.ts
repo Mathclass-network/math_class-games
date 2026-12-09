@@ -267,9 +267,12 @@ export async function loadPageViews(): Promise<number> {
 
 /**
  * Posts this tab's heartbeat and returns how many people are on the site now.
- * The hub counts every session that pinged inside its presence window.
+ * The hub counts every session that pinged inside its presence window, and it
+ * reports that window so the browser can beat at a rate that fits it.
  */
-export async function reportPresence(sessionId: string): Promise<number> {
+export async function reportPresence(
+  sessionId: string
+): Promise<{ online: number; windowSeconds: number }> {
   const response = await hubRequest(`/presence`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -278,7 +281,10 @@ export async function reportPresence(sessionId: string): Promise<number> {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error("Online counter unavailable");
-  return Number(data.online || 0);
+  return {
+    online: Number(data.online || 0),
+    windowSeconds: Number(data.windowSeconds || 0),
+  };
 }
 
 // Click counts change slowly and two places ask for them (catalog mount and a

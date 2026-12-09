@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.20";
+export const SITE_VERSION = "1.7.21";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.21",
+    date: "December 2026",
+    title: "Fewer hub requests for the online count and the visits chip",
+    changes: [
+      "The online count now follows the hub's own window instead of a fixed minute, so a tab sends one heartbeat every few minutes and stays counted.",
+      "One tab per browser sends the heartbeat now. Other open tabs share its number and send nothing.",
+      "The visits chip reads the total once an hour instead of every fifteen minutes, and scrolling it off screen and back no longer reads it again.",
+    ],
+  },
   {
     version: "1.7.20",
     date: "December 2026",
