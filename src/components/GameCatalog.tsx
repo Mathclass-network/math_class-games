@@ -143,6 +143,7 @@ const QUALITY_GAME_IDS = [
   "game-minecraft-1-8",
   "game-minecraft-1-12-2",
   "game-minecraft-beta",
+  "game-yohoho",
   "game-paper-io-2",
   "game-dune-dash",
   "game-real-pool-3d",
@@ -173,7 +174,6 @@ const QUALITY_GAME_IDS = [
   "hf-moto-x3m-winter",
   "cdn-smash-karts",
   "game-geometry-dash",
-  "game-yohoho",
 ] as const;
 const QUALITY_GAME_ID_SET: ReadonlySet<string> = new Set(QUALITY_GAME_IDS);
 
@@ -539,7 +539,7 @@ function MathClassToolsSection() {
                   />
                 </span>
                 <div className="min-w-0">
-                  <h4 className="truncate text-xs font-semibold text-zinc-100">{site.label}</h4>
+                  <h4 className="text-xs font-semibold leading-snug text-zinc-100">{site.label}</h4>
                   <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{site.blurb}</p>
                 </div>
               </div>
