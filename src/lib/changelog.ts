@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.24";
+export const SITE_VERSION = "1.7.25";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.25",
+    date: "December 2026",
+    title: "Minecraft 1.8.8 runs again on an iPad",
+    changes: [
+      "On an iPad, an iPhone or an iPod touch the game page now loads the JavaScript build of 1.8.8. The WebAssembly build crashed with \"Maximum call stack size exceeded\" when a singleplayer world started, because Safari gives WebAssembly a smaller call stack.",
+      "The game page still uses the faster WebAssembly build on every other device.",
+      "Both builds are EaglercraftX 1.8.8 on this site, so the worlds, options and play time saved in the browser are still there on either build.",
+    ],
+  },
   {
     version: "1.7.24",
     date: "December 2026",
