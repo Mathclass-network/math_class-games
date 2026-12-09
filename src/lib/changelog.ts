@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.29";
+export const SITE_VERSION = "1.7.30";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,18 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.30",
+    date: "December 2026",
+    title: "Search on the left, a named site bar in the middle, and chat opens at the newest message",
+    changes: [
+      "The search bar now sits on the left of the top bar.",
+      "The site links sit in the middle as names in one joined bar. Click a name to open its addresses.",
+      "The first game shelf always starts at its first card, so sideways scrolling goes left to right.",
+      "The side navigation starts closed and follows the size of the screen, until you set it yourself.",
+      "Chat opens at the newest message, even when photos are still loading.",
+    ],
+  },
   {
     version: "1.7.29",
     date: "December 2026",

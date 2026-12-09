@@ -424,15 +424,17 @@ export function LiveMessageBoard({
 
   // A reload always lands on the newest message. Browsers restore the scroll
   // position of scrollable panels, and the phone's chat tab starts hidden with
-  // no height to scroll, so the first completed load (and the panel's first
-  // real size) pins the log to the bottom once.
-  const initialPinDoneRef = React.useRef(false);
+  // no height to scroll, so every early layout pins the log to the bottom.
+  // A reader who scrolls away by hand keeps their place.
+  const userScrolledRef = React.useRef(false);
+  const markUserScroll = React.useCallback(() => {
+    userScrolledRef.current = true;
+  }, []);
   const pinToLatestOnLoad = React.useCallback(() => {
     const container = scrollContainerRef.current;
-    if (initialPinDoneRef.current || !container) return;
+    if (!container || userScrolledRef.current) return;
     // Nothing to pin while the panel is hidden: wait for its first layout.
     if (container.scrollHeight <= container.clientHeight) return;
-    initialPinDoneRef.current = true;
     // An instant jump, not a glide: the newest message is on screen from the
     // first frame, with no animation the browser can interrupt.
     container.scrollTop = container.scrollHeight;
@@ -442,6 +444,15 @@ export function LiveMessageBoard({
 
   React.useLayoutEffect(() => {
     pinToLatestOnLoad();
+  }, [pinToLatestOnLoad, messages.length]);
+
+  // Photos and fonts can change the log's height a frame or two after the first
+  // paint, so the newest message is pinned again while the visit settles.
+  React.useEffect(() => {
+    const timers = [120, 400, 900].map((delay) =>
+      window.setTimeout(pinToLatestOnLoad, delay)
+    );
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [pinToLatestOnLoad, messages.length]);
 
   React.useEffect(() => {
@@ -688,6 +699,9 @@ export function LiveMessageBoard({
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
+          onWheel={markUserScroll}
+          onTouchMove={markUserScroll}
+          onPointerDown={markUserScroll}
           role="log"
           aria-live="polite"
           aria-relevant="additions"

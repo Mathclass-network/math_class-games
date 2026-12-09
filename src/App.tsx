@@ -17,6 +17,7 @@ import {
   Bug,
   Car,
   CheckCircle2,
+  ChevronDown,
   Crosshair,
   Download,
   Flame,
@@ -86,19 +87,19 @@ const ICON_BUTTON_STYLE: React.CSSProperties = {
   border: HAIRLINE,
 };
 
-// Every network button wears the logo its site serves, so the top left is a row
-// of separate circles instead of a menu behind one chip.
-const NETWORK_ICON_CLASS =
-  "network-icon group flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-0 bg-[#18181b] p-0 ring-1 ring-white/10 transition duration-150 hover:-translate-y-px hover:brightness-110 hover:ring-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:translate-y-0 active:scale-95 sm:h-8 sm:w-8";
-
-// One circle in the top-left row. A site with mirrors opens its list on click
-// instead of navigating; a single-address site is a plain link. `index` staggers
-// the first paint so the row fans in from the left.
-function NetworkSiteButton({ site, index }: { site: NetworkSite; index: number }) {
+// One name in the centre bar. Every site opens its addresses in a dropdown, so
+// the bar reads as one connected group of names instead of loose icons.
+function NetworkSiteMenu({ site, index }: { site: NetworkSite; index: number }) {
   const [open, setOpen] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const buttonRef = React.useRef<HTMLButtonElement>(null);
-  const entrance = { animationDelay: `${index * 45}ms` };
+  // A single-address site still lists that address, so every button in the bar
+  // opens the same kind of panel.
+  const links = site.menu ?? [
+    { label: site.href.replace(/^https?:\/\//, "").replace(/\/$/, ""), href: site.href },
+  ];
+  // The last names sit near the right edge, so their panel grows leftwards.
+  const alignRight = index >= 3;
 
   React.useEffect(() => {
     if (!open) return;
@@ -118,56 +119,41 @@ function NetworkSiteButton({ site, index }: { site: NetworkSite; index: number }
     };
   }, [open]);
 
-  const logo = (
-    <img
-      src={site.logo}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:-rotate-3 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:rotate-0 motion-reduce:group-hover:scale-100"
-    />
-  );
-
-  if (!site.menu) {
-    return (
-      <a
-        href={site.href}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={site.label}
-        title={site.label}
-        style={entrance}
-        className={`${NETWORK_ICON_CLASS} network-pop`}
-      >
-        {logo}
-      </a>
-    );
-  }
-
   return (
-    <div ref={rootRef} className="network-pop relative shrink-0" style={entrance}>
+    <div ref={rootRef} className="relative shrink-0">
       <button
         ref={buttonRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-label={`${site.label} sites`}
         aria-haspopup="menu"
         aria-expanded={open}
-        title={`${site.label} sites`}
-        className={NETWORK_ICON_CLASS}
+        title={`${site.label} links`}
+        className={`flex h-8 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-[11px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:h-9 sm:px-3 sm:text-xs ${
+          open
+            ? "bg-white/[0.1] text-white"
+            : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+        }`}
       >
-        {logo}
+        <span>{site.label}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={`h-3 w-3 shrink-0 text-zinc-500 transition-transform duration-150 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
       </button>
       {open && (
         <div
           role="menu"
           aria-label={`${site.label} sites`}
-          className="menu-panel-in absolute left-0 top-[calc(100%+0.4rem)] z-50 w-56 overflow-hidden rounded-xl border border-white/[0.09] bg-[#1d1d1d] p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
+          className={`menu-panel-in absolute top-[calc(100%+0.4rem)] z-50 w-56 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-white/[0.09] bg-[#1d1d1d] p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] ${
+            alignRight ? "right-0" : "left-0"
+          }`}
         >
           <p className="px-2.5 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
             {site.label}
           </p>
-          {site.menu.map((item, itemIndex) => (
+          {links.map((item, itemIndex) => (
             <a
               key={item.href}
               role="menuitem"
@@ -247,25 +233,26 @@ export function App() {
   // drive the catalog without passing refs around.
   const [searchQuery, setSearchQuery] = React.useState(initialSearchQuery);
   const [selectedCategory, setSelectedCategory] = React.useState<CategoryId>(initialCategory);
+  // The rail starts closed, which is the roomier look on a school screen. A
+  // very wide window opens it to its labelled form unless the visitor has
+  // already picked a state themselves (that choice is persisted).
+  const RAIL_WIDE_QUERY = "(min-width: 1536px)";
   const [sideNavExpanded, setSideNavExpanded] = React.useState(() => {
     try {
       const saved = localStorage.getItem("polytrack_side_nav_expanded");
       if (saved !== null) return saved === "true";
     } catch {}
-    // A 1280px-wide window has room for the rail's labels, so it starts open
-    // there and stays an icon strip on narrower screens.
-    return typeof window !== "undefined" && window.matchMedia("(min-width: 1280px)").matches;
+    return typeof window !== "undefined" && window.matchMedia(RAIL_WIDE_QUERY).matches;
   });
-  // A window widened past 1280px gets the labels too, unless the visitor has
-  // already collapsed the rail themselves (that choice is persisted).
+  // The rail follows the screen size until the visitor sets it by hand.
   React.useEffect(() => {
-    const wide = window.matchMedia("(min-width: 1280px)");
+    const wide = window.matchMedia(RAIL_WIDE_QUERY);
     const onChange = () => {
       let saved: string | null = null;
       try {
         saved = localStorage.getItem("polytrack_side_nav_expanded");
       } catch {}
-      if (saved === null && wide.matches) setSideNavExpanded(true);
+      if (saved === null) setSideNavExpanded(wide.matches);
     };
     wide.addEventListener("change", onChange);
     return () => wide.removeEventListener("change", onChange);
@@ -792,7 +779,7 @@ export function App() {
         {/* 3D Top Navigation Bar */}
         <header className="px-2 pt-1.5 sm:px-4 sm:pt-3 shrink-0 z-20">
           <div
-            className="solid-3d-panel relative grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-1.5 gap-y-1.5 px-2 py-1.5 sm:flex sm:flex-wrap sm:gap-x-3 sm:gap-y-1 sm:px-4 sm:py-2 lg:min-h-[3.5rem]"
+            className="solid-3d-panel relative flex w-full items-center gap-1.5 px-2 py-1.5 sm:gap-2.5 sm:px-3 sm:py-2 lg:min-h-[3.5rem]"
             style={{
               background: "#1d1d1d",
               borderRadius: 16,
@@ -807,7 +794,7 @@ export function App() {
               aria-expanded={mobileNavOpen}
               title="Browse games"
               style={CHIP_STYLE}
-              className={`order-1 col-start-1 row-start-1 ${hasFinePointer ? "hidden" : "inline-flex"} h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-[0.98]`}
+              className={`order-1 ${hasFinePointer ? "hidden" : "inline-flex"} h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white active:scale-[0.98]`}
             >
               {/* Two rules, the lower one shorter: the open-navigation glyph. */}
               <span aria-hidden="true" className="flex w-4 flex-col gap-[4px]">
@@ -816,23 +803,14 @@ export function App() {
               </span>
             </button>
 
-            {/* The network's sites sit at the top left, each its own round logo button. */}
-            <nav
-              aria-label="math_class:network"
-              className="order-1 col-start-2 row-start-1 flex min-w-0 shrink-0 items-center gap-1 justify-self-start sm:col-auto sm:row-auto sm:gap-1.5"
-            >
-              {NETWORK_SITES.map((site, index) => (
-                <NetworkSiteButton key={site.id} site={site} index={index} />
-              ))}
-            </nav>
-
-            {/* Dead centre from lg up; on phones it takes its own row. */}
+            {/* The search bar leads the nav, so the field is the first thing on
+                the left. Phones keep the button that opens the same field. */}
             <div
-              className={`order-3 col-span-3 row-start-2 w-full min-w-0 sm:col-auto sm:row-auto lg:absolute lg:left-1/2 lg:top-1/2 lg:order-none lg:w-[26rem] lg:max-w-[42vw] lg:-translate-x-1/2 lg:-translate-y-1/2 ${
+              className={`order-2 min-w-0 shrink-0 ${
                 mobilePanel === "chat" ? "hidden md:block" : ""
               }`}
             >
-              <div ref={searchMenuRef} className="relative w-full">
+              <div ref={searchMenuRef} className="relative w-9 sm:w-[12rem] lg:w-[16rem]">
                 {/* Phones get a search button; the field opens in a dropdown
                     under it so the header keeps one compact row. */}
                 <button
@@ -861,7 +839,7 @@ export function App() {
 
                 <div
                   id="game-search-panel"
-                  className={`${mobileSearchOpen ? "block" : "hidden"} absolute inset-x-0 top-[calc(100%+0.35rem)] z-50 rounded-xl border border-white/[0.09] bg-[#1d1d1d] p-2 shadow-[0_18px_50px_rgba(0,0,0,0.55)] sm:static sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
+                  className={`${mobileSearchOpen ? "block" : "hidden"} absolute left-0 top-[calc(100%+0.35rem)] z-50 w-[min(18rem,calc(100vw-2rem))] rounded-xl border border-white/[0.09] bg-[#1d1d1d] p-2 shadow-[0_18px_50px_rgba(0,0,0,0.55)] sm:static sm:block sm:w-full sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
                 >
                   <div className="relative w-full">
                     <label htmlFor="game-search" className="sr-only">
@@ -932,7 +910,21 @@ export function App() {
               </div>
             </div>
 
-            <div className="relative z-10 order-2 col-start-3 row-start-1 ml-auto flex shrink-0 items-center gap-1 justify-self-end sm:col-auto sm:row-auto sm:gap-2">
+            {/* Centre: one connected bar of site names, each opening its links. */}
+            <nav
+              aria-label="math_class:network"
+              className={`order-3 min-w-0 flex-1 items-center justify-center ${
+                mobilePanel === "chat" ? "hidden md:flex" : "flex"
+              }`}
+            >
+              <div className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                {NETWORK_SITES.map((site, index) => (
+                  <NetworkSiteMenu key={site.id} site={site} index={index} />
+                ))}
+              </div>
+            </nav>
+
+            <div className="relative z-10 order-4 flex shrink-0 items-center gap-1 sm:gap-2">
               <NotificationsButton
                 onOpenChangelog={() => setChangelogOpen(true)}
                 onOpenChat={openChatFromNotification}

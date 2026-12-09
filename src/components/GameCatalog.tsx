@@ -292,6 +292,9 @@ function TopTenChart({
   games: GameItem[];
   onLaunch: (game: GameItem, event: React.MouseEvent) => void;
 }) {
+  const scrollerRef = React.useRef<HTMLDivElement>(null);
+  useStartAtFront(scrollerRef);
+
   return (
     <section aria-labelledby="top-ten-heading" className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
@@ -308,7 +311,10 @@ function TopTenChart({
         </span>
       </div>
       <div className="relative">
-      <div className="-mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        ref={scrollerRef}
+        className="-mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      >
         {games.map((game, index) => (
           <a
             key={game.id}
@@ -342,6 +348,26 @@ function TopTenChart({
   );
 }
 
+/**
+ * Browsers restore a panel's sideways offset on a reload, which can leave a
+ * shelf parked at its last card. A shelf always opens at its first card.
+ */
+function useStartAtFront(ref: React.RefObject<HTMLDivElement | null>) {
+  React.useEffect(() => {
+    const reset = () => {
+      const element = ref.current;
+      if (element && element.scrollLeft !== 0) element.scrollLeft = 0;
+    };
+    reset();
+    window.addEventListener("load", reset);
+    window.addEventListener("pageshow", reset);
+    return () => {
+      window.removeEventListener("load", reset);
+      window.removeEventListener("pageshow", reset);
+    };
+  }, [ref]);
+}
+
 /** One genre shelf: a heading, a See all link, and cards that scroll sideways. */
 function GameRail({
   id,
@@ -362,6 +388,7 @@ function GameRail({
   renderGame: (game: GameItem) => React.ReactNode;
 }) {
   const scrollerRef = React.useRef<HTMLDivElement>(null);
+  useStartAtFront(scrollerRef);
   const [edges, setEdges] = React.useState({ left: false, right: false });
   // A shelf starts with one screenful of cards; reaching its far edge appends
   // another batch to the same row without leaving the home page.
