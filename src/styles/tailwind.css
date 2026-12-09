@@ -114,3 +114,9 @@
     display: none;
   }
 }
+
+/* A game in the launcher covers the whole page, so the hub behind it is not
+   rendered while it runs (see GameCatalog). Its state and scroll stay put. */
+html.game-running #root {
+  content-visibility: hidden;
+}

@@ -11,6 +11,12 @@
 <meta property="og:title" content="EaglercraftX 1.8" />
 <meta property="og:description" content="Play minecraft 1.8 in your browser" />
 <script type="text/javascript">
+// math_class: draw one game pixel per CSS pixel. On a 1.25x-2x screen (most
+// Chromebooks and laptops) this cuts the pixels the GPU shades every frame by
+// 1.5x to 4x, which is the biggest single frame-rate win for Eaglercraft.
+(function(){try{var r=window.devicePixelRatio||1;if(r>1)Object.defineProperty(window,"devicePixelRatio",{get:function(){return 1;},configurable:true});}catch(e){}})();
+</script>
+<script type="text/javascript">
 "use strict";
 var relayId = Math.floor(Math.random() * 3);
 

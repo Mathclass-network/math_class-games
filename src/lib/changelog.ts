@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.27";
+export const SITE_VERSION = "1.7.29";
 
 export interface ChangelogEntry {
   version: string;
@@ -12,7 +12,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "1.7.27",
+    version: "1.7.29",
     date: "December 2026",
     title: "Two new tools, Super Liquid Soccer is back, and a game reload after an ad",
     changes: [
@@ -20,6 +20,29 @@ export const CHANGELOG: ChangelogEntry[] = [
       "The tool cards now sit in one row that scrolls sideways, so each card is left and right of the next one and none go on a second line.",
       "Super Liquid Soccer is back in the catalog with its own cover art, on a mirror that loads.",
       "When you come back to the hub from the sponsor tab that the game popup opens, the game frame loads again by itself. Before, it stayed blank until you refreshed the page.",
+    ],
+  },
+  {
+    version: "1.7.28",
+    date: "December 2026",
+    title: "Smoother games and Minecraft",
+    changes: [
+      "Minecraft draws one game pixel per screen pixel, which is up to 4 times less work per frame on Chromebooks and laptops with sharp screens.",
+      "Minecraft 1.8.8 starts with lighter settings on every device: render distance 4, no clouds, shadows or fancy graphics, and a 60 fps cap. You can raise any of them in the game's options.",
+      "Minecraft 1.8.8 and 1.12.2 load their game data as a separate file instead of one huge page, so they start faster and use less memory, and the 5 second countdown is gone.",
+      "While a game is open, the hub behind it stops drawing, so the game gets that power and memory.",
+      "Games are no longer copied into the browser's offline storage every time you play, which kept filling up memory and downloaded each game twice. Games you save for offline in Settings still work offline.",
+      "The game list redraws far less often while you browse.",
+    ],
+  },
+  {
+    version: "1.7.27",
+    date: "December 2026",
+    title: "Chat photos open on the page",
+    changes: [
+      "Click a photo in the chat and it opens in a viewer on the page, not in a new tab.",
+      "Click the dark edge of the viewer, press Escape or use the close button to go back to the chat.",
+      "Continue to the game and Resume to game still open the sponsor offer in a background tab, so the game stays on screen.",
     ],
   },
   {
