@@ -654,6 +654,21 @@
       "category": "arcade"
     },
     {
+      "subdomain": "minecraft-1-8-wasm",
+      "name": "Minecraft 1.8.8 (WASM)",
+      "url": "/games/minecraft-1-8-wasm.html",
+      "description": "The same EaglercraftX 1.8.8 client compiled to WebAssembly: singleplayer worlds and multiplayer servers, but faster to start and smoother to play.",
+      "tags": [
+        "Sandbox",
+        "Building",
+        "Survival",
+        "Minecraft",
+        "WebAssembly",
+        "Multiplayer"
+      ],
+      "category": "adventure"
+    },
+    {
       "subdomain": "minecraft-1-12-2",
       "name": "Minecraft 1.12.2 (Eaglercraft)",
       "url": "/games/minecraft-1-12-2.html",

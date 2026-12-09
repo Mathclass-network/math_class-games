@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.22";
+export const SITE_VERSION = "1.7.27";
 
 export interface ChangelogEntry {
   version: string;
@@ -12,13 +12,65 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "1.7.22",
+    version: "1.7.27",
     date: "December 2026",
     title: "Chat photos open on the page",
     changes: [
       "Click a photo in the chat and it opens in a viewer on the page, not in a new tab.",
       "Click the dark edge of the viewer, press Escape or use the close button to go back to the chat.",
       "Continue to the game and Resume to game still open the sponsor offer in a background tab, so the game stays on screen.",
+    ],
+  },
+  {
+    version: "1.7.26",
+    date: "December 2026",
+    title: "More room for Minecraft 1.8.8 on an iPad",
+    changes: [
+      "When you open the game from the hub on an iPad, the game now moves to the top of the tab first. The tab holds only the game instead of the whole hub and the game together, so a new singleplayer world has the memory it needs.",
+      "The game frame no longer uses a sandbox, so Safari gives the game the same photo, world storage and game server access it has on a page of its own.",
+      "The first visit on an iPad now sets a render distance of 2 chunks instead of 3, which is the smallest set of chunks the game keeps in memory.",
+      "The two big Minecraft files are no longer copied into the offline cache, so the browser keeps more memory free.",
+    ],
+  },
+  {
+    version: "1.7.25",
+    date: "December 2026",
+    title: "Minecraft 1.8.8 runs again on an iPad",
+    changes: [
+      "On an iPad, an iPhone or an iPod touch the game page now loads the JavaScript build of 1.8.8. The WebAssembly build crashed with \"Maximum call stack size exceeded\" when a singleplayer world started, because Safari gives WebAssembly a smaller call stack.",
+      "The game page still uses the faster WebAssembly build on every other device.",
+      "Both builds are EaglercraftX 1.8.8 on this site, so the worlds, options and play time saved in the browser are still there on either build.",
+    ],
+  },
+  {
+    version: "1.7.24",
+    date: "December 2026",
+    title: "Minecraft 1.8.8 (WASM) runs faster on an iPad",
+    changes: [
+      "The page now draws the game at a smaller pixel size on an iPad, so Safari has far fewer pixels to paint each frame.",
+      "The first visit on an iPad also sets lighter options in the game: render distance 3 chunks, framerate 60, particles minimal, and clouds, entity shadows and mipmaps off.",
+      "Only those options change. Your worlds, keys, skin and sound settings stay as they are, and the page never changes your choices again after the first visit.",
+      "The loading screen links to the JavaScript build for a device that is still slow.",
+    ],
+  },
+  {
+    version: "1.7.23",
+    date: "December 2026",
+    title: "Minecraft 1.8.8 (WASM) leads the hero and the popular shelf",
+    changes: [
+      "Minecraft 1.8.8 (WASM) is the first card in the hero carousel and the first card on Some Popular Games.",
+      "The game now carries a Mobile tag in the catalog, so it also shows under the Mobile only filter.",
+      "Its page saves how long you have played on this device in the browser, and the game keeps your worlds in the same browser storage.",
+    ],
+  },
+  {
+    version: "1.7.22",
+    date: "December 2026",
+    title: "Minecraft 1.8.8 joins on WebAssembly",
+    changes: [
+      "Minecraft 1.8.8 (WASM) is on the hub: the EaglercraftX 1.8.8 client compiled to WebAssembly, so it starts faster and holds a smoother frame rate than the JavaScript build.",
+      "It keeps singleplayer worlds and multiplayer servers, and the whole client loads from this site, about 17 MB the first time.",
+      "The WebAssembly build needs a browser with WebAssembly GC: Chrome 119 or newer, Firefox 120 or newer, or Safari 18 or newer. The JavaScript build stays in the catalog for older browsers.",
     ],
   },
   {
