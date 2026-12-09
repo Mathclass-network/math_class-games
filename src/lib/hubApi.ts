@@ -105,12 +105,41 @@ export interface GameStats {
   clicks: number;
 }
 
+// The chat panel's first paint, its poll and the notification feed all read
+// the same rows, so one shared read serves them: a call inside the window
+// reuses the last answer, and two calls at once share one request instead of
+// starting a second. A bigger cached read already holds every row a smaller
+// one needs.
+const MESSAGE_CACHE_TTL_MS = 20_000;
+let messageCache: { at: number; limit: number; promise: Promise<HubMessage[]> } | null = null;
+
+/** Drops the cached log so the next read is fresh (after sending a message). */
+export function invalidateMessages(): void {
+  messageCache = null;
+}
+
 export async function loadMessages(limit = 50): Promise<HubMessage[]> {
   const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 100);
-  const response = await hubRequest(`/messages?limit=${safeLimit}`, { headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error("Message service unavailable");
-  const data = await response.json();
-  return Array.isArray(data.messages) ? data.messages.map(normalizeMessage) : [];
+  const now = Date.now();
+  if (
+    messageCache &&
+    now - messageCache.at < MESSAGE_CACHE_TTL_MS &&
+    messageCache.limit >= safeLimit
+  ) {
+    return messageCache.promise;
+  }
+  const promise = (async () => {
+    const response = await hubRequest(`/messages?limit=${safeLimit}`, { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("Message service unavailable");
+    const data = await response.json();
+    return Array.isArray(data.messages) ? data.messages.map(normalizeMessage) : [];
+  })();
+  messageCache = { at: now, limit: safeLimit, promise };
+  // A failed read is not cached, so the next caller retries.
+  promise.catch(() => {
+    if (messageCache?.promise === promise) messageCache = null;
+  });
+  return promise;
 }
 
 const CHAT_OWNER_KEY = "polytrack_chat_owner";
@@ -195,6 +224,8 @@ export async function sendMessage(author: string, text: string, image?: string):
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.message) throw new Error(data.error || "Message could not be sent");
+  // The log just grew, so the next read must not reuse the older copy.
+  invalidateMessages();
   return normalizeMessage(data.message);
 }
 

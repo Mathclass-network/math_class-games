@@ -284,9 +284,11 @@ export function LiveMessageBoard({
 
   const refreshMessages = React.useCallback(async (mode: "full" | "poll" = "full") => {
     if (mode === "full") setRefreshing(true);
+    // Stamped when the read starts, so the panel's reveal check cannot fire a
+    // second read for the same log while this one is still in flight.
+    lastLoadedAtRef.current = Date.now();
     try {
       const loaded = await loadMessages(mode === "poll" ? POLL_LIMIT : FETCH_LIMIT);
-      lastLoadedAtRef.current = Date.now();
       setMessages((prev) => {
         const fetched = loaded.map((message) => toChatMessage(message));
         const next =
@@ -312,23 +314,33 @@ export function LiveMessageBoard({
     }
   }, [isScrolledUp, nickname]);
 
-  React.useEffect(() => {
-    void refreshMessages();
-  }, [refreshMessages]);
-
-  // The interval reads through a ref: scrolling or renaming recreates
-  // refreshMessages, and that must not restart the timer or add a poll.
+  // The first paint and the interval read through a ref: scrolling or renaming
+  // recreates refreshMessages, and that must not turn into another request or
+  // restart the timer.
   const refreshMessagesRef = React.useRef(refreshMessages);
   React.useEffect(() => {
     refreshMessagesRef.current = refreshMessages;
   }, [refreshMessages]);
+
+  // The first paint reads the log once, and only after the panel is on screen:
+  // a chat hidden behind the phone's Games tab spends no request until it is
+  // opened.
+  const firstLoadDoneRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!panelOnScreen || firstLoadDoneRef.current) return;
+    firstLoadDoneRef.current = true;
+    void refreshMessagesRef.current("full");
+  }, [panelOnScreen]);
 
   // Only read while the panel is on screen. The mount above already loaded the
   // log, so a reveal only catches up once that copy is stale, then settles into
   // the poll.
   React.useEffect(() => {
     if (!panelOnScreen) return;
-    if (Date.now() - lastLoadedAtRef.current > 15_000) void refreshMessagesRef.current("poll");
+    // The first paint above already covers a panel that has never been read.
+    if (lastLoadedAtRef.current !== 0 && Date.now() - lastLoadedAtRef.current > 15_000) {
+      void refreshMessagesRef.current("poll");
+    }
     const interval = window.setInterval(() => {
       // Presence keeps a hidden tab counted; it does not need chat reads.
       if (document.visibilityState === "hidden") return;
@@ -776,10 +788,10 @@ export function LiveMessageBoard({
           aria-label="Search GIFs"
           aria-expanded={showGifPicker}
           title="Send a GIF"
-          className={`flex h-6 shrink-0 cursor-pointer items-center justify-center rounded-md border px-1.5 text-[9px] font-bold leading-none tracking-[0.02em] transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
+          className={`flex h-6 shrink-0 cursor-pointer items-center justify-center rounded-md border px-1.5 text-[9px] font-bold leading-none tracking-[0.02em] text-white transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
             showGifPicker
-              ? "border-violet-300/70 bg-violet-500/40 text-white"
-              : "border-violet-400/40 bg-violet-500/20 text-violet-200 hover:border-violet-300/60 hover:bg-violet-500/30 hover:text-white"
+              ? "border-violet-400 bg-violet-700"
+              : "border-violet-500 bg-violet-600 hover:border-violet-400 hover:bg-violet-500"
           }`}
         >
           GIF
@@ -795,10 +807,10 @@ export function LiveMessageBoard({
           aria-label="Insert an emoji"
           aria-expanded={showEmojiPicker}
           title="Add an emoji"
-          className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
+          className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md border text-zinc-900 transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
             showEmojiPicker
-              ? "border-amber-300/70 bg-amber-500/40 text-white"
-              : "border-amber-400/40 bg-amber-500/20 text-amber-200 hover:border-amber-300/60 hover:bg-amber-500/30 hover:text-white"
+              ? "border-amber-400 bg-amber-600"
+              : "border-amber-400 bg-amber-500 hover:border-amber-300 hover:bg-amber-400"
           }`}
         >
           <Smile aria-hidden="true" className="h-3 w-3" />

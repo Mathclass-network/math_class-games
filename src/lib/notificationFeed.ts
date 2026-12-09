@@ -187,7 +187,9 @@ export async function loadMessageNotifications(): Promise<HubNotificationItem[]>
   }
 
   try {
-    const messages = await loadMessages(10);
+    // The same slice size the chat panel reads, so one shared read serves both
+    // and the hub is asked once instead of once per caller.
+    const messages = await loadMessages(30);
     let nickname = "";
     try {
       nickname = localStorage.getItem(NICKNAME_KEY) || "";
