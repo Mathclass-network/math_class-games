@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.30";
+export const SITE_VERSION = "1.7.31";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,18 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.31",
+    date: "December 2026",
+    title: "GunSpin plays again, and a dated Released this week row",
+    changes: [
+      "GunSpin loads again instead of staying black. It now takes its game files straight from this site with a fresh link each time, and it tries one more load by itself when the download stops.",
+      "GunSpin is now in Some Popular Games.",
+      "Fireboy and Watergirl left Some Popular Games.",
+      "Released this week is now one sideways row like Top 10. Each card shows the day the game went live, then the game.",
+      "The row carries the hub week number beside its name.",
+    ],
+  },
   {
     version: "1.7.30",
     date: "December 2026",

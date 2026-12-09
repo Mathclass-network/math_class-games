@@ -19,3 +19,8 @@
 
 /images/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# The GunSpin Unity build is one 24 MB download. The loader needs the whole
+# file in one go, so it is kept for a week and refreshed in the background.
+/games/gunspin/*.unityweb
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

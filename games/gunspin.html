@@ -379,9 +379,38 @@
       }
     }, 90000);
 
+    /* A stalled download left the page on a black screen. If the bar does not
+       move for 30 seconds, load the page once more, then show the error. */
+    var lastProgress = 0;
+    var lastMove = Date.now();
+    var retried = false;
+    try {
+      retried = window.sessionStorage.getItem("gunspin_retry") === "1";
+    } catch (error) {
+      /* Private modes can refuse storage; the retry still runs. */
+    }
+    window.setInterval(function () {
+      if (finished) return;
+      if (Date.now() - lastMove < 30000) return;
+      if (retried) {
+        fail("The game download stalled", "Reload the page to try again.");
+        return;
+      }
+      try {
+        window.sessionStorage.setItem("gunspin_retry", "1");
+      } catch (error) {
+        /* The retry still runs. */
+      }
+      window.location.reload();
+    }, 5000);
+
     try {
       window.gameInstance = window.UnityLoader.instantiate("unityContainer", MANIFEST, {
         onProgress: function (instance, progress) {
+          if (progress > lastProgress) {
+            lastProgress = progress;
+            lastMove = Date.now();
+          }
           setProgress(progress);
         }
       });

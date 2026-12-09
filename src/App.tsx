@@ -621,7 +621,7 @@ export function App() {
       categoryCommand("recent", "Recently played", History),
       categoryCommand("favorites", "Favorites", Heart),
       categoryCommand("trending", "Trending", Flame),
-      categoryCommand("fresh", "Freshly released", Rocket),
+      categoryCommand("fresh", "Released this week", Rocket),
       categoryCommand("action", "Action", Zap),
       categoryCommand("driving", "Driving", Car),
       categoryCommand("sports", "Sports", Trophy),
@@ -697,7 +697,7 @@ export function App() {
           category("recent", "Recently played", History),
           category("favorites", "Favorites", Heart),
           category("trending", "Trending", Flame),
-          category("fresh", "Freshly released", Rocket),
+          category("fresh", "Released this week", Rocket),
         ],
       },
       {

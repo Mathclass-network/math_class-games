@@ -78,7 +78,7 @@ export const CATEGORY_FILTERS = [
   { id: "verified", label: "Verified" },
   { id: "hidden", label: "Hidden" },
   { id: "trending", label: "Trending" },
-  { id: "fresh", label: "Freshly released" },
+  { id: "fresh", label: "Released this week" },
   { id: "quality", label: "Some Popular Games" },
   { id: "offline", label: "Offline" },
   { id: "flash", label: "Flash" },
@@ -150,7 +150,7 @@ const QUALITY_GAME_IDS = [
   "game-real-pool-3d",
   "game-snow-rider-3d",
   "game-only-up",
-  "game-fireboy-and-watergirl",
+  "game-gunspin",
   "game-basketball-legends",
   "game-retro-bowl",
   "game-awsome-tanks",
@@ -178,24 +178,26 @@ const QUALITY_GAME_IDS = [
 ] as const;
 const QUALITY_GAME_ID_SET: ReadonlySet<string> = new Set(QUALITY_GAME_IDS);
 
-// The Freshly released shelf, newest first. Only games added to the hub in the
-// last few releases belong here, and the shelf keeps this order instead of
-// sorting by plays so a brand-new game is never buried at the end.
-const FRESH_GAME_IDS = [
-  "game-minecraft-beta",
-  "game-chess",
-  "game-infinite-craft",
-  "game-agar-io-lite",
-  "game-krillion",
-  "game-fireboy-and-watergirl",
-  "game-basketball-legends",
-  "game-paper-io-2",
-  "game-dune-dash",
-  "game-real-pool-3d",
-  "game-snow-rider-3d",
-  "game-only-up",
+// The Released this week shelf, newest first. Each game carries the day it went
+// live on the hub, and the shelf keeps this order instead of sorting by plays so
+// a brand-new game is never buried at the end.
+const FRESH_RELEASES = [
+  { id: "game-minecraft-beta", date: "2026-12-09" },
+  { id: "game-chess", date: "2026-12-08" },
+  { id: "game-infinite-craft", date: "2026-12-07" },
+  { id: "game-agar-io-lite", date: "2026-12-05" },
+  { id: "game-krillion", date: "2026-12-04" },
+  { id: "game-fireboy-and-watergirl", date: "2026-12-02" },
+  { id: "game-basketball-legends", date: "2026-12-01" },
+  { id: "game-paper-io-2", date: "2026-11-30" },
+  { id: "game-dune-dash", date: "2026-11-29" },
+  { id: "game-real-pool-3d", date: "2026-11-28" },
+  { id: "game-snow-rider-3d", date: "2026-11-27" },
+  { id: "game-only-up", date: "2026-11-26" },
 ] as const;
-const FRESH_GAME_ID_SET: ReadonlySet<string> = new Set(FRESH_GAME_IDS);
+const FRESH_GAME_ID_SET: ReadonlySet<string> = new Set(
+  FRESH_RELEASES.map((release) => release.id)
+);
 
 // The hero carousel leads with these five games, in this order. If none of them
 // is playable, it falls back to today's pick and the editor's picks.
@@ -343,6 +345,115 @@ function TopTenChart({
         ))}
       </div>
       <ScrollEdgeBlur />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Week 1 of the hub began on this Monday. The chip beside "Released this week"
+ * counts from here, so it moves on by itself every seven days.
+ */
+const RELEASE_WEEK_ONE_START = Date.UTC(2026, 10, 24);
+const RELEASE_WEEK_NOW = 3;
+
+function releaseWeekNumber(now = Date.now()) {
+  const weeks = Math.floor((now - RELEASE_WEEK_ONE_START) / (7 * 24 * 60 * 60 * 1000));
+  return Math.max(RELEASE_WEEK_NOW, RELEASE_WEEK_NOW + weeks - 2);
+}
+
+const RELEASE_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/** "2026-12-09" reads as "Dec 9" in every time zone. */
+function releaseDateLabel(iso: string) {
+  const [, month, day] = iso.split("-");
+  const name = RELEASE_MONTHS[Number(month) - 1] ?? "";
+  return `${name} ${Number(day)}`;
+}
+
+/**
+ * Released this week: one sideways row like Top 10, but each card leads with the
+ * day the game went live instead of a rank number.
+ */
+function FreshReleasesRail({
+  releases,
+  onSeeAll,
+  onLaunch,
+}: {
+  releases: { game: GameItem; date: string }[];
+  onSeeAll: () => void;
+  onLaunch: (game: GameItem, event: React.MouseEvent) => void;
+}) {
+  const scrollerRef = React.useRef<HTMLDivElement>(null);
+  useStartAtFront(scrollerRef);
+  const week = releaseWeekNumber();
+
+  return (
+    <section aria-labelledby="fresh-releases-heading" className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <h3
+          id="fresh-releases-heading"
+          className="flex items-center gap-1.5 text-xs font-semibold text-zinc-200"
+        >
+          <Rocket aria-hidden="true" className="h-3.5 w-3.5 text-zinc-400" />
+          Released this week
+        </h3>
+        <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
+          Week {week}
+        </span>
+        <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
+        <button
+          type="button"
+          onClick={onSeeAll}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+        >
+          See all
+          <ChevronRight aria-hidden="true" className="h-3 w-3" />
+        </button>
+      </div>
+      <div className="relative">
+        <div
+          ref={scrollerRef}
+          className="-mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {releases.map(({ game, date }) => (
+            <a
+              key={game.id}
+              href={game.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => onLaunch(game, event)}
+              aria-label={`${game.name}, released ${releaseDateLabel(date)}`}
+              className="group flex shrink-0 snap-start flex-col gap-1 rounded-xl transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <span className="px-0.5 text-[11px] font-semibold tabular-nums text-amber-300/80">
+                {releaseDateLabel(date)}
+              </span>
+              <span className="relative block aspect-[3/4] w-24 overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.03] transition-colors group-hover:border-amber-300/40">
+                <GameCoverArt game={game} accent={gameAccent(game)} compact />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent px-1.5 pb-1.5 pt-5">
+                  <span className="line-clamp-2 text-[11px] font-semibold leading-tight text-white">
+                    {game.name}
+                  </span>
+                </span>
+              </span>
+            </a>
+          ))}
+        </div>
+        <ScrollEdgeBlur />
       </div>
     </section>
   );
@@ -657,7 +768,7 @@ const CATEGORY_NAMES: Record<CategoryId, string> = {
   verified: "Verified",
   hidden: "Hidden games",
   trending: "Trending",
-  fresh: "Freshly released",
+  fresh: "Released this week",
   quality: "Some Popular Games",
   offline: "Offline",
   flash: "Flash",
@@ -2536,11 +2647,12 @@ export function GameCatalog({
       .map(({ game }) => game);
   }, [playableGames]);
 
-  const freshGames = React.useMemo(() => {
+  const freshReleases = React.useMemo(() => {
     const byId = new Map(playableGames.map((game) => [game.id, game]));
-    return FRESH_GAME_IDS.map((id) => byId.get(id)).filter(
-      (game): game is GameItem => !!game
-    );
+    return FRESH_RELEASES.map((release) => {
+      const game = byId.get(release.id);
+      return game ? { game, date: release.date } : null;
+    }).filter((entry): entry is { game: GameItem; date: string } => !!entry);
   }, [playableGames]);
 
   const genreShelves = React.useMemo(() => {
@@ -2974,15 +3086,11 @@ export function GameCatalog({
             />
           )}
 
-          {!isFiltered && freshGames.length > 0 && (
-            <GameRail
-              id="fresh"
-              title={CATEGORY_NAMES.fresh}
-              icon={CATEGORY_ICONS.fresh}
-              total={freshGames.length}
-              games={freshGames}
+          {!isFiltered && freshReleases.length > 0 && (
+            <FreshReleasesRail
+              releases={freshReleases}
               onSeeAll={() => seeAllCategory("fresh")}
-              renderGame={(game) => renderGameCard(game, "rail")}
+              onLaunch={launchGame}
             />
           )}
 
