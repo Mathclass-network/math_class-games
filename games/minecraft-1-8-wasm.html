@@ -4,10 +4,20 @@
   games/minecraft-1-8-wasm/client.html. The client is EaglercraftX 1.8.8 by
   lax1dude, downloaded from eaglercraft.com/downloads as the WASM-GC offline
   build and shipped here unmodified as one self-contained HTML file (engine,
-  textures and sounds embedded, 17 MB). The WebAssembly build starts faster and
-  holds a steadier frame rate than the JavaScript one; it needs WebAssembly GC
-  (Chrome 119+, Firefox 120+, Safari 18+). This page only frames it
-  full-viewport so the hub's launcher, back button and fullscreen keep working.
+  textures and sounds embedded, 17 MB). This page only frames it full-viewport
+  so the hub's launcher, back button and fullscreen keep working.
+
+  iPad tuning (all of it lives here, the client file stays untouched):
+  - Safari on iPad renders the canvas at the full screen pixel ratio (2x = four
+    times the pixels of the CSS size). This page caps the reported pixel ratio
+    at 1.25x and fires a resize, so the game rebuilds its frame buffer smaller.
+  - The game stores its options as gzip+base64 in localStorage under
+    "_eaglercraftX.g". On the first iPad visit this page lowers the expensive
+    ones (render distance, particles, clouds, shadows, mipmaps, frame cap) and
+    leaves every other saved option alone. A marker key stops it from touching
+    the user's own choices on later visits.
+  - Everything is skipped when CompressionStream is missing (Safari 16.3 and
+    older), because those iPads cannot run the WASM-GC client anyway.
 -->
 <html lang="en">
 <head>
@@ -133,13 +143,14 @@
       <p id="status" role="status" aria-live="polite">Downloading the game…</p>
       <p class="size-note">One self-contained file of about 17&nbsp;MB, so the first load takes a moment. It needs a browser with WebAssembly GC and is cached afterwards.</p>
       <p id="save-note" class="size-note">Your world and settings are saved in this browser.</p>
-      <div class="actions"><a href="/games/minecraft-1-8-wasm/client.html" target="_blank" rel="noopener">Open the client on its own tab</a></div>
+      <div class="actions">
+        <a id="alt-client" href="/games/minecraft-1-8/client.html">Too slow on this device? Try the JavaScript build</a>
+      </div>
     </div>
   </div>
 
   <iframe
     id="client"
-    src="/games/minecraft-1-8-wasm/client.html"
     title="Minecraft 1.8.8 WASM (Eaglercraft)"
     allowfullscreen
     allow="fullscreen; gamepad; autoplay; clipboard-write"
@@ -153,6 +164,102 @@
     var frame = document.getElementById("client");
     var status = document.getElementById("status");
     var revealed = false;
+    var CLIENT_URL = "/games/minecraft-1-8-wasm/client.html";
+
+    // iPadOS reports itself as a Mac, so touch points are part of the test.
+    var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var PIXEL_RATIO_CAP = 1.25;
+
+    // Eaglercraft keeps its options as gzip+base64 text in this key.
+    var SETTINGS_KEY = "_eaglercraftX.g";
+    var PERF_MARKER = "polytrack_minecraft_perf_v1";
+    // Only the expensive options are forced. Everything else the player saved,
+    // such as keys, skin and audio, stays exactly as it is.
+    var PERF_OPTIONS = {
+      renderDistance: "3",
+      maxFps: "60",
+      particles: "2",
+      renderClouds: "false",
+      entityShadows: "false",
+      mipmapLevels: "0",
+      fancyGraphics: "false",
+      ao: "0",
+      fog: "true"
+    };
+
+    function toBase64(bytes) {
+      var out = "";
+      for (var i = 0; i < bytes.length; i += 0x8000) {
+        out += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(out);
+    }
+
+    function fromBase64(text) {
+      var raw = atob(text);
+      var bytes = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      return bytes;
+    }
+
+    async function gzipText(text) {
+      var stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+      return toBase64(new Uint8Array(await new Response(stream).arrayBuffer()));
+    }
+
+    async function gunzipText(text) {
+      var stream = new Blob([fromBase64(text)]).stream().pipeThrough(new DecompressionStream("gzip"));
+      return await new Response(stream).text();
+    }
+
+    // Applies the light settings once per device. It never runs twice, so a
+    // player who raises the render distance keeps that choice.
+    async function applyFastDefaults() {
+      try {
+        if (localStorage.getItem(PERF_MARKER)) return;
+        if (typeof CompressionStream !== "function" || typeof DecompressionStream !== "function") return;
+        var saved = null;
+        try { saved = localStorage.getItem(SETTINGS_KEY); } catch (e) { return; }
+        var text = "";
+        if (saved) {
+          try { text = await gunzipText(saved); } catch (e) { text = ""; }
+          if (!text) return;
+        }
+        var order = [];
+        var map = {};
+        text.split("\n").forEach(function (line) {
+          var at = line.indexOf(":");
+          if (at < 1) return;
+          var key = line.slice(0, at);
+          if (!(key in map)) order.push(key);
+          map[key] = line.slice(at + 1);
+        });
+        for (var key in PERF_OPTIONS) {
+          if (!(key in map)) order.push(key);
+          map[key] = PERF_OPTIONS[key];
+        }
+        var next = order.map(function (k) { return k + ":" + map[k]; }).join("\n") + "\n";
+        localStorage.setItem(SETTINGS_KEY, await gzipText(next));
+        localStorage.setItem(PERF_MARKER, "1");
+      } catch (e) {}
+    }
+
+    // iPad Safari hands the canvas a 2x pixel ratio. Asking for 1.25x cuts the
+    // number of shaded pixels to about a third. The game reads this value on
+    // every resize, so it also survives turning the tablet.
+    function capPixelRatio() {
+      if (!IS_IOS) return;
+      var win = frame.contentWindow;
+      if (!win) return;
+      var real = 1;
+      try { real = win.devicePixelRatio || 1; } catch (e) { return; }
+      var capped = Math.min(real, PIXEL_RATIO_CAP);
+      try {
+        Object.defineProperty(win, "devicePixelRatio", { get: function () { return capped; }, configurable: true });
+      } catch (e) { return; }
+      try { win.dispatchEvent(new Event("resize")); } catch (e) {}
+    }
 
     // Progress stays on this device. The game keeps its worlds and settings in
     // this origin's own storage; this page also records how long the client has
@@ -197,11 +304,15 @@
       revealed = true;
       boot.classList.add("gone");
       boot.setAttribute("aria-hidden", "true");
+      // Take the loading screen out of the document so its spinner stops
+      // animating and costs nothing while the game runs.
+      setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 500);
       try { frame.focus(); } catch (e) {}
     }
 
     frame.addEventListener("load", function () {
       status.textContent = "Starting…";
+      capPixelRatio();
       // Give the client a beat to paint its own loading screen before uncovering it.
       setTimeout(reveal, 900);
     });
@@ -214,6 +325,12 @@
         (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document);
       }
     });
+
+    // Start the client only after the fast defaults are in place.
+    (async function start() {
+      if (IS_IOS) await applyFastDefaults();
+      frame.src = CLIENT_URL;
+    })();
   })();
 </script>
 </body>

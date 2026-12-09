@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.23";
+export const SITE_VERSION = "1.7.24";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.24",
+    date: "December 2026",
+    title: "Minecraft 1.8.8 (WASM) runs faster on an iPad",
+    changes: [
+      "The page now draws the game at a smaller pixel size on an iPad, so Safari has far fewer pixels to paint each frame.",
+      "The first visit on an iPad also sets lighter options in the game: render distance 3 chunks, framerate 60, particles minimal, and clouds, entity shadows and mipmaps off.",
+      "Only those options change. Your worlds, keys, skin and sound settings stay as they are, and the page never changes your choices again after the first visit.",
+      "The loading screen links to the JavaScript build for a device that is still slow.",
+    ],
+  },
   {
     version: "1.7.23",
     date: "December 2026",
