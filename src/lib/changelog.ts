@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.17";
+export const SITE_VERSION = "1.7.18";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.18",
+    date: "December 2026",
+    title: "Tools side by side, Yohoho on the popular shelf, and a lighter page",
+    changes: [
+      "The math class tools now sit two and three across instead of one under the other, so the whole row is on screen at once.",
+      "YoHoHo.io joins Some Popular Games.",
+      "Play stats count only while the tab is on screen, so a tab left in the background no longer adds time.",
+      "The hub asks the Worker for fewer numbers: a game click no longer reads the whole stats table again, and the play counts are cached for five minutes.",
+    ],
+  },
   {
     version: "1.7.17",
     date: "December 2026",

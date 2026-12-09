@@ -173,6 +173,7 @@ const QUALITY_GAME_IDS = [
   "hf-moto-x3m-winter",
   "cdn-smash-karts",
   "game-geometry-dash",
+  "game-yohoho",
 ] as const;
 const QUALITY_GAME_ID_SET: ReadonlySet<string> = new Set(QUALITY_GAME_IDS);
 
@@ -515,7 +516,7 @@ function MathClassToolsSection() {
         <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-2.5 sm:grid-cols-2">
+      <div className="grid grid-cols-2 items-start gap-2 sm:gap-2.5 lg:grid-cols-3">
         {NETWORK_SITES.map((site) => {
           // A site with one address shows that address; mirrors keep their names.
           const links = site.menu ?? [
@@ -1944,9 +1945,17 @@ export function GameCatalog({
             item.id === game.id ? { ...item, clicks: updated.clicks } : item
           )
         );
-        loadGameStats()
-          .then((stats) => setPopularGameIds(topGameIdsByClicks(stats)))
-          .catch(() => {});
+        // The click response already holds the new count, so the Top 10 is
+        // rebuilt from this device's list instead of reading the whole table
+        // of counts again.
+        setPopularGameIds(
+          topGameIdsByClicks(
+            games.map((item) => ({
+              id: item.id,
+              clicks: item.id === game.id ? updated.clicks : item.clicks || 0,
+            }))
+          )
+        );
       })
       .catch(() => {});
   };

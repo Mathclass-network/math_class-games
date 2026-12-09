@@ -248,9 +248,10 @@ export async function reportPresence(sessionId: string): Promise<number> {
   return Number(data.online || 0);
 }
 
-// Click counts change slowly and three places ask for them (catalog mount, a
-// closed game, and after a click), so one read a minute serves them all.
-const GAME_STATS_TTL_MS = 60_000;
+// Click counts change slowly and two places ask for them (catalog mount and a
+// closed game), so one read every five minutes serves both and the page asks
+// the Worker for fewer numbers.
+const GAME_STATS_TTL_MS = 300_000;
 let gameStatsCache: { at: number; promise: Promise<GameStats[]> } | null = null;
 
 /** Drops the cached counts so the next read is fresh (after a click). */
