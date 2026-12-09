@@ -35,6 +35,11 @@ const REMOTE_CACHE_HOSTS = ["cdn.tailwindcss.com", "fonts.googleapis.com", "font
 // The entry bundle is not here: its name carries a content hash, so a cached
 // copy of it is always the right build.
 const NETWORK_FIRST_PATHS = ["/dist/styles.css", "/", "/index.html", "/catalog.json"];
+// A game client is one HTML file of 17 to 18 MB. Copying a file that large
+// into the Cache API costs the page a lot of memory on a phone or tablet, and
+// the browser's own HTTP cache already keeps it. These go straight to the
+// network, so the offline pack handler stays the only thing that stores them.
+const LARGE_GAME_CLIENT = /^\/games\/[^/]+\/client(\.html)?$/;
 
 function isCacheable(response) {
 	return !!response && response.status !== 206 && (response.ok || response.type === "opaque");
@@ -182,6 +187,10 @@ self.addEventListener("fetch", (event) => {
 	if (url.origin === self.location.origin) {
 		if (url.pathname === "/sw.js" || url.pathname === "/version.json") return;
 		if (url.pathname.startsWith("/api/")) return;
+		if (LARGE_GAME_CLIENT.test(url.pathname)) {
+			event.respondWith(fetch(request));
+			return;
+		}
 		// A per-game pack fetch is stored by the page in its own cache; caching
 		// it here too would keep it after the pack is removed.
 		if (request.headers.get("X-Polytrack-Pack")) {

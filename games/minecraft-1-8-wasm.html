@@ -19,6 +19,11 @@
     the user's own choices on later visits.
   - Everything is skipped when CompressionStream is missing (Safari 16.3 and
     older), because those iPads cannot run the WASM-GC client anyway.
+  - A new singleplayer world starts the game's own server. On an iPad that
+    step needs a lot of memory, so in the hub's game frame this page moves
+    itself to the top of the tab first: the tab then holds only the game, not
+    the hub around it. The frame has no sandbox either, so Safari gives the
+    game the same worker and storage access it has on a page of its own.
 
   Apple devices get the JavaScript build instead of the WASM-GC build. Safari
   gives WebAssembly a smaller call stack than Chrome, and the game's integrated
@@ -162,7 +167,6 @@
     title="Minecraft 1.8.8 WASM (Eaglercraft)"
     allowfullscreen
     allow="fullscreen; gamepad; autoplay; clipboard-write"
-    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock allow-orientation-lock allow-presentation"
   ></iframe>
 </div>
 
@@ -190,11 +194,13 @@
 
     // Eaglercraft keeps its options as gzip+base64 text in this key.
     var SETTINGS_KEY = "_eaglercraftX.g";
-    var PERF_MARKER = "polytrack_minecraft_perf_v1";
+    var PERF_MARKER = "polytrack_minecraft_perf_v2";
     // Only the expensive options are forced. Everything else the player saved,
     // such as keys, skin and audio, stays exactly as it is.
     var PERF_OPTIONS = {
-      renderDistance: "3",
+      // Two chunks keeps the smallest number of chunk meshes in memory, which
+      // is what a new world needs while the game's own server generates it.
+      renderDistance: "2",
       maxFps: "60",
       particles: "2",
       renderClouds: "false",
@@ -358,6 +364,17 @@
 
     // Start the client only after the fast defaults are in place.
     (async function start() {
+      // The hub opens a game inside its own frame. On an iPad, that puts the
+      // whole hub and the game in one tab with one memory budget, and a new
+      // singleplayer world needs most of it. Move this page to the top of the
+      // tab, so the tab holds only the game. The browser back button returns
+      // to the hub.
+      if (IS_IOS && window.self !== window.top) {
+        try {
+          window.top.location.replace(window.location.pathname + window.location.search);
+          return;
+        } catch (e) {}
+      }
       if (IS_IOS) await applyFastDefaults();
       frame.src = CLIENT_URL;
     })();

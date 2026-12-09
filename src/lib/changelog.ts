@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.25";
+export const SITE_VERSION = "1.7.26";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.26",
+    date: "December 2026",
+    title: "More room for Minecraft 1.8.8 on an iPad",
+    changes: [
+      "When you open the game from the hub on an iPad, the game now moves to the top of the tab first. The tab holds only the game instead of the whole hub and the game together, so a new singleplayer world has the memory it needs.",
+      "The game frame no longer uses a sandbox, so Safari gives the game the same photo, world storage and game server access it has on a page of its own.",
+      "The first visit on an iPad now sets a render distance of 2 chunks instead of 3, which is the smallest set of chunks the game keeps in memory.",
+      "The two big Minecraft files are no longer copied into the offline cache, so the browser keeps more memory free.",
+    ],
+  },
   {
     version: "1.7.25",
     date: "December 2026",
