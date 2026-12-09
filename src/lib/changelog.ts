@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.21";
+export const SITE_VERSION = "1.7.22";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.22",
+    date: "December 2026",
+    title: "Minecraft 1.8.8 joins on WebAssembly",
+    changes: [
+      "Minecraft 1.8.8 (WASM) is on the hub: the EaglercraftX 1.8.8 client compiled to WebAssembly, so it starts faster and holds a smoother frame rate than the JavaScript build.",
+      "It keeps singleplayer worlds and multiplayer servers, and the whole client loads from this site, about 17 MB the first time.",
+      "The WebAssembly build needs a browser with WebAssembly GC: Chrome 119 or newer, Firefox 120 or newer, or Safari 18 or newer. The JavaScript build stays in the catalog for older browsers.",
+    ],
+  },
   {
     version: "1.7.21",
     date: "December 2026",

@@ -809,6 +809,12 @@
 "height": 512,
 "srcset": "/covers/game-minecraft-1-8-128.webp 128w, /covers/game-minecraft-1-8-256.webp 256w, /covers/game-minecraft-1-8.webp 512w"
 },
+"game-minecraft-1-8-wasm": {
+"src": "/covers/game-minecraft-1-8-wasm.webp",
+"width": 512,
+"height": 512,
+"srcset": "/covers/game-minecraft-1-8-wasm-128.webp 128w, /covers/game-minecraft-1-8-wasm-256.webp 256w, /covers/game-minecraft-1-8-wasm.webp 512w"
+},
 "game-minecraft-beta": {
 "src": "/covers/game-minecraft-beta.webp",
 "width": 512,

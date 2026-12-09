@@ -558,6 +558,13 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Sandbox", "Building", "Survival", "Minecraft", "Arcade", "Multiplayer"]
   },
   {
+    id: "game-minecraft-1-8-wasm",
+    name: "Minecraft 1.8.8 (WASM)",
+    url: "/games/minecraft-1-8-wasm.html",
+    description: "The same EaglercraftX 1.8.8 client compiled to WebAssembly: singleplayer worlds and multiplayer servers, but it starts faster and keeps a smoother frame rate than the JavaScript build.",
+    tags: ["Sandbox", "Building", "Survival", "Minecraft", "WebAssembly", "Multiplayer"]
+  },
+  {
     id: "game-minecraft-1-12-2",
     name: "Minecraft 1.12.2 (Eaglercraft)",
     url: "/games/minecraft-1-12-2.html",
