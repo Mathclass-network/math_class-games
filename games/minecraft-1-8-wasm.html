@@ -132,6 +132,7 @@
       <div class="spinner" aria-hidden="true"></div>
       <p id="status" role="status" aria-live="polite">Downloading the game…</p>
       <p class="size-note">One self-contained file of about 17&nbsp;MB, so the first load takes a moment. It needs a browser with WebAssembly GC and is cached afterwards.</p>
+      <p id="save-note" class="size-note">Your world and settings are saved in this browser.</p>
       <div class="actions"><a href="/games/minecraft-1-8-wasm/client.html" target="_blank" rel="noopener">Open the client on its own tab</a></div>
     </div>
   </div>
@@ -152,6 +153,43 @@
     var frame = document.getElementById("client");
     var status = document.getElementById("status");
     var revealed = false;
+
+    // Progress stays on this device. The game keeps its worlds and settings in
+    // this origin's own storage; this page also records how long the client has
+    // been played here, so a returning player sees that the save is still here.
+    var PROGRESS_KEY = "polytrack_game_progress_v1";
+    var GAME_ID = "game-minecraft-1-8-wasm";
+    var progress = {};
+    try { progress = JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch (e) { progress = {}; }
+    var mine = progress[GAME_ID] || { ms: 0, visits: 0, last: 0 };
+    mine.visits += 1;
+    mine.last = Date.now();
+    var sessionStart = Date.now();
+
+    function saveProgress() {
+      var now = Date.now();
+      if (now - sessionStart > 1000) mine.ms += now - sessionStart;
+      sessionStart = now;
+      progress[GAME_ID] = mine;
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) {}
+    }
+
+    function playedFor(ms) {
+      var minutes = Math.round(ms / 60000);
+      if (minutes < 60) return minutes + "m";
+      return Math.floor(minutes / 60) + "h " + (minutes % 60) + "m";
+    }
+
+    var saveNote = document.getElementById("save-note");
+    if (saveNote && mine.ms >= 60000) {
+      saveNote.textContent = "Saved in this browser: " + playedFor(mine.ms) + " played on this device. Your world is kept here too.";
+    }
+    saveProgress();
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) saveProgress();
+      else sessionStart = Date.now();
+    });
+    window.addEventListener("pagehide", saveProgress);
 
     // The frame's load event fires once the client document (17 MB) has arrived.
     function reveal() {

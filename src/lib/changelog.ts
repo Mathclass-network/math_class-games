@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.22";
+export const SITE_VERSION = "1.7.23";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.23",
+    date: "December 2026",
+    title: "Minecraft 1.8.8 (WASM) leads the hero and the popular shelf",
+    changes: [
+      "Minecraft 1.8.8 (WASM) is the first card in the hero carousel and the first card on Some Popular Games.",
+      "The game now carries a Mobile tag in the catalog, so it also shows under the Mobile only filter.",
+      "Its page saves how long you have played on this device in the browser, and the game keeps your worlds in the same browser storage.",
+    ],
+  },
   {
     version: "1.7.22",
     date: "December 2026",

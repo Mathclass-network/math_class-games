@@ -140,6 +140,7 @@ const GENRE_SHELVES = [
 // games make it; on the page they are ordered by plays, most played first, and
 // games with the same plays keep the order they have here.
 const QUALITY_GAME_IDS = [
+  "game-minecraft-1-8-wasm",
   "game-minecraft-1-8",
   "game-minecraft-1-12-2",
   "game-minecraft-beta",
@@ -199,6 +200,7 @@ const FRESH_GAME_ID_SET: ReadonlySet<string> = new Set(FRESH_GAME_IDS);
 // The hero carousel leads with these five games, in this order. If none of them
 // is playable, it falls back to today's pick and the editor's picks.
 const HERO_GAME_IDS = [
+  "game-minecraft-1-8-wasm",
   "game-drive-mad",
   "game-retro-bowl",
   "game-krillion",
@@ -1283,6 +1285,14 @@ function GameCard({
         >
           <HighlightText text={game.name} query={searchQuery} />
         </h4>
+        {game.mobile && (
+          <span
+            title="Works on phones and tablets"
+            className="shrink-0 rounded-full bg-emerald-400/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300"
+          >
+            Mobile
+          </span>
+        )}
         {hiddenInfo && onRestoreHidden && (
           <button
             type="button"
