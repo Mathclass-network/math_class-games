@@ -1,8 +1,31 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Check, ExternalLink, Gift, Sparkles, X } from "lucide-react";
+import {
+  BadgeCheck,
+  Check,
+  ExternalLink,
+  Gift,
+  Hourglass,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  AD_FREE_HOUR_MS,
+  endAdFreeHour,
+  formatAdFreeLeft,
+  remainingAdFreeMs,
+  startAdFreeHour,
+  useAdFreeActive,
+} from "@/lib/adFree";
+import { SPONSOR_OFFER_URL } from "@/lib/sponsorAd";
 import { useDialogFocus } from "@/lib/dialogFocus";
+
+// Two free ways to go ad free live in one popup: open two sponsor offers for
+// one hour, or send $1 on PayPal for a permanent account. A 5 second wait
+// between the two sponsor clicks stops a double tap from claiming the hour.
+const ADS_NEEDED = 2;
+const CLICK_COOLDOWN_MS = 5_000;
 
 // The paid offer. One dollar on PayPal buys permanent ad-free play plus the new
 // game perks, and PayPal sends the link after the payment.
@@ -10,26 +33,147 @@ export const AD_FREE_OFFER_URL = "https://paypal.me/SawyerSchulz";
 
 const PERKS = ["Ad free forever", "New game perks"];
 
+function SponsorOfferCard({
+  index,
+  clicked,
+  cooldownLeft,
+  onOpen,
+}: {
+  index: number;
+  clicked: boolean;
+  cooldownLeft: number;
+  onOpen: () => void;
+}) {
+  const blocked = clicked || cooldownLeft > 0;
+  const status = clicked ? "Opened" : cooldownLeft > 0 ? `Wait ${cooldownLeft}s` : "";
+  const label = clicked
+    ? `Sponsor offer ${index + 1} opened on asianfilm.org`
+    : cooldownLeft > 0
+      ? `Sponsor offer ${index + 1} is locked for ${cooldownLeft} more seconds`
+      : `Open sponsor offer ${index + 1} on asianfilm.org in a new tab`;
+
+  return (
+    <a
+      href={SPONSOR_OFFER_URL}
+      target="_blank"
+      rel="noopener sponsored noreferrer"
+      aria-disabled={blocked || undefined}
+      aria-label={label}
+      tabIndex={blocked ? -1 : 0}
+      onClick={(event) => {
+        if (blocked) {
+          event.preventDefault();
+          return;
+        }
+        onOpen();
+      }}
+      className={`flex min-h-[7.5rem] flex-col rounded-xl border p-3 transition-colors ${
+        blocked
+          ? "cursor-not-allowed border-white/[0.06] bg-white/[0.015]"
+          : "cursor-pointer border-white/[0.1] bg-white/[0.03] hover:border-white/[0.18] hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+      }`}
+    >
+      <span className="flex h-4 items-center justify-between gap-2">
+        <span className="text-[11px] text-zinc-500">Ad {index + 1}</span>
+        <span
+          className={`text-[11px] tabular-nums ${
+            cooldownLeft > 0 ? "text-amber-300" : "text-zinc-500"
+          }`}
+        >
+          {status}
+        </span>
+      </span>
+      <span
+        className={`mt-3 block text-sm font-medium ${
+          blocked ? "text-zinc-400" : "text-zinc-100"
+        }`}
+      >
+        asianfilm.org
+      </span>
+      <span className="mt-0.5 block text-[11px] text-zinc-500">Sponsor offer</span>
+      <span className="mt-auto block pt-3 text-[11px] text-zinc-500">
+        {clicked ? "Opened in a new tab" : "Opens in a new tab"}
+      </span>
+    </a>
+  );
+}
+
 export function AdFreeButton() {
   const [isOpen, setIsOpen] = React.useState(false);
+  const [clickedSlots, setClickedSlots] = React.useState<number[]>([]);
+  const [cooldownUntil, setCooldownUntil] = React.useState(0);
+  const [now, setNow] = React.useState(Date.now);
+  const clickedCount = clickedSlots.length;
+  const cooldownLeft = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
+  const active = useAdFreeActive();
   const panelRef = React.useRef<HTMLDivElement>(null);
 
   useDialogFocus({ active: isOpen, onClose: () => setIsOpen(false), panelRef });
+
+  // One ticker runs the 5 second wait and the header countdown, so the chip
+  // moves down by itself while the hour is running.
+  React.useEffect(() => {
+    setNow(Date.now());
+    if (!isOpen && !active) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(timer);
+  }, [isOpen, active]);
+
+  React.useEffect(() => {
+    if (clickedCount < ADS_NEEDED) return;
+    startAdFreeHour();
+  }, [clickedCount]);
+
+  // If the hour ends while this popup is open, the two clicked slots must come
+  // back so a new hour can be earned without closing the popup.
+  React.useEffect(() => {
+    if (isOpen && !active && clickedSlots.length >= ADS_NEEDED) {
+      setClickedSlots([]);
+      setCooldownUntil(0);
+    }
+  }, [isOpen, active, clickedSlots.length]);
+
+  const open = () => {
+    setClickedSlots([]);
+    setCooldownUntil(0);
+    setNow(Date.now());
+    setIsOpen(true);
+  };
+
+  const close = () => setIsOpen(false);
+
+  const openOffer = (index: number) => {
+    if (clickedSlots.includes(index) || Date.now() < cooldownUntil) return;
+    setClickedSlots((slots) => (slots.includes(index) ? slots : [...slots, index]));
+    setCooldownUntil(Date.now() + CLICK_COOLDOWN_MS);
+    setNow(Date.now());
+  };
+
+  // Read the reward with the ticker's clock so the header countdown moves.
+  const leftMs = remainingAdFreeMs(now);
 
   return (
     <>
       <Button
         variant="primary"
         size="sm"
-        onClick={() => setIsOpen(true)}
-        title="Go ad free for $1 on PayPal"
+        onClick={open}
+        title={
+          active ? `Ad free for ${formatAdFreeLeft(leftMs)} more` : "Go ad free for $1 or 1 hour free"
+        }
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         className="h-8 shrink-0 gap-1.5 px-2.5 text-[11px] sm:h-9 sm:px-3"
       >
         <Check aria-hidden="true" data-icon className="h-3.5 w-3.5 shrink-0" />
-        <span>Go ad free</span>
-        <span className="font-mono tabular-nums opacity-80">$1</span>
+        <span>{active ? "Ad-free" : "Go ad free"}</span>
+        {active ? (
+          <span className="font-mono tabular-nums opacity-80" aria-live="off">
+            {formatAdFreeLeft(leftMs)}
+          </span>
+        ) : (
+          <span className="font-mono tabular-nums opacity-80">$1</span>
+        )}
       </Button>
 
       {isOpen &&
@@ -37,7 +181,7 @@ export function AdFreeButton() {
           <div
             className="fixed inset-0 z-[96] flex items-start justify-center overflow-y-auto overscroll-contain bg-black/75 p-3 pt-16 animate-enter sm:items-center sm:p-6"
             onClick={(event) => {
-              if (event.target === event.currentTarget) setIsOpen(false);
+              if (event.target === event.currentTarget) close();
             }}
           >
             <div
@@ -57,12 +201,12 @@ export function AdFreeButton() {
                     Go ad free
                   </h2>
                   <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">
-                    Send $1 on PayPal and you will get a link.
+                    Get 1 hour free, or send $1 for ad free forever.
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setIsOpen(false)}
+                  onClick={close}
                   aria-label="Close"
                   className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-white"
                 >
@@ -70,28 +214,102 @@ export function AdFreeButton() {
                 </button>
               </div>
 
-              <ul className="mt-4 flex flex-col gap-2 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3.5">
-                {PERKS.map((perk) => (
-                  <li key={perk} className="flex items-center gap-2 text-sm text-zinc-200">
-                    <Gift aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-300" />
-                    {perk}
-                  </li>
-                ))}
-              </ul>
+              {active && (
+                <div className="mt-4 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.07] p-4">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-emerald-200">
+                    <BadgeCheck aria-hidden="true" className="h-4 w-4" />
+                    You are ad free
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-300">
+                    {formatAdFreeLeft(leftMs)} left. No sponsored link and no resume popup while
+                    the hour runs.
+                  </p>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+                    <div
+                      aria-hidden="true"
+                      className="h-full rounded-full bg-emerald-400 transition-[width] duration-500"
+                      style={{ width: `${Math.min(100, Math.max(0, (leftMs / AD_FREE_HOUR_MS) * 100))}%` }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      endAdFreeHour();
+                      setClickedSlots([]);
+                      setCooldownUntil(0);
+                      setNow(Date.now());
+                    }}
+                    className="mt-3 w-full cursor-pointer rounded-full border border-white/[0.12] px-4 py-2 text-sm font-medium text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/[0.05] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    End ad free session
+                  </button>
+                </div>
+              )}
 
-              <a
-                href={AD_FREE_OFFER_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setIsOpen(false)}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-100 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-              >
-                Send $1 on PayPal
-                <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-              </a>
+              {!active && (
+                <div className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-medium text-zinc-100">Open 2 ads for 1 hour</h3>
+                    <span className="ml-auto font-mono text-[11px] tabular-nums text-zinc-500">
+                      {clickedCount} of {ADS_NEEDED}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                    Free. Both open asianfilm.org in a new tab. Wait 5 seconds between clicks.
+                  </p>
+                  <p role="status" aria-live="polite" className="sr-only">
+                    {clickedCount === 1 && cooldownLeft === 0
+                      ? "The second ad is ready to open."
+                      : ""}
+                  </p>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {Array.from({ length: ADS_NEEDED }, (_, index) => (
+                      <SponsorOfferCard
+                        key={index}
+                        index={index}
+                        clicked={clickedSlots.includes(index)}
+                        cooldownLeft={cooldownLeft}
+                        onOpen={() => openOffer(index)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Gift aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-300" />
+                  <h3 className="text-sm font-semibold text-zinc-100">Pay $1</h3>
+                  <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                    <Hourglass aria-hidden="true" className="h-3 w-3" />
+                    Forever
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                  Send $1 on PayPal and you will get a link.
+                </p>
+                <ul className="mt-2 flex flex-col gap-1.5">
+                  {PERKS.map((perk) => (
+                    <li key={perk} className="flex items-center gap-2 text-xs text-zinc-200">
+                      <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+                      {perk}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href={AD_FREE_OFFER_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={close}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-100 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  Send $1 on PayPal
+                  <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                </a>
+              </div>
 
               <p className="mt-3 text-center text-[10px] leading-relaxed text-zinc-500">
-                PayPal sends your link after the payment. One dollar, one time.
+                The free hour is saved in this browser. PayPal sends your link after the payment.
               </p>
             </div>
           </div>,
