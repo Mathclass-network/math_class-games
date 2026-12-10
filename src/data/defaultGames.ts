@@ -603,10 +603,8 @@ export const DEFAULT_GAMES: GameItem[] = [
   {
     id: "game-yohoho",
     name: "YoHoHo.io",
-    // The hub's own copy stopped connecting: the game now only runs on the
-    // developer's hosts, so the card opens their unblocked mirror.
-    url: "https://yoroyale.com/",
-    description: "Fight as a pixel pirate: grab the treasure, grow your crew, and cut down rival pirates in this fast battle royale. Runs from the game's own unblocked mirror, yoroyale.com.",
+    url: "/games/yo-ho-ho-io.html",
+    description: "Fight as a pixel pirate: grab the treasure, grow your crew, and cut down rival pirates in this fast battle royale.",
     tags: ["Action", "Battle Royale", "Pirates", "Multiplayer", "Arcade"]
   },
   {
