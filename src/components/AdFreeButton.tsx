@@ -30,6 +30,11 @@ function SponsorOfferCard({
 }) {
   const blocked = clicked || cooldownLeft > 0;
   const status = clicked ? "Opened" : cooldownLeft > 0 ? `Wait ${cooldownLeft}s` : "";
+  const label = clicked
+    ? `Sponsor offer ${index + 1} opened on asianfilm.org`
+    : cooldownLeft > 0
+      ? `Sponsor offer ${index + 1} is locked for ${cooldownLeft} more seconds`
+      : `Open sponsor offer ${index + 1} on asianfilm.org in a new tab`;
 
   return (
     <a
@@ -37,7 +42,7 @@ function SponsorOfferCard({
       target="_blank"
       rel="noopener sponsored noreferrer"
       aria-disabled={blocked || undefined}
-      aria-label={`Open sponsor offer ${index + 1} on asianfilm.org`}
+      aria-label={label}
       tabIndex={blocked ? -1 : 0}
       onClick={(event) => {
         if (blocked) {
@@ -127,8 +132,8 @@ export function AdFreeButton() {
     setNow(Date.now());
   };
 
-  const leftMs = remainingAdFreeMs();
-  const adFree = active;
+  // Read the reward with the ticker's clock so the header countdown moves.
+  const leftMs = remainingAdFreeMs(now);
 
   return (
     <>
@@ -175,7 +180,7 @@ export function AdFreeButton() {
                     Go ad free
                   </h2>
                   <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">
-                    Get 1 hour with no ads and no popups. Pick one option.
+                    Get 1 hour without the sponsored link or the resume popup.
                   </p>
                 </div>
                 <button
@@ -188,7 +193,7 @@ export function AdFreeButton() {
                 </button>
               </div>
 
-              {adFree ? (
+              {active ? (
                 <div className="mt-4 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.07] p-4">
                   <p className="flex items-center gap-2 text-sm font-semibold text-emerald-200">
                     <BadgeCheck aria-hidden="true" className="h-4 w-4" />
@@ -224,6 +229,11 @@ export function AdFreeButton() {
                     </div>
                     <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
                       Both open asianfilm.org in a new tab. Wait 5 seconds between clicks.
+                    </p>
+                    <p role="status" aria-live="polite" className="sr-only">
+                      {clickedCount === 1 && cooldownLeft === 0
+                        ? "The second sponsor offer is ready to open."
+                        : ""}
                     </p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
                       {Array.from({ length: ADS_NEEDED }, (_, index) => (
@@ -263,7 +273,8 @@ export function AdFreeButton() {
               )}
 
               <p className="mt-3 text-center text-[10px] leading-relaxed text-zinc-500">
-                The hour is saved in this browser. Ads and the resume popup stay off until it ends.
+                The hour is saved in this browser. The sponsored link and the resume popup stay
+                off until it ends.
               </p>
             </div>
           </div>,

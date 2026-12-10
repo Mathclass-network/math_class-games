@@ -1,7 +1,7 @@
 import * as React from "react";
 
-// The "Go ad free" reward: two ad clicks buy one hour without ads, without the
-// game launch popup and without the in-game resume popup. The reward is a
+// The "Go ad free" reward: two sponsor clicks buy one hour without the
+// sponsored link and without the in-game resume popup. The reward is a
 // timestamp so the hour keeps running through a reload.
 export const AD_FREE_STORAGE_KEY = "polytrack_ad_free_until";
 export const AD_FREE_HOUR_MS = 60 * 60 * 1000;
@@ -20,8 +20,8 @@ export function isAdFreeActive(): boolean {
   return adFreeUntil() > Date.now();
 }
 
-export function remainingAdFreeMs(): number {
-  return Math.max(0, adFreeUntil() - Date.now());
+export function remainingAdFreeMs(now = Date.now()): number {
+  return Math.max(0, adFreeUntil() - now);
 }
 
 /** Starts a fresh hour and returns the moment it ends. */
