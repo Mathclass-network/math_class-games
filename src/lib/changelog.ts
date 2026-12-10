@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.44";
+export const SITE_VERSION = "1.7.45";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.45",
+    date: "December 2026",
+    title: "OpenFront world conquest, hosted here",
+    changes: [
+      "Added OpenFront: take over the map against AI nations, build cities, ports and silos, and form alliances.",
+      "Every file comes from this site, so the game has no outside servers, ads or trackers to get blocked.",
+      "Solo and the tutorial are included, with 13 maps: World, the continents, Britannia, Italia, Black Sea, Mars and Pangaea.",
+    ],
+  },
   {
     version: "1.7.44",
     date: "December 2026",
