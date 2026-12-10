@@ -33,6 +33,7 @@ import { useDialogFocus } from "@/lib/dialogFocus";
 // one hour, or send $1 on PayPal for a permanent account. A browser may claim
 // three hours a day, and the count starts again at midnight. A 5 second wait
 // between the two sponsor clicks stops a double tap from claiming the hour.
+// These cards open a plain link, never the popunder ad code.
 const ADS_NEEDED = 2;
 const CLICK_COOLDOWN_MS = 5_000;
 
@@ -240,8 +241,8 @@ export function AdFreeButton() {
           active
             ? `Ad free for ${formatAdFreeLeft(leftMs)} more`
             : freeHoursUsed
-              ? "Today's free hours are used. Go ad free for $1."
-              : "Go ad free for $1 or 1 hour free"
+              ? "Today's free hours are used."
+              : "Go ad free, 1 hour free"
         }
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -249,12 +250,10 @@ export function AdFreeButton() {
       >
         <Check aria-hidden="true" data-icon className="h-3.5 w-3.5 shrink-0" />
         <span>{active ? "Ad-free" : "Go ad free"}</span>
-        {active ? (
+        {active && (
           <span className="font-mono tabular-nums opacity-80" aria-live="off">
             {formatAdFreeLeft(leftMs)}
           </span>
-        ) : (
-          <span className="font-mono tabular-nums opacity-80">$1</span>
         )}
       </Button>
 

@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.48";
+export const SITE_VERSION = "1.7.50";
 
 export interface ChangelogEntry {
   version: string;
@@ -12,6 +12,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.7.50",
+    date: "December 2026",
+    title: "The popunder opens only on the resume click and the second game click",
+    changes: [
+      "The popunder ad code now runs in two places only: the Resume to game button in the in-game popup, and every second game click that opens a game.",
+      "The two offer cards in the Go ad free popup open their sponsor page in a new tab again and run no popunder.",
+    ],
+  },
+  {
+    version: "1.7.49",
+    date: "December 2026",
+    title: "The ad free button opens sponsor ads, and the $1 chip is gone",
+    changes: [
+      "The $1 chip is gone from the Go ad free button in the header.",
+      "The in-game resume popup and every second game click run the sponsor ad code in place of the old direct link.",
+    ],
+  },
+  {
     version: "1.7.48",
     date: "December 2026",
     title: "OpenFront joins Some Popular Games, and the free-hour form works once",
@@ -19,6 +37,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "OpenFront now sits in Some Popular Games.",
       "Fixed stray merge text that showed at the top of the page.",
       "The ad free form now locks after you send it once. It says you can't fill it out anymore instead of giving another free hour.",
+      "In the Unblocked sites menu, YT unblocked now shows as a greyed-out option with no link, so you know it is coming.",
     ],
   },
   {
