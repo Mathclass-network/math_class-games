@@ -203,6 +203,30 @@ const POLL_LIMIT = 15;
 // still pauses entirely while the tab is hidden rather than reading all day.
 const POLL_MS = 180_000;
 
+// A chat name belongs to one person, so a rename is also rate limited: one
+// change per five minutes in this browser.
+const NICKNAME_COOLDOWN_KEY = "polytrack_nickname_changed_at";
+export const NICKNAME_COOLDOWN_MS = 5 * 60 * 1000;
+
+function nicknameCooldownLeft(now = Date.now()) {
+  try {
+    const changedAt = Number(localStorage.getItem(NICKNAME_COOLDOWN_KEY));
+    if (!Number.isFinite(changedAt) || changedAt <= 0) return 0;
+    return Math.max(0, changedAt + NICKNAME_COOLDOWN_MS - now);
+  } catch {
+    return 0;
+  }
+}
+
+function formatNicknameWait(ms: number) {
+  const totalSeconds = Math.ceil(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return minutes > 0
+    ? `${minutes}m ${String(seconds).padStart(2, "0")}s`
+    : `${seconds}s`;
+}
+
 
 export function LiveMessageBoard({
   title = "Chat",
@@ -226,6 +250,19 @@ export function LiveMessageBoard({
   // confirms nobody else has it; a taken name snaps back to the current one.
   const [nameDraft, setNameDraft] = React.useState(nickname);
   const [checkingName, setCheckingName] = React.useState(false);
+  // The name box stays locked until the five minute wait has passed.
+  const [nameCooldownUntil, setNameCooldownUntil] = React.useState(
+    () => Date.now() + nicknameCooldownLeft()
+  );
+  const [nameClock, setNameClock] = React.useState(Date.now);
+  const nameWaitMs = Math.max(0, nameCooldownUntil - nameClock);
+  const nameLocked = nameWaitMs > 0;
+
+  React.useEffect(() => {
+    if (!nameLocked) return;
+    const timer = window.setInterval(() => setNameClock(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [nameLocked]);
   const [inputText, setInputText] = React.useState("");
   // A picked photo is shown as a preview until it goes out with the message.
   const [pendingImage, setPendingImage] = React.useState<{ blob: Blob; url: string } | null>(null);
@@ -540,6 +577,14 @@ export function LiveMessageBoard({
       setNameDraft(nickname);
       return;
     }
+    const waitMs = nicknameCooldownLeft();
+    if (waitMs > 0) {
+      setNameCooldownUntil(Date.now() + waitMs);
+      setNameClock(Date.now());
+      setNameDraft(nickname);
+      setError(`You can change your name once every 5 minutes. Try again in ${formatNicknameWait(waitMs)}.`);
+      return;
+    }
     setCheckingName(true);
     try {
       const result = await claimChatName(wanted);
@@ -557,6 +602,9 @@ export function LiveMessageBoard({
       setNickname(wanted);
       setNameDraft(wanted);
       localStorage.setItem("polytrack_nickname", wanted);
+      localStorage.setItem(NICKNAME_COOLDOWN_KEY, String(Date.now()));
+      setNameCooldownUntil(Date.now() + NICKNAME_COOLDOWN_MS);
+      setNameClock(Date.now());
       setError("");
     } finally {
       setCheckingName(false);
@@ -908,10 +956,14 @@ export function LiveMessageBoard({
               setNameDraft(nickname);
             }
           }}
-          disabled={checkingName}
+          disabled={checkingName || nameLocked}
           aria-busy={checkingName}
           placeholder="Nickname"
-          title="Your display name in chat. Names are unique: you can't switch to one someone else already has."
+          title={
+            nameLocked
+              ? `You can change your name once every 5 minutes. Try again in ${formatNicknameWait(nameWaitMs)}.`
+              : "Your display name in chat. You can change it once every 5 minutes."
+          }
           maxLength={24}
           autoComplete="nickname"
           spellCheck={false}

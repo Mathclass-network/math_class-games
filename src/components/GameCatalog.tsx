@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, SlidersHorizontal, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost, Youtube, Server, Music, Images } from "lucide-react";
+import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost, Youtube, Server, Music, Images } from "lucide-react";
 import { loadBuggyGameIds, onBuggyGamesChange } from "@/lib/buggyGames";
 import { loadVerifiedGameIds, onVerifiedGamesChange } from "@/lib/verifiedGames";
 import { loadNotMobileGameIds, onNotMobileGamesChange } from "@/lib/notMobileGames";
@@ -91,9 +91,17 @@ export const CATEGORY_FILTERS = [
 ] as const;
 
 // The home catalog is a stack of genre shelves. Each shelf is two rows thick by
-// default and scrolls sideways as one gesture; Some Popular Games asks for a
-// third row so its hand-picked cards all sit on screen.
+// default and scrolls sideways as one gesture; Some Popular Games asks for four
+// rows so its hand-picked cards all sit on screen.
 const SHELF_GAME_LIMIT = 24;
+// A shelf reserves room for its rows before it scrolls into view, so the page
+// does not jump when a tall shelf paints.
+const SHELF_INTRINSIC_SIZE = {
+  2: "[contain-intrinsic-size:auto_30rem]",
+  3: "[contain-intrinsic-size:auto_45rem]",
+  4: "[contain-intrinsic-size:auto_60rem]",
+} as const;
+const SHELF_ROWS_CLASS = { 2: "grid-rows-2", 3: "grid-rows-3", 4: "grid-rows-4" } as const;
 // Sideways scrolling into a shelf's edge appends this many cards, and the full
 // grid appends its own page as the reader nears the end of the rendered cards.
 const SHELF_LOAD_MORE_STEP = 24;
@@ -503,7 +511,7 @@ function GameRail({
   total: number;
   games: GameItem[];
   /** Rows shown before the shelf is scrolled sideways. */
-  rows?: 2 | 3;
+  rows?: 2 | 3 | 4;
   onSeeAll: () => void;
   renderGame: (game: GameItem) => React.ReactNode;
 }) {
@@ -577,9 +585,7 @@ function GameRail({
   return (
     <section
       aria-labelledby={headingId}
-      className={`flex flex-col gap-3 [content-visibility:auto] ${
-        rows === 3 ? "[contain-intrinsic-size:auto_45rem]" : "[contain-intrinsic-size:auto_30rem]"
-      }`}
+      className={`flex flex-col gap-3 [content-visibility:auto] ${SHELF_INTRINSIC_SIZE[rows]}`}
     >
       <div className="flex items-center gap-2">
         <h3
@@ -611,9 +617,7 @@ function GameRail({
           aria-label={`${title} games`}
           tabIndex={0}
           onScroll={handleScroll}
-          className={`-mx-1 grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto px-1 pb-2 [grid-auto-columns:8.5rem] [scrollbar-width:none] [-ms-overflow-style:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:[grid-auto-columns:11.5rem] lg:[grid-auto-columns:13rem] xl:[grid-auto-columns:13.5rem] [&::-webkit-scrollbar]:hidden ${
-            rows === 3 ? "grid-rows-3" : "grid-rows-2"
-          }`}
+          className={`-mx-1 grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto px-1 pb-2 [grid-auto-columns:8.5rem] [scrollbar-width:none] [-ms-overflow-style:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:[grid-auto-columns:11.5rem] lg:[grid-auto-columns:13rem] xl:[grid-auto-columns:13.5rem] [&::-webkit-scrollbar]:hidden ${SHELF_ROWS_CLASS[rows]}`}
         >
           {visibleGames.map((game) => (
             <div key={game.id} className="w-full min-w-0 snap-start">
@@ -935,17 +939,6 @@ const CATEGORY_NAMES: Record<CategoryId, string> = {
 type SortOption = "popular" | "featured" | "recent" | "az" | "default";
 
 const DEFAULT_SORT: SortOption = "popular";
-
-const TAG_FILTERS = [
-  { id: "editors", icon: Star, label: "Editor's picks" },
-  { id: "hidden", icon: EyeOff, label: "Hidden" },
-] as const satisfies readonly {
-  id: CategoryId;
-  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-  label: string;
-}[];
-
-type TagFilterId = (typeof TAG_FILTERS)[number]["id"];
 
 const SORT_OPTIONS: { id: SortOption; label: string }[] = [
   { id: "popular", label: "Most played" },
@@ -1653,10 +1646,6 @@ export function GameCatalog({
   const [allGamesLimit, setAllGamesLimit] = React.useState(ALL_GAMES_PAGE_SIZE);
   const [cardLayout, setCardLayout] = React.useState<GameCardLayout>(loadGameCardLayout);
   React.useEffect(() => onGameCardLayoutChange(setCardLayout), []);
-  const [filterOpen, setFilterOpen] = React.useState(false);
-  const filterRef = React.useRef<HTMLDivElement>(null);
-  const filterMenuRef = React.useRef<HTMLDivElement>(null);
-  const filterButtonRef = React.useRef<HTMLButtonElement>(null);
   const [launcherGame, setLauncherGame] = React.useState<GameItem | null>(null);
   const [launcherNonce, setLauncherNonce] = React.useState(0);
   const launcherReloadedRef = React.useRef(false);
@@ -2216,51 +2205,6 @@ export function GameCatalog({
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   }, [searchQuery, selectedCategory, sortOption]);
 
-  // A menu opens onto its first item and responds to the arrow keys, Home,
-  // End and Escape, matching the role="menu" semantics it announces.
-  React.useEffect(() => {
-    if (!filterOpen) return;
-    filterMenuRef.current?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus();
-  }, [filterOpen]);
-
-  const handleFilterMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") {
-      return;
-    }
-    const items = Array.from(
-      filterMenuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? []
-    );
-    if (items.length === 0) return;
-    event.preventDefault();
-    const current = items.indexOf(document.activeElement as HTMLElement);
-    if (event.key === "Home") return items[0].focus();
-    if (event.key === "End") return items[items.length - 1].focus();
-    const step = event.key === "ArrowDown" ? 1 : -1;
-    const next = current === -1 ? 0 : (current + step + items.length) % items.length;
-    items[next].focus();
-  };
-
-  React.useEffect(() => {
-    if (!filterOpen) return;
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
-        setFilterOpen(false);
-      }
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setFilterOpen(false);
-        filterButtonRef.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [filterOpen]);
-
   // The whole catalog is already in memory, so typing filters it locally with
   // no request and no debounce.
 
@@ -2506,13 +2450,6 @@ export function GameCatalog({
   }, [games, recentIds, hiddenGames]);
 
   const searching = searchQuery.trim().length > 0;
-  const tagCounts: Record<TagFilterId, number> = React.useMemo(
-    () => ({
-      editors: games.filter((game) => isEditorPick(game)).length,
-      hidden: Object.keys(hiddenGames).length,
-    }),
-    [games, hiddenGames, isEditorPick]
-  );
 
   const isFiltered = searching || selectedCategory !== "all";
 
@@ -2639,106 +2576,6 @@ export function GameCatalog({
                 </span>
               )}
             </h2>
-          </div>
-          <div className="flex min-w-0 items-center gap-1.5">
-            <div className="relative shrink-0" ref={filterRef}>
-              <button
-                ref={filterButtonRef}
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded={filterOpen}
-                aria-label={`Sort & filter games: ${
-                  TAG_FILTERS.find((tag) => tag.id === selectedCategory)?.label ??
-                  SORT_OPTIONS.find((option) => option.id === sortOption)?.label ??
-                  "Most played"
-                }`}
-                onClick={() => setFilterOpen((open) => !open)}
-                style={CHIP_STYLE}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11px] font-medium transition-colors ${
-                  sortOption !== DEFAULT_SORT || TAG_FILTERS.some((tag) => tag.id === selectedCategory)
-                    ? "bg-white/[0.12] text-white"
-                    : "text-zinc-300 hover:bg-white/[0.08] hover:text-white"
-                }`}
-              >
-                <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">
-                  {TAG_FILTERS.find((tag) => tag.id === selectedCategory)?.label ??
-                    SORT_OPTIONS.find((option) => option.id === sortOption)?.label ??
-                    "Most played"}
-                </span>
-              </button>
-              {filterOpen && (
-                <div
-                  ref={filterMenuRef}
-                  role="menu"
-                  aria-label="Sort and filter games"
-                  onKeyDown={handleFilterMenuKeyDown}
-                  className="absolute right-0 top-full z-50 mt-2 min-w-48 overflow-hidden rounded-xl border border-white/[0.08] bg-[#1d1d1d] p-1.5 shadow-2xl"
-                >
-                  <div className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                    Sort by
-                  </div>
-                  {SORT_OPTIONS.map((option) => {
-                    const active = sortOption === option.id;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={active}
-                        onClick={() => {
-                          setSortOption(option.id);
-                          setFilterOpen(false);
-                          filterButtonRef.current?.focus();
-                        }}
-                        className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left text-xs text-zinc-200 transition-colors hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-                      >
-                        <span>{option.label}</span>
-                        {active && <Check aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />}
-                      </button>
-                    );
-                  })}
-
-                  <div className="my-1 border-t border-white/[0.08]" />
-
-                  <div className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                    Tag filters
-                  </div>
-                  {TAG_FILTERS.map((tag) => {
-                    const active = selectedCategory === tag.id;
-                    const count = tagCounts[tag.id];
-                    return (
-                      <button
-                        key={tag.id}
-                        type="button"
-                        role="menuitemcheckbox"
-                        aria-checked={active}
-                        onClick={() => {
-                          onSelectCategory(selectedCategory === tag.id ? "all" : tag.id);
-                          setFilterOpen(false);
-                          filterButtonRef.current?.focus();
-                        }}
-                        className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
-                          active ? "text-amber-300 font-medium" : "text-zinc-200"
-                        }`}
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <tag.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-                          <span>{tag.label}</span>
-                          {count > 0 && (
-                            <span className="rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[11px] font-mono text-zinc-400">
-                              {count}
-                            </span>
-                          )}
-                        </span>
-                        {active && <Check aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />}
-                      </button>
-                    );
-                  })}
-
-                </div>
-              )}
-            </div>
           </div>
         </div>
       </div>
@@ -2945,7 +2782,7 @@ export function GameCatalog({
               icon={CATEGORY_ICONS.quality}
               total={qualityGames.length}
               games={qualityGames}
-              rows={3}
+              rows={4}
               onSeeAll={() => seeAllCategory("quality")}
               renderGame={(game) => renderGameCard(game, "rail")}
             />
