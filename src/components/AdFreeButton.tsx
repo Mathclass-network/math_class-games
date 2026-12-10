@@ -15,20 +15,24 @@ import { Button } from "@/components/ui/button";
 import {
   AD_FREE_DAILY_LIMIT,
   AD_FREE_HOUR_MS,
+  adFreeFormUsed,
   adFreeHoursLeftToday,
   endAdFreeHour,
   formatAdFreeLeft,
   remainingAdFreeMs,
   startAdFreeHour,
+  startAdFreeHourFromForm,
   useAdFreeActive,
 } from "@/lib/adFree";
 import { SPONSOR_OFFER_URL } from "@/lib/sponsorAd";
 import { useDialogFocus } from "@/lib/dialogFocus";
 
 // Two free ways to go ad free live in one popup: open two sponsor offers for
-// one hour, or send $1 on PayPal for a permanent account. A browser may claim
-// three hours a day, and the count starts again at midnight. A 5 second wait
-// between the two sponsor clicks stops a double tap from claiming the hour.
+// one hour, or send the form for one hour. A browser may claim three hours a
+// day, and the count starts again at midnight. The form is a one-time reward:
+// a browser may send it once, ever, and the flag in localStorage stops a
+// second send from buying another hour. A 5 second wait between the two
+// sponsor clicks stops a double tap from claiming the hour.
 const ADS_NEEDED = 2;
 const CLICK_COOLDOWN_MS = 5_000;
 
@@ -169,7 +173,7 @@ export function AdFreeButton() {
             : null;
       if (type !== "form-submit" || formClaimedRef.current) return;
       formClaimedRef.current = true;
-      const until = startAdFreeHour();
+      const until = startAdFreeHourFromForm();
       setNow(Date.now());
       if (until === null) {
         // Another tab may have used the last hour while this form was open;
@@ -210,6 +214,9 @@ export function AdFreeButton() {
   // its midnight message without a reload.
   const hoursLeft = adFreeHoursLeftToday(new Date(now));
   const freeHoursUsed = hoursLeft <= 0;
+  // One form send per browser, so the card says so instead of opening the
+  // form a second time.
+  const formUsed = adFreeFormUsed();
 
   return (
     <>
@@ -413,6 +420,10 @@ export function AdFreeButton() {
                 {freeHoursUsed ? (
                   <p className="mt-3 rounded-lg border border-white/[0.08] bg-black/20 p-3 text-[11px] leading-relaxed text-zinc-400">
                     Today's free hours are used. The form gives a free hour again at midnight.
+                  </p>
+                ) : formUsed ? (
+                  <p className="mt-3 rounded-lg border border-white/[0.08] bg-black/20 p-3 text-[11px] leading-relaxed text-zinc-400">
+                    You have already had your free hour from the form. Each visitor gets it once.
                   </p>
                 ) : (
                   <button

@@ -1,12 +1,13 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { BadgeCheck, X } from "lucide-react";
-import { startAdFreeHour } from "@/lib/adFree";
+import { startAdFreeHourFromForm } from "@/lib/adFree";
 import { useDialogFocus } from "@/lib/dialogFocus";
 
 // The feedback survey opens by itself on the visitor's second visit, then at
 // most once a day. Sending the form buys one ad free hour through the same
-// claim the Go ad free popup uses. A finished survey never opens again.
+// one-time form claim the Go ad free popup uses, so a browser never gets two
+// form hours. A finished survey never opens again.
 const SURVEY_URL = "https://form.typeform.com/to/wDq3NpdT";
 const TYPEFORM_ORIGIN_SUFFIX = ".typeform.com";
 const VISITS_KEY = "polytrack_visit_count";
@@ -90,7 +91,7 @@ export function FeedbackSurveyPopup() {
       if (type !== "form-submit" || claimedRef.current) return;
       claimedRef.current = true;
       write(DONE_KEY, "true");
-      const until = startAdFreeHour();
+      const until = startAdFreeHourFromForm();
       setLimitReached(until === null);
       setClaimed(true);
     };
@@ -123,7 +124,7 @@ export function FeedbackSurveyPopup() {
             <p className="mt-1 text-xs leading-relaxed text-zinc-400">
               {claimed
                 ? limitReached
-                  ? "Thank you. Today's free hours are used, so the next one starts at midnight."
+                  ? "Thank you, but no hour could start: each visitor gets the form hour once, and three free hours a day. The next one starts at midnight."
                   : "Thank you. Your ad-free hour has started."
                 : "A few questions about the games you play here. Send the form and the hour starts by itself."}
             </p>

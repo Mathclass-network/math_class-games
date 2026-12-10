@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.47";
+export const SITE_VERSION = "1.7.48";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.48",
+    date: "December 2026",
+    title: "The form pays one hour once, and YT unblocked joins the site menu",
+    changes: [
+      "The short form now gives 1 hour ad free once per visitor. The old version let the same visitor send the form again and again for more hours. The site remembers on your own device, so the offer says you have already had your hour.",
+      "An hour from the day's three hours can still come from the sponsor links, and the form hour still counts toward the same three.",
+      "Unblocked sites in the top menu now lists YT unblocked as a greyed-out option. It has no link yet and opens soon.",
+    ],
+  },
   {
     version: "1.7.47",
     date: "December 2026",

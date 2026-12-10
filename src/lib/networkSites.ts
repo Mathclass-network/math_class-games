@@ -25,6 +25,7 @@ export const NETWORK_GROUPS: NetworkGroup[] = [
     shortLabel: "Unblocked",
     blurb: "Games, movies and chat on hosts a school filter lets through.",
     upcoming: [
+      { label: "YT unblocked", note: "Coming soon" },
       { label: "Unblocked music", note: "Coming soon" },
       { label: "Unblocked images", note: "Coming soon" },
     ],
