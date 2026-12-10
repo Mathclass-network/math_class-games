@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.55";
+export const SITE_VERSION = "1.7.56";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.56",
+    date: "December 2026",
+    title: "Territorial joins the catalogue",
+    changes: [
+      "The catalogue lists Territorial at /games/territorial.html, a map game where your border tiles grow troops and you spend them to take ground from your neighbours.",
+      "The game is one self-contained page, so it also downloads as an offline pack like the other games this site hosts.",
+    ],
+  },
   {
     version: "1.7.55",
     date: "December 2026",
