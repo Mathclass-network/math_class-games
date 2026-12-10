@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.38";
+export const SITE_VERSION = "1.7.41";
 
 export interface ChangelogEntry {
   version: string;
@@ -12,14 +12,42 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.7.41",
+    date: "December 2026",
+    title: "A real 24 hour Top 10, and menus above the hero art",
+    changes: [
+      "Top 10 today now counts only plays from the last 24 hours. The hub keeps a count for every hour, and the chart adds up the last day.",
+      "A game played today can enter the chart even when it sits outside the all-time top 200.",
+      "The chart uses the fire symbol and a little larger text, and shows a short note until the first play of the day.",
+      "The header menus and the sort menu now draw above the hero cover art.",
+    ],
+  },
+  {
+    version: "1.7.40",
+    date: "December 2026",
+    title: "End an ad free hour early, and two more tools on the board",
+    changes: [
+      "The Go ad free popup now has an End ad free session button while the hour runs. Press it and the ads come back at once.",
+      "Math class tools has two more cards: Unblocked music and Unblocked images. Both are greyed out with no link until they open.",
+    ],
+  },
+  {
+    version: "1.7.39",
+    date: "December 2026",
+    title: "All five Bro games play in the hub",
+    changes: [
+      "Soccer Bros and Wrestle Bros join the hub, so all five Bro games are on this site.",
+      "Every Bro games card now opens the game in the hub launcher instead of the game's own site.",
+      "The cards keep their own art and say Play in the hub.",
+    ],
+  },
+  {
     version: "1.7.38",
     date: "December 2026",
-    title: "A real 24 hour Top 10, Basket Bros in the hub, and bigger chart text",
+    title: "The Go ad free button is a solid primary button",
     changes: [
-      "Top 10 today now counts only plays from the last 24 hours. The hub stores a count for every hour, and the chart adds up the last day.",
-      "Top 10 today uses the fire symbol, and its heading and game names are a little bigger.",
-      "Basket Bros now plays inside the hub through the game proxy instead of opening basketbros.io in a new tab.",
-      "The header menus and the sort menu now draw above the hero cover art.",
+      "The header's Go ad free button now has a solid amber fill and a check icon in front of the label.",
+      "While the hour runs, the same button shows the time left.",
     ],
   },
   {

@@ -497,6 +497,20 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Sports", "Football", "Multiplayer", "Arcade", "Physics"]
   },
   {
+    id: "game-soccer-bros",
+    name: "Soccer Bros",
+    url: "/games/soccer-bros.html",
+    description: "Pass, shoot, and tackle in fast online soccer with wild goals and a full season.",
+    tags: ["Sports", "Soccer", "Multiplayer", "Arcade", "Physics"]
+  },
+  {
+    id: "game-wrestle-bros",
+    name: "Wrestle Bros",
+    url: "/games/wrestle-bros.html",
+    description: "Body slam, jump off the top rope, and pin your bros in fast pro wrestling.",
+    tags: ["Sports", "Wrestling", "Multiplayer", "Fighting", "Arcade"]
+  },
+  {
     id: "game-infinite-craft",
     name: "Infinite Craft",
     url: "/games/infinite-craft/index.html",

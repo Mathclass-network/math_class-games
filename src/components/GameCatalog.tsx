@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, SlidersHorizontal, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost, Youtube, Server } from "lucide-react";
+import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, SlidersHorizontal, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost, Youtube, Server, Music, Images } from "lucide-react";
 import { loadBuggyGameIds, onBuggyGamesChange } from "@/lib/buggyGames";
 import { loadVerifiedGameIds, onVerifiedGamesChange } from "@/lib/verifiedGames";
 import { loadNotMobileGameIds, onNotMobileGamesChange } from "@/lib/notMobileGames";
@@ -669,6 +669,18 @@ const UPCOMING_TOOLS: { id: string; label: string; blurb: string; icon: ToolUpco
     blurb: "A virtual machine in the browser for classwork.",
     icon: Server,
   },
+  {
+    id: "music",
+    label: "Unblocked music",
+    blurb: "Play music on a network that blocks it.",
+    icon: Music,
+  },
+  {
+    id: "images",
+    label: "Unblocked images",
+    blurb: "Browse image sites a school filter blocks.",
+    icon: Images,
+  },
 ];
 
 type ToolUpcomingIcon = React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
@@ -769,43 +781,36 @@ function MathClassToolsSection() {
   );
 }
 
-// The Bros series from Blue Wizard Digital. Most official pages refuse to load
-// inside another site's frame, so those cards open the game on its own site.
-// Basket Bros has a copy this hub can serve through /api/mp, so it plays here.
+// The Bros series from Blue Wizard Digital. Each card opens the copy the hub
+// already hosts, in the same launcher as every other game card.
 const BRO_GAMES = [
   {
-    id: "basket",
+    id: "hf-basketbros-io",
     name: "Basket Bros",
-    url: "/api/mp/basketbros-io/index.html",
     art: "/images/bros/basket.webp",
     blurb: "Dunk on your bros in fast arcade basketball.",
-    internal: true,
   },
   {
-    id: "football",
+    id: "game-football-bros",
     name: "Football Bros",
-    url: "https://footballbros.io/",
     art: "/images/bros/football.webp",
     blurb: "Run, pass and score in arcade football.",
   },
   {
-    id: "soccer",
+    id: "game-soccer-bros",
     name: "Soccer Bros",
-    url: "https://soccerbros.gg/",
     art: "/images/bros/soccer.webp",
     blurb: "Score goals on your bros in online soccer.",
   },
   {
-    id: "baseball",
+    id: "game-baseball-bros",
     name: "Baseball Bros",
-    url: "https://baseballbros.io/",
     art: "/images/bros/baseball.webp",
     blurb: "Bat, pitch and slide in wild baseball.",
   },
   {
-    id: "wrestle",
+    id: "game-wrestle-bros",
     name: "Wrestle Bros",
-    url: "https://wrestlebros.io/",
     art: "/images/bros/wrestle.webp",
     blurb: "Body slam your bros in pro wrestling.",
   },
@@ -813,10 +818,22 @@ const BRO_GAMES = [
 
 /** The five Bros games, in one row that scrolls sideways on small screens. */
 function BroGamesSection({
+  games,
   onLaunch,
 }: {
-  onLaunch: (game: GameItem, event?: React.MouseEvent) => void;
+  games: GameItem[];
+  onLaunch: (game: GameItem, event: React.MouseEvent) => void;
 }) {
+  const cards = React.useMemo(() => {
+    const byId = new Map(games.map((game) => [game.id, game]));
+    return BRO_GAMES.flatMap((entry) => {
+      const game = byId.get(entry.id);
+      return game ? [{ entry, game }] : [];
+    });
+  }, [games]);
+
+  if (cards.length === 0) return null;
+
   return (
     <section aria-labelledby="catalog-bros-heading" className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
@@ -828,40 +845,26 @@ function BroGamesSection({
           <span className="truncate">Bro games series</span>
         </h3>
         <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
-          {BRO_GAMES.length}
+          {cards.length}
         </span>
         <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
+        <span className="hidden shrink-0 text-[11px] text-zinc-500 sm:inline">Plays in the hub</span>
       </div>
 
       <div className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {BRO_GAMES.map((game) => {
-          const internal = "internal" in game && game.internal;
-          const item: GameItem | null = internal
-            ? {
-                id: "hf-basketbros-io",
-                name: game.name,
-                url: game.url,
-                description: game.blurb,
-                tags: ["Sports", "Basketball"],
-                cover: true,
-              }
-            : null;
-          return (
+        {cards.map(({ entry, game }) => (
           <a
-            key={game.id}
+            key={entry.id}
             href={game.url}
-            {...(internal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-            onClick={item ? (event) => onLaunch(item, event) : undefined}
-            aria-label={
-              internal
-                ? `${game.name}: play in the hub`
-                : `${game.name}: play on the official site in a new tab`
-            }
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(event) => onLaunch(game, event)}
+            aria-label={`Play ${entry.name} in the hub`}
             className="group flex w-[15.5rem] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.035] transition-colors hover:border-white/[0.18] hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-[17rem]"
           >
             <span className="relative block aspect-[16/10] w-full overflow-hidden bg-black">
               <img
-                src={game.art}
+                src={entry.art}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
@@ -875,29 +878,21 @@ function BroGamesSection({
                 className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"
               />
               <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 pb-2">
-                <span className="truncate text-xs font-semibold text-white">{game.name}</span>
-                {internal ? (
-                  <Play
-                    aria-hidden="true"
-                    className="h-3 w-3 shrink-0 fill-current text-white/60 transition-colors group-hover:text-white"
-                  />
-                ) : (
-                  <ExternalLink
-                    aria-hidden="true"
-                    className="h-3 w-3 shrink-0 text-white/60 transition-colors group-hover:text-white"
-                  />
-                )}
+                <span className="truncate text-xs font-semibold text-white">{entry.name}</span>
+                <Play
+                  aria-hidden="true"
+                  className="h-3 w-3 shrink-0 text-white/60 transition-colors group-hover:text-white"
+                />
               </span>
             </span>
             <span className="flex flex-1 flex-col gap-1 p-3">
-              <span className="text-[11px] leading-snug text-zinc-400">{game.blurb}</span>
+              <span className="text-[11px] leading-snug text-zinc-400">{entry.blurb}</span>
               <span className="mt-auto text-[11px] font-medium text-amber-300">
-                {internal ? "Play here" : "Play on the official site"}
+                Play in the hub
               </span>
             </span>
           </a>
-          );
-        })}
+        ))}
       </div>
     </section>
   );
@@ -2966,7 +2961,7 @@ export function GameCatalog({
 
           {!isFiltered && <MathClassToolsSection />}
 
-          {!isFiltered && <BroGamesSection onLaunch={playGame} />}
+          {!isFiltered && <BroGamesSection games={playableGames} onLaunch={launchGame} />}
 
           {!isFiltered && genreShelves.length > 0 && (
             <div className="flex flex-col gap-8">
