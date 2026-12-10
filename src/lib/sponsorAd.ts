@@ -1,6 +1,8 @@
-// The sponsor's direct link. The resume popup opens it on every second
-// "Continue to <game>" click, and the ad-free reward offers the same link, so
-// the visitor stays in the hub while the offer opens in its own tab.
+import { AD_CODE_ONE, showAdCode } from "@/lib/adScripts";
+
+// The sponsor's direct link. Only the text link in the hub still uses it; the
+// ad slots run the sponsor ad code instead (see src/lib/adScripts.ts), and that
+// code opens the network's own ad.
 export const SPONSOR_OFFER_URL = "https://asiafilm.org/4/a4cde414575965d242593c10e8c5b999";
 
 const SPONSOR_OFFER_EVERY = 2;
@@ -10,7 +12,7 @@ const SPONSOR_CLICK_KEY = "polytrack_sponsor_continue_clicks";
 // clicks for the current page.
 let memoryClicks = 0;
 
-/** Counts one Continue click and says whether this one opens the offer. */
+/** Counts one Continue click and says whether this one shows the ad. */
 export function consumeSponsorOfferClick(): boolean {
   let clicks = memoryClicks + 1;
   try {
@@ -25,36 +27,10 @@ export function consumeSponsorOfferClick(): boolean {
 }
 
 /**
- * Opens the sponsor offer in a background tab, leaving the visitor where they
- * were. The window is requested straight from the click so popup blockers
- * accept it, then focus is handed back to this tab so the game that is already
- * playing on screen is not replaced by the offer.
+ * Runs the sponsor ad code for the resume popup and for every second game
+ * launch. Call it straight from the click handler, so the browser lets the
+ * network open its ad.
  */
-export function openSponsorOfferInBackground(): void {
-  const opened = window.open(SPONSOR_OFFER_URL, "_blank");
-  if (opened) {
-    // noopener in the features string would hide the handle, so drop the
-    // reference to this page by hand instead.
-    try {
-      opened.opener = null;
-    } catch {
-      // Some browsers refuse the assignment on a cross-origin handle.
-    }
-    try {
-      opened.blur();
-    } catch {
-      // Focus control is best effort.
-    }
-    window.focus();
-    return;
-  }
-  // A popup blocker refused the window; a plain link click still opens a tab.
-  const link = document.createElement("a");
-  link.href = SPONSOR_OFFER_URL;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.style.display = "none";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+export function showSponsorAd(): void {
+  showAdCode(AD_CODE_ONE);
 }

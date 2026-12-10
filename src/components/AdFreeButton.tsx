@@ -26,14 +26,15 @@ import {
   startAdFreeHour,
   useAdFreeActive,
 } from "@/lib/adFree";
-import { SPONSOR_OFFER_URL } from "@/lib/sponsorAd";
+import { AD_CODE_ONE, AD_CODE_TWO, showAdCode, type AdCode } from "@/lib/adScripts";
 import { useDialogFocus } from "@/lib/dialogFocus";
 
-// Two free ways to go ad free live in one popup: open two sponsor offers for
-// one hour, or send $1 on PayPal for a permanent account. A browser may claim
+// Two free ways to go ad free live in one popup: open two sponsor ads for one
+// hour, or send $1 on PayPal for a permanent account. A browser may claim
 // three hours a day, and the count starts again at midnight. A 5 second wait
-// between the two sponsor clicks stops a double tap from claiming the hour.
-const ADS_NEEDED = 2;
+// between the two ad clicks stops a double tap from claiming the hour.
+const AD_OFFERS: AdCode[] = [AD_CODE_ONE, AD_CODE_TWO];
+const ADS_NEEDED = AD_OFFERS.length;
 const CLICK_COOLDOWN_MS = 5_000;
 
 // The paid offer. One dollar on PayPal buys permanent ad-free play plus the new
@@ -49,13 +50,17 @@ const TYPEFORM_ORIGIN_SUFFIX = ".typeform.com";
 
 const PERKS = ["Ad free forever", "New game perks"];
 
+// One ad card. A click runs that offer's ad code and the network opens its
+// own ad, so this page opens no link.
 function SponsorOfferCard({
   index,
+  code,
   clicked,
   cooldownLeft,
   onOpen,
 }: {
   index: number;
+  code: AdCode;
   clicked: boolean;
   cooldownLeft: number;
   onOpen: () => void;
@@ -63,27 +68,22 @@ function SponsorOfferCard({
   const blocked = clicked || cooldownLeft > 0;
   const status = clicked ? "Opened" : cooldownLeft > 0 ? `Wait ${cooldownLeft}s` : "";
   const label = clicked
-    ? `Sponsor offer ${index + 1} opened on asianfilm.org`
+    ? `Ad ${index + 1} from ${code.host} opened`
     : cooldownLeft > 0
-      ? `Sponsor offer ${index + 1} is locked for ${cooldownLeft} more seconds`
-      : `Open sponsor offer ${index + 1} on asianfilm.org in a new tab`;
+      ? `Ad ${index + 1} is locked for ${cooldownLeft} more seconds`
+      : `Show ad ${index + 1} from ${code.host}`;
 
   return (
-    <a
-      href={SPONSOR_OFFER_URL}
-      target="_blank"
-      rel="noopener sponsored noreferrer"
+    <button
+      type="button"
       aria-disabled={blocked || undefined}
       aria-label={label}
       tabIndex={blocked ? -1 : 0}
-      onClick={(event) => {
-        if (blocked) {
-          event.preventDefault();
-          return;
-        }
+      onClick={() => {
+        if (blocked) return;
         onOpen();
       }}
-      className={`flex min-h-[7.5rem] flex-col rounded-xl border p-3 transition-colors ${
+      className={`flex min-h-[7.5rem] w-full flex-col rounded-xl border p-3 text-left transition-colors ${
         blocked
           ? "cursor-not-allowed border-white/[0.06] bg-white/[0.015]"
           : "cursor-pointer border-white/[0.1] bg-white/[0.03] hover:border-white/[0.18] hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
@@ -104,13 +104,13 @@ function SponsorOfferCard({
           blocked ? "text-zinc-400" : "text-zinc-100"
         }`}
       >
-        asianfilm.org
+        {code.host}
       </span>
-      <span className="mt-0.5 block text-[11px] text-zinc-500">Sponsor offer</span>
+      <span className="mt-0.5 block text-[11px] text-zinc-500">Sponsored ad</span>
       <span className="mt-auto block pt-3 text-[11px] text-zinc-500">
-        {clicked ? "Opened in a new tab" : "Opens in a new tab"}
+        {clicked ? "Ad opened" : "Shows a sponsored ad"}
       </span>
-    </a>
+    </button>
   );
 }
 
@@ -218,6 +218,7 @@ export function AdFreeButton() {
 
   const openOffer = (index: number) => {
     if (clickedSlots.includes(index) || Date.now() < cooldownUntil) return;
+    showAdCode(AD_OFFERS[index]);
     setClickedSlots((slots) => (slots.includes(index) ? slots : [...slots, index]));
     setCooldownUntil(Date.now() + CLICK_COOLDOWN_MS);
     setNow(Date.now());
@@ -240,8 +241,8 @@ export function AdFreeButton() {
           active
             ? `Ad free for ${formatAdFreeLeft(leftMs)} more`
             : freeHoursUsed
-              ? "Today's free hours are used. Go ad free for $1."
-              : "Go ad free for $1 or 1 hour free"
+              ? "Today's free hours are used."
+              : "Go ad free, 1 hour free"
         }
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -249,12 +250,10 @@ export function AdFreeButton() {
       >
         <Check aria-hidden="true" data-icon className="h-3.5 w-3.5 shrink-0" />
         <span>{active ? "Ad-free" : "Go ad free"}</span>
-        {active ? (
+        {active && (
           <span className="font-mono tabular-nums opacity-80" aria-live="off">
             {formatAdFreeLeft(leftMs)}
           </span>
-        ) : (
-          <span className="font-mono tabular-nums opacity-80">$1</span>
         )}
       </Button>
 
@@ -384,7 +383,7 @@ export function AdFreeButton() {
                     </span>
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-                    Free. Both open asianfilm.org in a new tab. Wait 5 seconds between clicks.
+                    Free. Each card shows one sponsored ad. Wait 5 seconds between clicks.
                   </p>
                   {freeHoursUsed ? (
                     <p
@@ -402,10 +401,11 @@ export function AdFreeButton() {
                           : ""}
                       </p>
                       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                        {Array.from({ length: ADS_NEEDED }, (_, index) => (
+                        {AD_OFFERS.map((code, index) => (
                           <SponsorOfferCard
-                            key={index}
+                            key={code.host}
                             index={index}
+                            code={code}
                             clicked={clickedSlots.includes(index)}
                             cooldownLeft={cooldownLeft}
                             onOpen={() => openOffer(index)}
