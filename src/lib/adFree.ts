@@ -10,6 +10,33 @@ export const AD_FREE_USAGE_KEY = "polytrack_ad_free_usage";
 export const AD_FREE_HOUR_MS = 60 * 60 * 1000;
 export const AD_FREE_DAILY_LIMIT = 3;
 export const AD_FREE_CHANGE_EVENT = "polytrack:ad-free-change";
+// The ad-free form and the feedback survey are the same Typeform, and it pays
+// out one hour once per browser. This flag is set the moment the form is sent
+// and never cleared, so the form card locks for good after the first send.
+// It reuses the survey's own key, so a visitor who already sent the survey is
+// locked out of the ad-free form too.
+export const AD_FREE_FORM_DONE_KEY = "polytrack_survey_done";
+
+/** True once this browser has sent the form. */
+export function adFreeFormUsed(): boolean {
+  try {
+    return localStorage.getItem(AD_FREE_FORM_DONE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** Locks the form for good on this browser. */
+export function markAdFreeFormUsed(): void {
+  try {
+    localStorage.setItem(AD_FREE_FORM_DONE_KEY, "true");
+  } catch {
+    // Storage can be unavailable; the event below still locks this page.
+  }
+  try {
+    window.dispatchEvent(new Event(AD_FREE_CHANGE_EVENT));
+  } catch {}
+}
 
 /** "2026-12-10" for the visitor's own time zone. */
 export function adFreeDayKey(date = new Date()): string {
@@ -107,7 +134,7 @@ export function formatAdFreeLeft(ms: number): string {
 
 export function onAdFreeChange(listener: () => void): () => void {
   const onStorage = (event: StorageEvent) => {
-    if (event.key === AD_FREE_STORAGE_KEY) listener();
+    if (event.key === AD_FREE_STORAGE_KEY || event.key === AD_FREE_FORM_DONE_KEY) listener();
   };
   window.addEventListener(AD_FREE_CHANGE_EVENT, listener);
   window.addEventListener("storage", onStorage);

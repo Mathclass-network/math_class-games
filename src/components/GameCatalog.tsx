@@ -139,6 +139,7 @@ const QUALITY_GAME_IDS = [
   "game-minecraft-1-8",
   "game-minecraft-1-12-2",
   "game-minecraft-beta",
+  "game-openfront",
   "game-yohoho",
   "hf-1v1lol",
   "game-paper-io-2",

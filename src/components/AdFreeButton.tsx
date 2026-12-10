@@ -8,6 +8,7 @@ import {
   FileText,
   Gift,
   Hourglass,
+  Lock,
   Sparkles,
   X,
 } from "lucide-react";
@@ -15,8 +16,11 @@ import { Button } from "@/components/ui/button";
 import {
   AD_FREE_DAILY_LIMIT,
   AD_FREE_HOUR_MS,
+  adFreeFormUsed,
   adFreeHoursLeftToday,
   endAdFreeHour,
+  markAdFreeFormUsed,
+  onAdFreeChange,
   formatAdFreeLeft,
   remainingAdFreeMs,
   startAdFreeHour,
@@ -38,7 +42,8 @@ export const AD_FREE_OFFER_URL = "https://paypal.me/SawyerSchulz";
 
 // The form offer. The form runs in this popup as an iframe. Typeform sends a
 // "form-submit" message to this page when the visitor sends the form, and that
-// message starts the hour. The message carries only the form and response ids.
+// message starts the hour. Each browser may send it once: the first send locks
+// the card for good (see AD_FREE_FORM_DONE_KEY). The message carries only the form and response ids.
 export const AD_FREE_FORM_URL = "https://form.typeform.com/to/wDq3NpdT";
 const TYPEFORM_ORIGIN_SUFFIX = ".typeform.com";
 
@@ -121,9 +126,14 @@ export function AdFreeButton() {
   const clickedCount = clickedSlots.length;
   const cooldownLeft = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
   const active = useAdFreeActive();
+  // The form pays out once per browser. Once it is sent, the card locks and
+  // stays locked, even after a reload or in another tab.
+  const [formUsed, setFormUsed] = React.useState(adFreeFormUsed);
   const panelRef = React.useRef<HTMLDivElement>(null);
 
   useDialogFocus({ active: isOpen, onClose: () => setIsOpen(false), panelRef });
+
+  React.useEffect(() => onAdFreeChange(() => setFormUsed(adFreeFormUsed())), []);
 
   // One ticker runs the 5 second wait and the header countdown, so the chip
   // moves down by itself while the hour is running.
@@ -169,6 +179,14 @@ export function AdFreeButton() {
             : null;
       if (type !== "form-submit" || formClaimedRef.current) return;
       formClaimedRef.current = true;
+      // A browser that already sent the form gets no second hour.
+      if (adFreeFormUsed()) {
+        setFormUsed(true);
+        setFormOpen(false);
+        return;
+      }
+      markAdFreeFormUsed();
+      setFormUsed(true);
       const until = startAdFreeHour();
       setNow(Date.now());
       if (until === null) {
@@ -188,6 +206,7 @@ export function AdFreeButton() {
     setCooldownUntil(0);
     setNow(Date.now());
     setFormOpen(false);
+    setFormUsed(adFreeFormUsed());
     formClaimedRef.current = false;
     setIsOpen(true);
   };
@@ -253,9 +272,9 @@ export function AdFreeButton() {
               aria-modal="true"
               aria-labelledby="ad-free-title"
               tabIndex={-1}
-              className={`relative w-full rounded-2xl border border-white/[0.09] bg-[#1c1c1c] p-4 text-zinc-100 shadow-[0_32px_64px_-32px_rgba(0,0,0,0.9)] outline-none animate-enter sm:p-5 ${formOpen ? "max-w-xl" : "max-w-md"}`}
+              className={`relative w-full rounded-2xl border border-white/[0.09] bg-[#1c1c1c] p-4 text-zinc-100 shadow-[0_32px_64px_-32px_rgba(0,0,0,0.9)] outline-none animate-enter sm:p-5 ${formOpen && !formUsed ? "max-w-xl" : "max-w-md"}`}
             >
-              {formOpen ? (
+              {formOpen && !formUsed ? (
                 <div className="flex items-start gap-2">
                   <button
                     type="button"
@@ -307,7 +326,7 @@ export function AdFreeButton() {
                 </div>
               )}
 
-              {formOpen ? (
+              {formOpen && !formUsed ? (
                 <div className="mt-3">
                   <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-white">
                     <iframe
@@ -408,9 +427,17 @@ export function AdFreeButton() {
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-                  Send the form and get 1 hour free. The form opens here.
+                  Send the form once and get 1 hour free. The form opens here.
                 </p>
-                {freeHoursUsed ? (
+                {formUsed ? (
+                  <p
+                    role="status"
+                    className="mt-3 flex items-start gap-2 rounded-lg border border-white/[0.08] bg-black/20 p-3 text-[11px] leading-relaxed text-zinc-400"
+                  >
+                    <Lock aria-hidden="true" className="mt-px h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                    <span>You already sent this form, so you can't fill it out anymore.</span>
+                  </p>
+                ) : freeHoursUsed ? (
                   <p className="mt-3 rounded-lg border border-white/[0.08] bg-black/20 p-3 text-[11px] leading-relaxed text-zinc-400">
                     Today's free hours are used. The form gives a free hour again at midnight.
                   </p>

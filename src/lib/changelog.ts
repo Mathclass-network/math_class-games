@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.47";
+export const SITE_VERSION = "1.7.48";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.48",
+    date: "December 2026",
+    title: "OpenFront joins Some Popular Games, and the free-hour form works once",
+    changes: [
+      "OpenFront now sits in Some Popular Games.",
+      "Fixed stray merge text that showed at the top of the page.",
+      "The ad free form now locks after you send it once. It says you can't fill it out anymore instead of giving another free hour.",
+    ],
+  },
   {
     version: "1.7.47",
     date: "December 2026",
