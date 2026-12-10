@@ -29,6 +29,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "OpenFront now sits in Some Popular Games.",
       "Fixed stray merge text that showed at the top of the page.",
       "The ad free form now locks after you send it once. It says you can't fill it out anymore instead of giving another free hour.",
+      "In the Unblocked sites menu, YT unblocked now shows as a greyed-out option with no link, so you know it is coming.",
     ],
   },
   {
