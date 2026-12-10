@@ -38,6 +38,18 @@ export function startAdFreeHour(): number {
   return until;
 }
 
+/** Ends the reward now, so the ads come back on the next tick. */
+export function endAdFreeHour(): void {
+  try {
+    localStorage.removeItem(AD_FREE_STORAGE_KEY);
+  } catch {
+    // Storage can be unavailable; the event below still updates this page.
+  }
+  try {
+    window.dispatchEvent(new Event(AD_FREE_CHANGE_EVENT));
+  } catch {}
+}
+
 /** "59m" for the header chip. */
 export function formatAdFreeLeft(ms: number): string {
   const minutes = Math.max(0, Math.ceil(ms / 60_000));

@@ -4,6 +4,7 @@ import { BadgeCheck, Check, CreditCard, Hourglass, Sparkles, X } from "lucide-re
 import { Button } from "@/components/ui/button";
 import {
   AD_FREE_HOUR_MS,
+  endAdFreeHour,
   formatAdFreeLeft,
   remainingAdFreeMs,
   startAdFreeHour,
@@ -220,6 +221,18 @@ export function AdFreeButton() {
                     className="mt-4 w-full cursor-pointer rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-100 active:scale-[0.98]"
                   >
                     Back to the games
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      endAdFreeHour();
+                      setClickedSlots([]);
+                      setCooldownUntil(0);
+                      setNow(Date.now());
+                    }}
+                    className="mt-2 w-full cursor-pointer rounded-full border border-white/[0.12] px-4 py-2 text-sm font-medium text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/[0.05] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    End ad free session
                   </button>
                 </div>
               ) : (
