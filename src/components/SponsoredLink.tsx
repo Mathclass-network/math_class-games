@@ -1,10 +1,14 @@
 import * as React from "react";
 import { SPONSOR_OFFER_URL } from "@/lib/sponsorAd";
+import { useAdFreeActive } from "@/lib/adFree";
 
 // The one ad form the hub keeps: the sponsor's direct link. It shows no
 // creative of its own, only a text link, and a click opens the offer in a new
 // tab. Every visual ad unit (the BidVertiser widget and its fill) is gone.
 export function SponsoredLink({ className = "" }: { className?: string }) {
+  // The Go ad free hour hides the hub's last ad form too.
+  const adFree = useAdFreeActive();
+  if (adFree) return null;
   return (
     <div
       aria-label="Sponsored link"

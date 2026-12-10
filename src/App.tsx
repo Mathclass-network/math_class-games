@@ -3,20 +3,18 @@ import * as React from "react";
 import { createPortal, flushSync } from "react-dom";
 import { GameCatalog, initialCategory, initialSearchQuery, type CategoryId } from "./components/GameCatalog";
 import { SideNav, SideNavDrawer, canHoverPointer, type SideNavSection } from "./components/SideNav";
-import { PanicButton } from "./components/PanicButton";
+import { AdFreeButton } from "./components/AdFreeButton";
+import { HeaderNetworkMenu } from "./components/HeaderNetworkMenu";
 import { LiveMessageBoard } from "./components/LiveMessageBoard";
 import { VisitorCounter } from "./components/VisitorCounter";
 import { ShareButton, SHARE_EVENT } from "./components/ShareButton";
 import { RANDOM_GAME_EVENT } from "./components/RandomGameButton";
-import { NotificationsButton } from "./components/NotificationsButton";
 import { CommandPalette, type CommandPaletteItem } from "./components/CommandPalette";
 import { SiteLock } from "./components/SiteLock";
 import { BugReportModal } from "./components/BugReportModal";
-import { NETWORK_SITES, type NetworkSite } from "./lib/networkSites";
 import {
   Bug,
   Car,
-  ChevronDown,
   Crosshair,
   Download,
   Flame,
@@ -79,103 +77,6 @@ const CHIP_STYLE: React.CSSProperties = {
   background: "transparent",
   border: HAIRLINE,
 };
-
-const ICON_BUTTON_STYLE: React.CSSProperties = {
-  borderRadius: 999,
-  background: "transparent",
-  border: HAIRLINE,
-};
-
-// One name in the centre bar. Every site opens its addresses in a dropdown, so
-// the bar reads as one connected group of names instead of loose icons.
-function NetworkSiteMenu({ site, index }: { site: NetworkSite; index: number }) {
-  const [open, setOpen] = React.useState(false);
-  const rootRef = React.useRef<HTMLDivElement>(null);
-  const buttonRef = React.useRef<HTMLButtonElement>(null);
-  // A single-address site still lists that address, so every button in the bar
-  // opens the same kind of panel.
-  const links = site.menu ?? [
-    { label: site.href.replace(/^https?:\/\//, "").replace(/\/$/, ""), href: site.href },
-  ];
-  // The last names sit near the right edge, so their panel grows leftwards.
-  const alignRight = index >= 3;
-
-  React.useEffect(() => {
-    if (!open) return;
-    const closeOnOutside = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    };
-    document.addEventListener("pointerdown", closeOnOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [open]);
-
-  return (
-    <div ref={rootRef} className="relative shrink-0">
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        title={`${site.label} links`}
-        className={`flex h-8 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-[11px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:h-9 sm:px-3 sm:text-xs ${
-          open
-            ? "bg-white/[0.1] text-white"
-            : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
-        }`}
-      >
-        <span>{site.label}</span>
-        <ChevronDown
-          aria-hidden="true"
-          className={`h-3 w-3 shrink-0 text-zinc-500 transition-transform duration-150 ${
-            open ? "rotate-180" : ""
-          }`}
-        />
-      </button>
-      {open && (
-        <div
-          role="menu"
-          aria-label={`${site.label} sites`}
-          className={`menu-panel-in absolute top-[calc(100%+0.4rem)] z-50 w-56 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-white/[0.09] bg-[#1d1d1d] p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] ${
-            alignRight ? "right-0" : "left-0"
-          }`}
-        >
-          <p className="px-2.5 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-            {site.label}
-          </p>
-          {links.map((item, itemIndex) => (
-            <a
-              key={item.href}
-              role="menuitem"
-              href={item.href}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => setOpen(false)}
-              style={{ animationDelay: `${70 + itemIndex * 45}ms` }}
-              className="menu-item-in flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-zinc-200 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-            >
-              <span className="truncate">{item.label}</span>
-              {item.note ? (
-                <span className="shrink-0 rounded-full bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
-                  {item.note}
-                </span>
-              ) : null}
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 // The bug report has its own shareable address, so /bug can be sent to anyone.
 const BUG_REPORT_PATH = "/bug";
@@ -503,20 +404,6 @@ export function App() {
     } catch {}
   }, []);
 
-  // A message notification opens the conversation, turning the chat panel back
-  // on if it had been hidden in Settings.
-  const openChatFromNotification = React.useCallback(() => {
-    setMobilePanel("chat");
-    setChatFocusOpen(true);
-    setSideChatEnabled((enabled) => {
-      if (enabled) return enabled;
-      try {
-        localStorage.setItem("polytrack_side_chat_enabled", "true");
-      } catch {}
-      return true;
-    });
-  }, []);
-
   // Back and forward move in and out of the bug report like any other page.
   React.useEffect(() => {
     const syncWithUrl = () => setBugModalOpen(bugReportOpenFromUrl());
@@ -551,6 +438,33 @@ export function App() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [focusSearch]);
+
+  // The header's panic button is gone, but the panic key stays: "}" leaves the
+  // site for the address set in Settings.
+  React.useEffect(() => {
+    const handlePanicKey = (event: KeyboardEvent) => {
+      if (event.key !== "]" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
+      event.preventDefault();
+      let destination = "https://www.wikipedia.org/";
+      try {
+        destination = localStorage.getItem("polytrack_panic_url") || destination;
+      } catch {}
+      try {
+        window.location.replace(destination);
+      } catch {
+        window.location.assign(destination);
+      }
+    };
+    window.addEventListener("keydown", handlePanicKey);
+    return () => window.removeEventListener("keydown", handlePanicKey);
+  }, []);
 
   // ⌘K / Ctrl+K is the command palette everywhere except inside another dialog.
   React.useEffect(() => {
@@ -808,7 +722,7 @@ export function App() {
                 mobilePanel === "chat" ? "hidden md:block" : ""
               }`}
             >
-              <div ref={searchMenuRef} className="relative w-9 sm:w-[12rem] lg:w-[16rem]">
+              <div ref={searchMenuRef} className="relative w-9 sm:w-[11rem] xl:w-[16rem]">
                 {/* Phones get a search button; the field opens in a dropdown
                     under it so the header keeps one compact row. */}
                 <button
@@ -878,7 +792,7 @@ export function App() {
                         borderRadius: 8,
                         background: "rgba(255, 255, 255, 0.03)",
                       }}
-                      className="h-9 w-full appearance-none pl-8 pr-11 text-xs text-zinc-100 transition-colors placeholder:text-zinc-500 focus:outline-none sm:h-10 sm:pl-9 sm:pr-16 sm:text-sm [&::-webkit-search-cancel-button]:appearance-none"
+                      className="h-9 w-full appearance-none pl-8 pr-9 text-xs text-zinc-100 transition-colors placeholder:text-zinc-500 focus:outline-none sm:h-10 sm:pl-9 sm:pr-10 sm:text-sm xl:pr-16 [&::-webkit-search-cancel-button]:appearance-none"
                     />
                     {searchQuery ? (
                       <button
@@ -895,7 +809,7 @@ export function App() {
                     ) : (
                       <kbd
                         aria-hidden="true"
-                        className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] leading-none text-zinc-500 sm:block"
+                        className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] leading-none text-zinc-500 xl:block"
                       >
                         /
                       </kbd>
@@ -908,39 +822,20 @@ export function App() {
               </div>
             </div>
 
-            {/* Centre: one connected bar of site names, each opening its links. */}
-            <nav
-              aria-label="math_class:network"
+            {/* Centre: the network menu, with Settings at its left edge. */}
+            <div
               className={`order-3 min-w-0 flex-1 items-center justify-center ${
                 mobilePanel === "chat" ? "hidden md:flex" : "flex"
               }`}
             >
-              <div className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                {NETWORK_SITES.map((site, index) => (
-                  <NetworkSiteMenu key={site.id} site={site} index={index} />
-                ))}
+              <div className="flex max-w-full items-center overflow-x-auto rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                <HeaderNetworkMenu onOpenSettings={openSettings} settingsOpen={settingsOpen} />
               </div>
-            </nav>
+            </div>
 
             <div className="relative z-10 order-4 flex shrink-0 items-center gap-1 sm:gap-2">
-              <NotificationsButton
-                onOpenChangelog={() => setChangelogOpen(true)}
-                onOpenChat={openChatFromNotification}
-              />
+              <AdFreeButton />
               <ShareButton />
-              <button
-                type="button"
-                onClick={() => openSettings()}
-                title="Settings & Site Lock"
-                aria-label="Settings"
-                aria-haspopup="dialog"
-                aria-expanded={settingsOpen}
-                style={ICON_BUTTON_STYLE}
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full p-0 text-zinc-300 transition-colors hover:bg-white/[0.12] hover:text-white active:scale-[0.98] sm:h-9 sm:w-9"
-              >
-                <Settings aria-hidden="true" className="h-4 w-4" />
-              </button>
-              <PanicButton />
             </div>
           </div>
         </header>

@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.33";
+export const SITE_VERSION = "1.7.34";
 
 export interface ChangelogEntry {
   version: string;
@@ -12,13 +12,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "1.7.33",
+    version: "1.7.34",
     date: "December 2026",
     title: "Three rows of popular games, and a Bro games row",
     changes: [
       "Some Popular Games now shows three rows of cards instead of two, so more of the hand-picked list is on screen at once.",
       "A new Bro games series row sits under Math class tools. It has Basket Bros, Football Bros, Soccer Bros, Baseball Bros and Wrestle Bros.",
       "Each Bro games card opens the game on its official site in a new tab, because those sites do not load inside another page.",
+    ],
+  },
+  {
+    version: "1.7.33",
+    date: "December 2026",
+    title: "Go ad free, one menu for the network sites, and a Yohoho cover",
+    changes: [
+      "A Go ad free button now sits in the header. Click two ads and you get 1 hour with no sponsored link and no resume popup.",
+      "The hour is saved in this browser, so a reload does not start it again.",
+      "The Go ad free popup also lists a $1 plan. It is greyed out until card payments open.",
+      "The Panic button and the notifications bell are gone from the header. The panic key still works, and Settings still sets where it goes.",
+      "The other math_class sites now sit in one menu in the header. Settings moved into the same bar.",
+      "YoHoHo.io now shows a cover on its game card.",
     ],
   },
   {
