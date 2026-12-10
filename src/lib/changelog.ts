@@ -16,7 +16,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "December 2026",
     title: "Go ad free, one menu for the network sites, and a Yohoho cover",
     changes: [
-      "A Go ad free button now sits in the header. Click two ads and you get 1 hour with no sponsored link and no resume popup.",
+      "A Go ad free button now sits in the header. Open two asianfilm.org sponsor offers and you get 1 hour with no sponsored link and no resume popup. There is a 5 second wait between the two clicks.",
       "The hour is saved in this browser, so a reload does not start it again.",
       "The Go ad free popup also lists a $1 plan. It is greyed out until card payments open.",
       "The Panic button and the notifications bell are gone from the header. The panic key still works, and Settings still sets where it goes.",
