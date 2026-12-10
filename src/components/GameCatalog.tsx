@@ -159,7 +159,6 @@ const QUALITY_GAME_IDS = [
   "game-duck-life-5",
   "game-super-liquid-soccer",
   "og-dublix",
-  "game-slope",
   "game-ovo",
   "hf-vex5",
   "game-run3",

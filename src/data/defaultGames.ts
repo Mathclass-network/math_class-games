@@ -23,13 +23,6 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Tools", "Video", "Unblocked"]
   },
   {
-    id: "tool-chat",
-    name: "Chat",
-    url: "https://chat.mathclass.uk",
-    description: "Chat with everyone else on chat.mathclass.uk, the network's own message board.",
-    tags: ["Tools", "Chat", "Community"]
-  },
-  {
     id: "tool-ai",
     name: "AI",
     url: "https://ai.mathclass.uk",
@@ -58,13 +51,6 @@ export const DEFAULT_GAMES: GameItem[] = [
     url: "/games/mx3.html",
     description: "Race your motorbike through hazardous stunt tracks, loops, saw blades, and explosive obstacles.",
     tags: ["Driving", "Stunts", "Racing", "Arcade"]
-  },
-  {
-    id: "game-slope",
-    name: "Slope",
-    url: "/api/g/sl/",
-    description: "Guide a ball down a fast, winding 3D slope and dodge obstacles for as long as you can.",
-    tags: ["Arcade", "3D", "Skill", "Reflex"]
   },
   {
     id: "game-drift-boss",
@@ -333,20 +319,6 @@ export const DEFAULT_GAMES: GameItem[] = [
     url: "/games/mt.html",
     description: "Take a monster truck through off-road courses.",
     tags: ["Driving", "4x4", "Offroad", "Physics"]
-  },
-  {
-    id: "game-hexgl",
-    name: "HexGL",
-    url: "https://hexgl.poly2.benlaunches.icu",
-    description: "High-speed futuristic 3D sci-fi racing craft built with WebGL. Master tight turns and boost pads.",
-    tags: ["Driving", "Racing", "Sci-Fi", "3D", "Speed"]
-  },
-  {
-    id: "game-cut-the-rope",
-    name: "Cut the Rope",
-    url: "https://cutthe.benlaunches.icu",
-    description: "Cut ropes, pop bubbles, and collect golden stars to feed delicious candy to Om Nom.",
-    tags: ["Puzzle", "Physics", "Classic", "Logic"]
   },
   {
     id: "game-super-liquid-soccer",
