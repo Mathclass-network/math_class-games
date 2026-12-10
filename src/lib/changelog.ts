@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.32";
+export const SITE_VERSION = "1.7.33";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.33",
+    date: "December 2026",
+    title: "Three rows of popular games, and a Bro games row",
+    changes: [
+      "Some Popular Games now shows three rows of cards instead of two, so more of the hand-picked list is on screen at once.",
+      "A new Bro games series row sits under Math class tools. It has Basket Bros, Football Bros, Soccer Bros, Baseball Bros and Wrestle Bros.",
+      "Each Bro games card opens the game on its official site in a new tab, because those sites do not load inside another page.",
+    ],
+  },
   {
     version: "1.7.32",
     date: "December 2026",
