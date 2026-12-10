@@ -90,9 +90,9 @@ export const CATEGORY_FILTERS = [
   { id: "tools", label: "Tools" },
 ] as const;
 
-// The home catalog is a stack of genre shelves. Every category is two rows
-// thick, and both rows scroll sideways together so the shelf stays one
-// horizontal gesture.
+// The home catalog is a stack of genre shelves. Each shelf is two rows thick by
+// default and scrolls sideways as one gesture; Some Popular Games asks for a
+// third row so its hand-picked cards all sit on screen.
 const SHELF_GAME_LIMIT = 24;
 // Sideways scrolling into a shelf's edge appends this many cards, and the full
 // grid appends its own page as the reader nears the end of the rendered cards.
@@ -475,13 +475,15 @@ function GameRail({
   games,
   onSeeAll,
   renderGame,
+  rows = 2,
 }: {
   id: string;
   title: string;
   icon?: React.ComponentType<{ className?: string }>;
   total: number;
   games: GameItem[];
-  /** Every category is two rows thick and still scrolls sideways. */
+  /** Rows shown before the shelf is scrolled sideways. */
+  rows?: 2 | 3;
   onSeeAll: () => void;
   renderGame: (game: GameItem) => React.ReactNode;
 }) {
@@ -555,7 +557,9 @@ function GameRail({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 [contain-intrinsic-size:auto_30rem] [content-visibility:auto]"
+      className={`flex flex-col gap-3 [content-visibility:auto] ${
+        rows === 3 ? "[contain-intrinsic-size:auto_45rem]" : "[contain-intrinsic-size:auto_30rem]"
+      }`}
     >
       <div className="flex items-center gap-2">
         <h3
@@ -587,7 +591,9 @@ function GameRail({
           aria-label={`${title} games`}
           tabIndex={0}
           onScroll={handleScroll}
-          className="-mx-1 grid snap-x snap-mandatory grid-flow-col grid-rows-2 gap-3 overflow-x-auto px-1 pb-2 [grid-auto-columns:8.5rem] [scrollbar-width:none] [-ms-overflow-style:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:[grid-auto-columns:11.5rem] lg:[grid-auto-columns:13rem] xl:[grid-auto-columns:13.5rem] [&::-webkit-scrollbar]:hidden"
+          className={`-mx-1 grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto px-1 pb-2 [grid-auto-columns:8.5rem] [scrollbar-width:none] [-ms-overflow-style:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:[grid-auto-columns:11.5rem] lg:[grid-auto-columns:13rem] xl:[grid-auto-columns:13.5rem] [&::-webkit-scrollbar]:hidden ${
+            rows === 3 ? "grid-rows-3" : "grid-rows-2"
+          }`}
         >
           {visibleGames.map((game) => (
             <div key={game.id} className="w-full min-w-0 snap-start">
@@ -737,6 +743,112 @@ function MathClassToolsSection() {
               <Hourglass aria-hidden="true" className="h-3 w-3" />
             </div>
           </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// The Bros series from Blue Wizard Digital. These official game pages refuse
+// to load inside another site's frame, so each card is a direct link that opens
+// the game on its own site in a new tab.
+const BRO_GAMES = [
+  {
+    id: "basket",
+    name: "Basket Bros",
+    url: "https://basketbros.io/",
+    art: "/images/bros/basket.webp",
+    blurb: "Dunk on your bros in fast arcade basketball.",
+  },
+  {
+    id: "football",
+    name: "Football Bros",
+    url: "https://footballbros.io/",
+    art: "/images/bros/football.webp",
+    blurb: "Run, pass and score in arcade football.",
+  },
+  {
+    id: "soccer",
+    name: "Soccer Bros",
+    url: "https://soccerbros.gg/",
+    art: "/images/bros/soccer.webp",
+    blurb: "Score goals on your bros in online soccer.",
+  },
+  {
+    id: "baseball",
+    name: "Baseball Bros",
+    url: "https://baseballbros.io/",
+    art: "/images/bros/baseball.webp",
+    blurb: "Bat, pitch and slide in wild baseball.",
+  },
+  {
+    id: "wrestle",
+    name: "Wrestle Bros",
+    url: "https://wrestlebros.io/",
+    art: "/images/bros/wrestle.webp",
+    blurb: "Body slam your bros in pro wrestling.",
+  },
+] as const;
+
+/** The five Bros games, in one row that scrolls sideways on small screens. */
+function BroGamesSection() {
+  return (
+    <section aria-labelledby="catalog-bros-heading" className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <h3
+          id="catalog-bros-heading"
+          className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-zinc-200"
+        >
+          <Trophy aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+          <span className="truncate">Bro games series</span>
+        </h3>
+        <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
+          {BRO_GAMES.length}
+        </span>
+        <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
+        <span className="hidden shrink-0 text-[11px] text-zinc-500 sm:inline">Official site</span>
+      </div>
+
+      <div className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {BRO_GAMES.map((game) => (
+          <a
+            key={game.id}
+            href={game.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${game.name}: play on the official site in a new tab`}
+            className="group flex w-[15.5rem] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.035] transition-colors hover:border-white/[0.18] hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-[17rem]"
+          >
+            <span className="relative block aspect-[16/10] w-full overflow-hidden bg-black">
+              <img
+                src={game.art}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                loading="lazy"
+                width={960}
+                height={600}
+                className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"
+              />
+              <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 pb-2">
+                <span className="truncate text-xs font-semibold text-white">{game.name}</span>
+                <ExternalLink
+                  aria-hidden="true"
+                  className="h-3 w-3 shrink-0 text-white/60 transition-colors group-hover:text-white"
+                />
+              </span>
+            </span>
+            <span className="flex flex-1 flex-col gap-1 p-3">
+              <span className="text-[11px] leading-snug text-zinc-400">{game.blurb}</span>
+              <span className="mt-auto text-[11px] font-medium text-amber-300">
+                Play on the official site
+              </span>
+            </span>
+          </a>
         ))}
       </div>
     </section>
@@ -2769,6 +2881,7 @@ export function GameCatalog({
               icon={CATEGORY_ICONS.quality}
               total={qualityGames.length}
               games={qualityGames}
+              rows={3}
               onSeeAll={() => seeAllCategory("quality")}
               renderGame={(game) => renderGameCard(game, "rail")}
             />
@@ -2783,6 +2896,8 @@ export function GameCatalog({
           )}
 
           {!isFiltered && <MathClassToolsSection />}
+
+          {!isFiltered && <BroGamesSection />}
 
           {!isFiltered && genreShelves.length > 0 && (
             <div className="flex flex-col gap-8">

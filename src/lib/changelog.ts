@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.33";
+export const SITE_VERSION = "1.7.35";
 
 export interface ChangelogEntry {
   version: string;
@@ -12,11 +12,31 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.7.35",
+    date: "December 2026",
+    title: "Both ad-free offers open the sponsor, with a 5 second wait",
+    changes: [
+      "Both offers in the Go ad free popup now open asianfilm.org, the same link the resume popup uses.",
+      "You must wait 5 seconds between the two clicks. The second card shows the countdown.",
+      "The header button is now a quiet outline button. While the hour runs, it shows the time left in amber.",
+    ],
+  },
+  {
+    version: "1.7.34",
+    date: "December 2026",
+    title: "Three rows of popular games, and a Bro games row",
+    changes: [
+      "Some Popular Games now shows three rows of cards instead of two, so more of the hand-picked list is on screen at once.",
+      "A new Bro games series row sits under Math class tools. It has Basket Bros, Football Bros, Soccer Bros, Baseball Bros and Wrestle Bros.",
+      "Each Bro games card opens the game on its official site in a new tab, because those sites do not load inside another page.",
+    ],
+  },
+  {
     version: "1.7.33",
     date: "December 2026",
     title: "Go ad free, one menu for the network sites, and a Yohoho cover",
     changes: [
-      "A Go ad free button now sits in the header. Open two asianfilm.org sponsor offers and you get 1 hour with no sponsored link and no resume popup. There is a 5 second wait between the two clicks.",
+      "A Go ad free button now sits in the header. Click two ads and you get 1 hour with no sponsored link and no resume popup.",
       "The hour is saved in this browser, so a reload does not start it again.",
       "The Go ad free popup also lists a $1 plan. It is greyed out until card payments open.",
       "The Panic button and the notifications bell are gone from the header. The panic key still works, and Settings still sets where it goes.",
