@@ -5,7 +5,7 @@
 // of removing its id from this list and rebuilding; the catalog picks it up
 // again on the next build.
 //
-// The list has four groups:
+// The list has five groups:
 //  - FreezeNova imports the hub showed no plays for on 2026-12-07. The hub's
 //    /api/games/stats lists only the 200 most-played games, and none of these
 //    appeared on it, so every one of them reads as "No plays yet" in the
@@ -22,6 +22,10 @@
 //    Modes, Goblox, Noob save the village, Blockland Oneblock), the rest of
 //    the fake Minecraft clones in the imported feeds, and 100 borrowed-IP
 //    knockoffs plus dressup, sort/match and idle-tycoon filler.
+//  - The 2026-12-10 Gamemonetize pass: 47 more zero-play imports that looked
+//    machine-made, with borrowed-IP names, brainrot and obby filler, dressup
+//    and kids games, match/sort and idle-tycoon filler, or a generic
+//    simulator name. Not one of them had a recorded play.
 export const FROZEN_GAMES = [
   // FreezeNova imports with no recorded plays.
   { id: "og-fps-strike", name: "FPS Strike" },
@@ -248,4 +252,55 @@ export const FROZEN_GAMES = [
   { id: "gm-little-monster-shop", name: "Little Monster Shop" },
   { id: "gm-chips-bakery-simulator", name: "Chips bakery simulator" },
   { id: "gm-live-eating-simulator", name: "Live Eating Simulator" },
+
+  // Gamemonetize imports with no plays: borrowed-IP knockoffs, brainrot and
+  // obby filler, dressup and kids games, match/sort and idle-tycoon filler, and
+  // the generic simulator clones. None of them had a single play on 2026-12-10.
+  { id: "gm-toca-hidden-stars", name: "Toca: Hidden Stars" },
+  { id: "gm-gun-thief-auto", name: "Gun Thief Auto" },
+  { id: "gm-crazy-geometry-dash", name: "Crazy Geometry dash" },
+  { id: "gm-tsunami-runner-obby-2", name: "Tsunami Runner Obby 2" },
+  { id: "gm-fart-monkeys-obby-parkour", name: "Fart Monkeys Obby Parkour" },
+  { id: "gm-fart-monkeys-splash-escape", name: "Fart Monkeys Splash Escape" },
+  { id: "gm-obby-swim-for-egg", name: "Obby Swim for Egg" },
+  { id: "gm-obby-cut-the-grass-for-egg", name: "Obby Cut the Grass for Egg" },
+  { id: "gm-obby-sail-for-egg", name: "Obby Sail for Egg" },
+  { id: "gm-obby-snow-shoveling", name: "Obby Snow Shoveling" },
+  { id: "gm-obby-1-roll-ice-cream", name: "Obby +1 Roll Ice Cream" },
+  { id: "gm-bike-obby-draw-pencil", name: "Bike Obby Draw Pencil" },
+  { id: "gm-obby-rocket-shopping-cart", name: "Obby: Rocket Shopping Cart" },
+  { id: "gm-car-smash-obby-3d", name: "CAR SMASH OBBY 3D" },
+  { id: "gm-car-obby-3d", name: "Car Obby 3D" },
+  { id: "gm-break-and-steal-my-egg", name: "Break And Steal My Egg" },
+  { id: "gm-sneaky-fits", name: "Sneaky fits" },
+  { id: "gm-kids-cooking-shop", name: "Kids Cooking Shop" },
+  { id: "gm-color-sort-party", name: "Color Sort Party" },
+  { id: "gm-card-sort-solitaire", name: "Card Sort Solitaire" },
+  { id: "gm-magnet-sort", name: "Magnet Sort" },
+  { id: "gm-moon-dust-simulator", name: "Moon Dust Simulator" },
+  { id: "gm-lunar-sweepers-moon-dust-simulator", name: "Lunar Sweepers: Moon Dust Simulator" },
+  { id: "gm-car-wash-business-simulator", name: "Car Wash Business Simulator" },
+  { id: "gm-fish-tank-caretaker-simulator", name: "Fish Tank: Caretaker Simulator" },
+  { id: "gm-parking-school-3d", name: "Parking School 3D" },
+  { id: "gm-apex-sports-parking-mega-drive", name: "Apex Sports Parking: Mega Drive" },
+  { id: "gm-prado-parking-master-3d", name: "Prado Parking Master 3D" },
+  { id: "gm-valetpro-parking-rush", name: "ValetPro: Parking Rush" },
+  { id: "gm-park-perfect-car-simulator", name: "Park Perfect: Car Simulator" },
+  { id: "gm-taxi-car-parking-driving-test-3d", name: "Taxi Car Parking Driving Test 3D" },
+  { id: "gm-precision-parking-city-driver", name: "Precision Parking: City Driver" },
+  { id: "gm-car-parking-master-3d", name: "Car Parking Master 3D" },
+  { id: "gm-city-tow-master-3d", name: "City Tow Master 3D" },
+  { id: "gm-oil-tanker-truck-simulator", name: "Oil Tanker Truck Simulator" },
+  { id: "gm-bus-master-road-journey", name: "Bus Master: Road Journey" },
+  { id: "gm-city-bus-simulator-driving-games", name: "City Bus Simulator Driving Games" },
+  { id: "gm-city-taxi-driving-simulator", name: "City Taxi Driving Simulator" },
+  { id: "gm-city-delivery-rider-simulator", name: "City Delivery Rider Simulator" },
+  { id: "gm-sky-racer-simulator", name: "Sky Racer Simulator" },
+  { id: "gm-extreme-motorcycle-simulator", name: "Extreme Motorcycle Simulator" },
+  { id: "gm-farming-tractor-game", name: "Farming Tractor Game" },
+  { id: "gm-harvestoria-tractor-farming", name: "HARVESTORIA: Tractor Farming" },
+  { id: "gm-siren-city-ambulance-game", name: "Siren City Ambulance Game" },
+  { id: "gm-police-department-3d", name: "Police Department 3D" },
+  { id: "gm-escape-the-giant-school-3d", name: "Escape the Giant School 3D" },
+  { id: "gm-help-me-brain-tricky-story", name: "Help Me: Brain Tricky Story" },
 ] as const;
