@@ -1712,7 +1712,9 @@ const GameCard = React.memo(function GameCard({
         )}
       </div>
 
-      <div className="flex min-w-0 items-center gap-2 px-3 pt-2.5">
+      {/* A game with no plays keeps its card quiet: the plays line is left out
+          and the title takes the bottom padding instead. */}
+      <div className={`flex min-w-0 items-center gap-2 px-3 pt-2.5 ${plays > 0 || game.disabled ? "" : "pb-2.5"}`}>
         <h4
           className="min-w-0 flex-1 truncate text-[14px] font-semibold leading-5 text-zinc-100"
           title={game.name}
@@ -1743,17 +1745,19 @@ const GameCard = React.memo(function GameCard({
         )}
       </div>
 
-      <div className="flex min-w-0 items-center gap-1.5 px-3 pb-2.5 pt-1 text-[12px] leading-4 text-zinc-500">
-        <CategoryIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-        <span className="sr-only">{CATEGORY_NAMES[category]}</span>
-        {game.disabled ? (
-          <span className="truncate">Coming soon</span>
-        ) : (
-          <span className="truncate tabular-nums" title={`${plays.toLocaleString()} plays`}>
-            {plays > 0 ? `${formatPlays(plays)} plays` : "No plays yet"}
-          </span>
-        )}
-      </div>
+      {(game.disabled || plays > 0) && (
+        <div className="flex min-w-0 items-center gap-1.5 px-3 pb-2.5 pt-1 text-[12px] leading-4 text-zinc-500">
+          <CategoryIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          <span className="sr-only">{CATEGORY_NAMES[category]}</span>
+          {game.disabled ? (
+            <span className="truncate">Coming soon</span>
+          ) : (
+            <span className="truncate tabular-nums" title={`${plays.toLocaleString()} plays`}>
+              {formatPlays(plays)} plays
+            </span>
+          )}
+        </div>
+      )}
 
       {!game.disabled && (
         <a
