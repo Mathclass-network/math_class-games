@@ -829,13 +829,16 @@ export function App() {
               }`}
             >
               <div className="flex max-w-full items-center overflow-x-auto rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                <HeaderNetworkMenu onOpenSettings={openSettings} settingsOpen={settingsOpen} />
+                <HeaderNetworkMenu
+                  onOpenSettings={openSettings}
+                  onShare={() => window.dispatchEvent(new Event(SHARE_EVENT))}
+                />
               </div>
             </div>
 
             <div className="relative z-10 order-4 flex shrink-0 items-center gap-1 sm:gap-2">
               <AdFreeButton />
-              <ShareButton />
+              <ShareButton showButton={false} />
             </div>
           </div>
         </header>
