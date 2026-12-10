@@ -1,6 +1,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import {
+  AlertTriangle,
   ArrowLeft,
   BadgeCheck,
   Check,
@@ -46,6 +47,11 @@ export const AD_FREE_OFFER_URL = "https://paypal.me/SawyerSchulz";
 // message starts the hour. Each browser may send it once: the first send locks
 // the card for good (see AD_FREE_FORM_DONE_KEY). The message carries only the form and response ids.
 export const AD_FREE_FORM_URL = "https://form.typeform.com/to/wDq3NpdT";
+
+// The 18+ offer. One click opens this sponsor page in a new tab and starts a
+// free hour. The visitor must tick the 18 or older box first, because the page
+// may show adult content.
+export const AD_FREE_ADULT_OFFER_URL = "https://auctionr.org/4/e7181de2c2ffd1f22c0051d8ac6538c4";
 const TYPEFORM_ORIGIN_SUFFIX = ".typeform.com";
 
 const PERKS = ["Ad free forever", "New game perks"];
@@ -130,6 +136,9 @@ export function AdFreeButton() {
   // The form pays out once per browser. Once it is sent, the card locks and
   // stays locked, even after a reload or in another tab.
   const [formUsed, setFormUsed] = React.useState(adFreeFormUsed);
+  // The 18+ offer opens a sponsor page that may show adult content, so the
+  // visitor ticks this box before the button works.
+  const [adultConfirmed, setAdultConfirmed] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement>(null);
 
   useDialogFocus({ active: isOpen, onClose: () => setIsOpen(false), panelRef });
@@ -208,6 +217,7 @@ export function AdFreeButton() {
     setNow(Date.now());
     setFormOpen(false);
     setFormUsed(adFreeFormUsed());
+    setAdultConfirmed(false);
     formClaimedRef.current = false;
     setIsOpen(true);
   };
@@ -215,6 +225,7 @@ export function AdFreeButton() {
   const close = () => {
     setIsOpen(false);
     setFormOpen(false);
+    setAdultConfirmed(false);
   };
 
   const openOffer = (index: number) => {
@@ -454,6 +465,63 @@ export function AdFreeButton() {
                   </button>
                 )}
               </div>
+
+              {!active && (
+                <div className="mt-3 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-300" />
+                    <h3 className="text-sm font-semibold text-zinc-100">18+ offer</h3>
+                    <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                      <Hourglass aria-hidden="true" className="h-3 w-3" />
+                      1 hour
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-zinc-300">
+                    One click on this sponsor page gives you 1 hour ad free. The page may show adult
+                    content, so open it only if you are 18 or older.
+                  </p>
+                  {freeHoursUsed ? (
+                    <p className="mt-3 rounded-lg border border-white/[0.08] bg-black/20 p-3 text-[11px] leading-relaxed text-zinc-400">
+                      Today's free hours are used. This offer works again at midnight.
+                    </p>
+                  ) : (
+                    <>
+                      <label className="mt-3 flex cursor-pointer items-start gap-2 text-[11px] leading-relaxed text-zinc-200">
+                        <input
+                          type="checkbox"
+                          checked={adultConfirmed}
+                          onChange={(event) => setAdultConfirmed(event.target.checked)}
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 cursor-pointer accent-amber-400"
+                        />
+                        <span>I am 18 or older. I want to open this page.</span>
+                      </label>
+                      <a
+                        href={AD_FREE_ADULT_OFFER_URL}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        aria-disabled={!adultConfirmed || undefined}
+                        tabIndex={adultConfirmed ? 0 : -1}
+                        onClick={(event) => {
+                          if (!adultConfirmed) {
+                            event.preventDefault();
+                            return;
+                          }
+                          startAdFreeHour();
+                          setNow(Date.now());
+                        }}
+                        className={`mt-3 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                          adultConfirmed
+                            ? "cursor-pointer bg-white text-zinc-950 hover:bg-zinc-100 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                            : "cursor-not-allowed border border-white/[0.12] text-zinc-500"
+                        }`}
+                      >
+                        Open page and get 1 hour
+                        <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                      </a>
+                    </>
+                  )}
+                </div>
+              )}
 
               <div className="mt-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
                 <div className="flex flex-wrap items-center gap-2">

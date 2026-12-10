@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.50";
+export const SITE_VERSION = "1.7.53";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,34 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.53",
+    date: "December 2026",
+    title: "An 18+ offer for a free hour, and a v3 proxy in the proxy menu",
+    changes: [
+      "The Go ad free popup has a new offer: open one sponsor page and get 1 hour ad free. The visitor must first tick a box to say they are 18 or older, and the card warns that the page may show adult content.",
+      "The Web proxy & VM menu lists the v3 proxy at newb.benlaunches.icu/app.svg.",
+    ],
+  },
+  {
+    version: "1.7.52",
+    date: "December 2026",
+    title: "The sponsor banner loads its code with the page",
+    changes: [
+      "The 160x300 sponsor banner now runs its ad code with the page itself, in place of a frame, so the network can fill it.",
+      "The banner still hides for a free ad free hour, while a game fills the screen, and on narrow views.",
+    ],
+  },
+  {
+    version: "1.7.51",
+    date: "December 2026",
+    title: "A sponsor banner sits at the bottom left of wide screens",
+    changes: [
+      "A 160x300 sponsor banner now loads with the page and stays at the bottom left of wide screens.",
+      "The banner goes away while a free ad free hour runs, and hides while a game fills the screen.",
+      "Phones and small tablets leave the banner out, because the frame would cover the games.",
+    ],
+  },
   {
     version: "1.7.50",
     date: "December 2026",

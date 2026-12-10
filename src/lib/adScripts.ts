@@ -18,6 +18,10 @@ export const AD_CODE_GAME_CLICK: AdCode = {
   host: "bauval.org",
 };
 
+// The 160x300 sponsor banner is not here: its code sits in index.html, so it
+// runs while the page loads. src/components/SocialAdBar.tsx only marks <html>
+// while a free ad free hour runs, and the CSS in index.html hides the banner.
+
 // Each code stays in the page once. A later click swaps the old tag for a
 // fresh one, so the network runs the code again and shows another ad.
 const mounted = new Map<string, HTMLScriptElement>();
