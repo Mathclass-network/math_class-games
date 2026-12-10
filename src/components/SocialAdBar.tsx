@@ -1,26 +1,18 @@
 import * as React from "react";
-import { AD_BAR_HTML } from "@/lib/adScripts";
 import { useAdFreeActive } from "@/lib/adFree";
 
-// The sponsor banner: a 160x300 frame that the network fills. The ad code runs
-// inside the frame, so the network's own document.write cannot touch this page
-// and the code still runs as soon as the page loads. The Go ad free hour takes
-// the banner away. It keeps off the screen while a game runs, and on narrow
-// views (see index.html).
+// The 160x300 sponsor banner lives in index.html, so its code runs while the
+// page loads and the network can fill it. This marks <html> while a free ad
+// free hour runs, and the CSS in index.html hides the banner then. A game on
+// screen already adds game-running to <html> for the same reason.
 export function SocialAdBar() {
   const adFree = useAdFreeActive();
-  if (adFree) return null;
 
-  return (
-    <aside className="social-ad-bar" aria-label="Sponsored">
-      <iframe
-        title="Sponsored"
-        width={160}
-        height={300}
-        scrolling="no"
-        srcDoc={AD_BAR_HTML}
-        style={{ display: "block", border: 0, background: "#1d1d1d" }}
-      />
-    </aside>
-  );
+  React.useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("ad-free-hour", adFree);
+    return () => root.classList.remove("ad-free-hour");
+  }, [adFree]);
+
+  return null;
 }

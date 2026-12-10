@@ -18,31 +18,9 @@ export const AD_CODE_GAME_CLICK: AdCode = {
   host: "bauval.org",
 };
 
-// The 160x300 sponsor banner. The network reads the size and key from
-// window.atOptions, then its own script draws the frame. This one loads when
-// the page loads, not on a click.
-export const AD_BAR_OPTIONS = {
-  key: "51bb30230436c0258a9d66322ff6aeef",
-  format: "iframe",
-  height: 300,
-  width: 160,
-  params: {},
-};
-
-export const AD_BAR_SCRIPT = "https://bauval.org/22/51bb30230436c0258a9d66322ff6aeef";
-
-// The same code as the network gave it, wrapped in its own document. The
-// frame gives the code room to run its own document.write; run in this page,
-// that call would be ignored after the page has loaded.
-export const AD_BAR_HTML = `<!doctype html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html,body{margin:0;padding:0;overflow:hidden;background:#1d1d1d}</style></head>
-<body>
-<script>atOptions = ${JSON.stringify(AD_BAR_OPTIONS)};</script>
-<script data-cfasync="false" src="${AD_BAR_SCRIPT}"></script>
-</body>
-</html>`;
+// The 160x300 sponsor banner is not here: its code sits in index.html, so it
+// runs while the page loads. src/components/SocialAdBar.tsx only marks <html>
+// while a free ad free hour runs, and the CSS in index.html hides the banner.
 
 // Each code stays in the page once. A later click swaps the old tag for a
 // fresh one, so the network runs the code again and shows another ad.
