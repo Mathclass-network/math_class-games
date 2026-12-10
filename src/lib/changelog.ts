@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.41";
+export const SITE_VERSION = "1.7.42";
 
 export interface ChangelogEntry {
   version: string;
@@ -12,7 +12,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "1.7.41",
+    version: "1.7.42",
     date: "December 2026",
     title: "A real 24 hour Top 10, and menus above the hero art",
     changes: [
@@ -20,6 +20,16 @@ export const CHANGELOG: ChangelogEntry[] = [
       "A game played today can enter the chart even when it sits outside the all-time top 200.",
       "The chart uses the fire symbol and a little larger text, and shows a short note until the first play of the day.",
       "The header menus and the sort menu now draw above the hero cover art.",
+    ],
+  },
+  {
+    version: "1.7.41",
+    date: "December 2026",
+    title: "The Bro games take every file from this site",
+    changes: [
+      "Soccer Bros and Wrestle Bros now load their game files from this site instead of a CDN.",
+      "Their ad and tracking scripts are gone, and the pages no longer call themselves an official site.",
+      "The Bro cards say Play in the hub, because the games open there.",
     ],
   },
   {
