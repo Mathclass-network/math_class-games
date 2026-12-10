@@ -1,6 +1,6 @@
 import { checkForUpdate, applyUpdate, type CheckUpdateResult } from "@/lib/updateChecker";
 import * as React from "react";
-import { X, ArrowLeft, ChevronRight, Lock, ShieldAlert, Check, Key, ShieldCheck, Eye, EyeOff, Bell, BellOff, Github, Globe, Download, Trash2, Bug, BarChart3, Timer, MousePointerClick, Gamepad2, Trophy, Search, LayoutGrid, WifiOff, EyeOff as CloakIcon, Link2, Mail, RotateCcw, Gift, ExternalLink, Keyboard, RefreshCw, CheckCircle2, Share2 } from "lucide-react";
+import { X, ArrowLeft, ChevronRight, Lock, ShieldAlert, Check, Key, ShieldCheck, Eye, EyeOff, Bell, BellOff, Github, Globe, Download, Trash2, Bug, BarChart3, Timer, MousePointerClick, Gamepad2, Trophy, Search, LayoutGrid, WifiOff, EyeOff as CloakIcon, Siren, Link2, Mail, RotateCcw, Gift, ExternalLink, Keyboard, RefreshCw, CheckCircle2, Share2 } from "lucide-react";
 import { loadReferrals, type ReferralLink } from "@/lib/referrals";
 import { SITE_VERSION } from "@/lib/changelog";
 import { useDialogFocus } from "@/lib/dialogFocus";
@@ -61,6 +61,13 @@ interface SettingsModalProps {
   onUpdateReadyChange?: (ready: boolean) => void;
 }
 
+const PANIC_PRESETS = [
+  { name: "Wikipedia", url: "https://www.wikipedia.org/" },
+  { name: "Google Classroom", url: "https://classroom.google.com/" },
+  { name: "Google Docs", url: "https://docs.google.com/" },
+  { name: "Canvas", url: "https://canvas.instructure.com/" }
+];
+
 const SITE_MIRRORS = [
   { name: "games.mathclass.uk", url: "https://games.mathclass.uk/", timeoutMs: 10000 },
   { name: "poly2.benlaunches.icu", url: "https://poly2.benlaunches.icu/", timeoutMs: 10000 },
@@ -72,18 +79,19 @@ const SITE_MIRRORS = [
 
 type ProxyCheckStatus = "idle" | "checking" | "reachable" | "blocked";
 
-type DesktopTab = "general" | "install" | "shortcuts" | "stats" | "security" | "notifications" | "cloak" | "referrals" | "support" | "offline" | "proxies";
+type DesktopTab = "general" | "install" | "shortcuts" | "stats" | "security" | "notifications" | "cloak" | "panic" | "referrals" | "support" | "offline" | "proxies";
 
 const DESKTOP_NAV: { heading: string; items: { id: DesktopTab; label: string; icon: React.ComponentType<{ className?: string }>; keywords: string }[] }[] = [
   { heading: "General", items: [
     { id: "general", label: "Layout & startup", icon: LayoutGrid, keywords: "side chat side nav navigation sidebar menu visitor counter layout startup updates version check for update update now" },
     { id: "install", label: "Install app", icon: Download, keywords: "install app pwa home screen desktop standalone add to home screen" },
-    { id: "shortcuts", label: "Keyboard shortcuts", icon: Keyboard, keywords: "keyboard shortcuts hotkeys keys command palette ctrl k meta k search escape enter" },
+    { id: "shortcuts", label: "Keyboard shortcuts", icon: Keyboard, keywords: "keyboard shortcuts hotkeys keys command palette ctrl k meta k search panic escape enter" },
     { id: "notifications", label: "Notifications", icon: Bell, keywords: "notifications new games chat alerts" },
   ] },
   { heading: "Privacy & safety", items: [
     { id: "security", label: "Site lock", icon: Lock, keywords: "password lock security site" },
     { id: "cloak", label: "Tab cloak", icon: CloakIcon, keywords: "tab cloak title icon disguise" },
+    { id: "panic", label: "Panic button", icon: Siren, keywords: "panic key redirect escape" },
   ] },
   { heading: "Games", items: [
     { id: "stats", label: "Your stats", icon: BarChart3, keywords: "play time clicks most played games stats" },
@@ -116,6 +124,7 @@ const KEYBOARD_SHORTCUTS: { label: string; keys: string }[] = [
   { label: "Close a dialog or the palette", keys: "Esc" },
   { label: "Move through palette results", keys: "↑ / ↓" },
   { label: "Open the highlighted command", keys: "Enter" },
+  { label: "Panic — leave the site instantly", keys: "]" },
 ];
 
 const ICON_TILE: React.CSSProperties = {
@@ -128,6 +137,14 @@ const CHIP_STYLE: React.CSSProperties = {
   background: "rgba(255, 255, 255, 0.05)",
   boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.07)",
 };
+
+function hostOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "the set page";
+  }
+}
 
 export function SettingsModal({
   isOpen,
@@ -333,6 +350,12 @@ export function SettingsModal({
   const [notificationError, setNotificationError] = React.useState("");
   const [permission, setPermission] = React.useState(notificationPermission);
 
+  // Panic redirect states
+  const [panicUrl, setPanicUrl] = React.useState(() => {
+    return localStorage.getItem("polytrack_panic_url") || "https://www.wikipedia.org/";
+  });
+  const [customPanicInput, setCustomPanicInput] = React.useState(panicUrl);
+  const [panicSaved, setPanicSaved] = React.useState(false);
   const [tabCloakEnabled, setTabCloakEnabled] = React.useState(tabCloakSettings.enabled);
   const [tabTitle, setTabTitle] = React.useState(tabCloakSettings.title);
   const [tabIconUrl, setTabIconUrl] = React.useState(tabCloakSettings.iconUrl);
@@ -728,6 +751,18 @@ export function SettingsModal({
     onTabCloakChange(settings);
     setTabCloakSaved(true);
     window.setTimeout(() => setTabCloakSaved(false), 2200);
+  };
+
+  const handleSavePanicUrl = (url: string) => {
+    let finalUrl = url.trim();
+    if (!finalUrl.startsWith("http://") && !finalUrl.startsWith("https://")) {
+      finalUrl = "https://" + finalUrl;
+    }
+    setPanicUrl(finalUrl);
+    setCustomPanicInput(finalUrl);
+    localStorage.setItem("polytrack_panic_url", finalUrl);
+    setPanicSaved(true);
+    setTimeout(() => setPanicSaved(false), 2200);
   };
 
   const handleHardReset = () => {
@@ -1151,7 +1186,7 @@ export function SettingsModal({
         <section aria-labelledby="shortcuts-title" className="flex flex-col gap-3 border-t border-white/[0.08] pt-3">
           <div>
             <h3 id="shortcuts-title" className="hidden text-base font-medium text-zinc-100 md:block">Keyboard shortcuts</h3>
-            <p className="mt-0.5 text-xs text-zinc-400">These work anywhere in the hub. The search key pauses while you are typing in a field.</p>
+            <p className="mt-0.5 text-xs text-zinc-400">These work anywhere in the hub. The search and panic keys pause while you are typing in a field.</p>
           </div>
 
           <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.025]">
@@ -1876,6 +1911,105 @@ export function SettingsModal({
               </button>
             </div>
           </form>
+        </section>
+        </div>
+
+        {/* Safety: emergency redirect */}
+        <div style={paneStyle("panic")}>
+        <section
+          aria-labelledby="panic-title"
+          className="flex flex-col gap-3 border-t border-white/[0.08] pt-3"
+        >
+          <div className="flex items-center gap-2">
+            <div
+              style={ICON_TILE}
+              className="p-1.5 text-zinc-300"
+            >
+              <ShieldAlert aria-hidden="true" className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-base font-medium text-zinc-100">
+                <span id="panic-title">Panic redirect</span>
+                <kbd className="rounded border border-zinc-700 bg-zinc-800 px-1.5 py-0.5 font-mono text-[11px] text-zinc-300">
+                  ]
+                </kbd>
+              </div>
+              <div className="truncate text-xs text-zinc-400">
+                Press <span className="text-zinc-300">]</span> anywhere to leave this site
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{
+              borderRadius: 12,
+              background: "rgba(255, 255, 255, 0.02)",
+              boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
+              padding: "12px",
+            }}
+            className="flex flex-col gap-2.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[11px] font-medium text-zinc-400">Redirect presets</div>
+              <div className="truncate text-[11px] text-zinc-500" title={panicUrl}>
+                Panic opens {hostOf(panicUrl)}
+              </div>
+            </div>
+
+            <div role="group" aria-label="Redirect presets" className="grid grid-cols-2 gap-1.5">
+              {PANIC_PRESETS.map((preset) => {
+                const selected = panicUrl === preset.url;
+                return (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    onClick={() => handleSavePanicUrl(preset.url)}
+                    aria-pressed={selected}
+                    style={CHIP_STYLE}
+                    className={`flex cursor-pointer items-center justify-between px-3 py-1.5 text-xs transition-colors ${
+                      selected
+                        ? "bg-white/[0.12] font-medium text-white"
+                        : "text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-200"
+                    }`}
+                  >
+                    <span className="truncate">{preset.name}</span>
+                    {selected && (
+                      <Check aria-hidden="true" className="ml-1 w-3 h-3 shrink-0 text-emerald-400" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex gap-2 border-t border-white/[0.06] pt-2">
+              <label htmlFor="panic-url" className="sr-only">
+                Custom redirect URL
+              </label>
+              <input
+                id="panic-url"
+                type="url"
+                inputMode="url"
+                value={customPanicInput}
+                onChange={(e) => setCustomPanicInput(e.target.value)}
+                placeholder="https://classroom.google.com…"
+                autoComplete="off"
+                spellCheck={false}
+                style={{
+                  borderRadius: 8,
+                  background: "rgba(255, 255, 255, 0.04)",
+                  boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
+                }}
+                className="min-w-0 flex-1 px-3 py-1.5 font-mono text-xs text-zinc-100 transition-colors placeholder:text-zinc-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => handleSavePanicUrl(customPanicInput)}
+                className="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-zinc-950 transition-colors hover:bg-zinc-100"
+              >
+                {panicSaved ? "Saved" : "Set Custom URL"}
+              </button>
+            </div>
+          </div>
         </section>
         </div>
 

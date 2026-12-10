@@ -204,8 +204,8 @@ export function AdFreeButton() {
                     You are ad free
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-zinc-300">
-                    {formatAdFreeLeft(leftMs)} left. No banner ads, no game launch ad and no resume
-                    popup while the hour runs.
+                    {formatAdFreeLeft(leftMs)} left. No sponsored link and no resume popup while
+                    the hour runs.
                   </p>
                   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
                     <div
@@ -285,7 +285,7 @@ export function AdFreeButton() {
               )}
 
               <p className="mt-3 text-center text-[10px] leading-relaxed text-zinc-500">
-                The hour is saved in this browser. Ads and game popups stay off until it ends.
+                The hour is saved in this browser. Ads and the resume popup stay off until it ends.
               </p>
             </div>
           </div>,

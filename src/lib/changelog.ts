@@ -16,10 +16,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "December 2026",
     title: "Go ad free, one menu for the network sites, and a Yohoho cover",
     changes: [
-      "A Go ad free button now sits in the header. Click two ads and you get 1 hour with no ads, no game launch ad, no Continue popup and no resume popup.",
+      "A Go ad free button now sits in the header. Click two ads and you get 1 hour with no sponsored link and no resume popup.",
       "The hour is saved in this browser, so a reload does not start it again.",
       "The Go ad free popup also lists a $1 plan. It is greyed out until card payments open.",
-      "The Panic button and the notifications bell are gone from the header, and the Panic tab is gone from Settings.",
+      "The Panic button and the notifications bell are gone from the header. The panic key still works, and Settings still sets where it goes.",
       "The other math_class sites now sit in one menu in the header. Settings moved into the same bar.",
       "YoHoHo.io now shows a cover on its game card.",
     ],

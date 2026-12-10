@@ -38,8 +38,8 @@ const MATHPAPERS_ALIASES = { vx: "vex5" };
 // it gets it wrong when another account's code comes first. Each domain is its
 // own property, so this rewrite leaves exactly one code on the page: the one
 // for the account that domain was verified under. index.html carries the
-// default; games.mathclass.uk gets its own here. Keep this in step with
-// src/lib/adAccounts.ts.
+// default; games.mathclass.uk gets its own here. Keep this in step with the
+// comment at the top of index.html.
 const VERIFICATION_HOSTS = {
   "poly2.benlaunches.icu": "Bidvertiser2108105",
   "games.mathclass.uk": "Bidvertiser2109175",

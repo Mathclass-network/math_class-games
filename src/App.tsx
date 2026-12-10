@@ -439,6 +439,33 @@ export function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [focusSearch]);
 
+  // The header's panic button is gone, but the panic key stays: "}" leaves the
+  // site for the address set in Settings.
+  React.useEffect(() => {
+    const handlePanicKey = (event: KeyboardEvent) => {
+      if (event.key !== "]" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
+      event.preventDefault();
+      let destination = "https://www.wikipedia.org/";
+      try {
+        destination = localStorage.getItem("polytrack_panic_url") || destination;
+      } catch {}
+      try {
+        window.location.replace(destination);
+      } catch {
+        window.location.assign(destination);
+      }
+    };
+    window.addEventListener("keydown", handlePanicKey);
+    return () => window.removeEventListener("keydown", handlePanicKey);
+  }, []);
+
   // ⌘K / Ctrl+K is the command palette everywhere except inside another dialog.
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

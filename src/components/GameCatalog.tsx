@@ -19,10 +19,9 @@ import { formatPlays, totalPlays } from "@/lib/playCounts";
 import { loadGameCardLayout, onGameCardLayoutChange, type GameCardLayout } from "@/lib/gameCardLayout";
 import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { GameCoverArt } from "./GameCoverArt";
-import { AdRow, BidvertiserAd } from "./BidvertiserAd";
-import { GameLaunchAd } from "./GameLaunchAd";
-import { openSponsorOfferInBackground } from "@/lib/sponsorAd";
-import { isAdFreeActive, useAdFreeActive } from "@/lib/adFree";
+import { SponsoredLink } from "./SponsoredLink";
+import { consumeSponsorOfferClick, openSponsorOfferInBackground } from "@/lib/sponsorAd";
+import { isAdFreeActive } from "@/lib/adFree";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
 import { useDialogFocus } from "@/lib/dialogFocus";
 import { loadCatalog } from "@/lib/catalog";
@@ -99,10 +98,6 @@ const SHELF_GAME_LIMIT = 24;
 // grid appends its own page as the reader nears the end of the rendered cards.
 const SHELF_LOAD_MORE_STEP = 24;
 const ALL_GAMES_PAGE_SIZE = 60;
-// Three BidVertiser fills share the one ad line at the top of the catalog.
-// They are laid out as three equal columns so every visit shows three ads in a
-// row instead of a scroller that can clip the later ones.
-const CATALOG_AD_SLOTS = ["catalog-bar-1", "catalog-bar-2", "catalog-bar-3"] as const;
 // A shelf rests a few pixels right of zero because of its own px-1 padding and
 // scroll snapping, so the left arrow waits until the row is really scrolled.
 const SHELF_EDGE_SLACK_PX = 16;
@@ -1256,42 +1251,6 @@ function VerifiedBadge() {
   );
 }
 
-/** The larger native unit; it sits inside the game grid on the home view. */
-function CatalogNativeAd({ hidden }: { hidden: boolean }) {
-  // The Go ad free hour removes the whole card, not just the ad inside it.
-  const adFree = useAdFreeActive();
-  if (adFree) return null;
-  return (
-    <div
-      aria-label="Advertisement"
-      style={{
-        borderRadius: 12,
-        background: "rgba(255, 255, 255, 0.015)",
-        boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.03)",
-      }}
-      className={`catalog-native-ad col-span-full mx-auto w-full max-w-sm flex-col gap-1 px-2.5 py-1.5 ${hidden ? "hidden" : "flex"}`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium text-zinc-400">Ad</span>
-        <a
-          href="mailto:hello@base31.org?subject=Ad%20space%20on%20math_games"
-          className="text-[11px] text-zinc-400 underline decoration-white/10 underline-offset-2 transition-colors hover:text-zinc-300"
-        >
-          Advertise
-        </a>
-      </div>
-      <BidvertiserAd
-        slot="catalog-native"
-        showClose={false}
-        rows={2}
-        cols={2}
-        feedMax={4}
-        className="flex flex-wrap items-center justify-center gap-2"
-      />
-    </div>
-  );
-}
-
 // Cover art request sizes per placement: a rail card is a fraction of a grid
 // card, so asking for the same file there wastes most of the download.
 const RAIL_COVER_SIZES =
@@ -1572,27 +1531,8 @@ export function GameCatalog({
       if (resumeTimerRef.current) window.clearTimeout(resumeTimerRef.current);
     };
   }, []);
-  // A game click is parked here while the ad popup is up; the game opens when
-  // the visitor continues through (or closes) the popup.
-  const [pendingLaunch, setPendingLaunch] = React.useState<GameItem | null>(null);
-  const pendingLaunchRef = React.useRef<GameItem | null>(null);
   // Occasional one-tap "Did this work?" after a game has actually loaded.
   const [feedbackPrompt, setFeedbackPrompt] = React.useState(false);
-  // Closing the sponsor slot only pauses it; it comes back after 30 seconds.
-  const [adSpotHidden, setAdSpotHidden] = React.useState(false);
-  // The Go ad free hour removes the ad strip and its label entirely.
-  const adFree = useAdFreeActive();
-  const adSpotTimerRef = React.useRef<number | null>(null);
-  React.useEffect(() => {
-    return () => {
-      if (adSpotTimerRef.current) window.clearTimeout(adSpotTimerRef.current);
-    };
-  }, []);
-  const dismissAdSpot = React.useCallback(() => {
-    setAdSpotHidden(true);
-    if (adSpotTimerRef.current) window.clearTimeout(adSpotTimerRef.current);
-    adSpotTimerRef.current = window.setTimeout(() => setAdSpotHidden(false), 30_000);
-  }, []);
 
   const clearResumeTimer = React.useCallback(() => {
     if (resumeTimerRef.current) {
@@ -1750,20 +1690,6 @@ export function GameCatalog({
       timers.forEach((timer) => window.clearTimeout(timer));
     };
   }, []);
-
-  // The lower sponsor unit is mounted only after the reader has scrolled into
-  // the list, so a quick first-screen visit never loads it.
-  const [lowerAdVisible, setLowerAdVisible] = React.useState(false);
-  React.useEffect(() => {
-    const element = catalogScrollRef.current;
-    if (!element || lowerAdVisible) return;
-    const reveal = () => {
-      if (element.scrollTop > 280) setLowerAdVisible(true);
-    };
-    element.addEventListener("scroll", reveal, { passive: true });
-    reveal();
-    return () => element.removeEventListener("scroll", reveal);
-  }, [lowerAdVisible]);
 
   React.useEffect(() => {
     return onBlockedGamesChange((updated) => setBlockedIds(updated));
@@ -2017,23 +1943,10 @@ export function GameCatalog({
       .catch(() => {});
   };
 
-  const completePendingLaunch = () => {
-    const game = pendingLaunchRef.current;
-    pendingLaunchRef.current = null;
-    setPendingLaunch(null);
-    if (!game) return;
-    handleGameClick(game);
-    openLauncher(game);
-  };
-
-  const cancelPendingLaunch = () => {
-    pendingLaunchRef.current = null;
-    setPendingLaunch(null);
-  };
-
   // Every card click, shuffle and notification launch goes through here. A
-  // playable game waits behind the ad popup, whose Continue button opens it in
-  // the launcher; cancelling the popup leaves the catalog as it was.
+  // playable game opens in the launcher at once. Every second launch also
+  // opens the sponsor's direct link in a background tab; that link is the only
+  // ad form the hub keeps.
   const launchGame = (game: GameItem, event?: React.MouseEvent) => {
     // A playable game always opens in the launcher, so the anchor never gets
     // the chance to open a tab. Disabled cards keep their plain link.
@@ -2044,14 +1957,10 @@ export function GameCatalog({
     }
     event?.preventDefault();
     rememberCatalogScroll();
-    // An ad-free hour skips the launch popup and opens the game straight away.
-    if (isAdFreeActive()) {
-      handleGameClick(game);
-      openLauncher(game);
-      return true;
-    }
-    pendingLaunchRef.current = game;
-    setPendingLaunch(game);
+    // The ad-free hour also keeps the sponsor tab closed.
+    if (!isAdFreeActive() && consumeSponsorOfferClick()) openSponsorOfferInBackground();
+    handleGameClick(game);
+    openLauncher(game);
     return true;
   };
 
@@ -2841,37 +2750,7 @@ export function GameCatalog({
             </section>
           )}
 
-          <div
-            aria-label="Advertisement"
-            style={{
-              borderRadius: 12,
-              background: "rgba(255, 255, 255, 0.015)",
-              boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.03)",
-            }}
-            className={`flex-col gap-1.5 px-2.5 py-2 ${adSpotHidden || adFree ? "hidden" : "flex"}`}
-          >
-            <div className="flex items-center gap-2">
-              <span className="shrink-0 text-[11px] font-medium text-zinc-400">Ad</span>
-              <span aria-hidden="true" className="h-px flex-1 bg-white/[0.06]" />
-              <a
-                href="mailto:hello@base31.org?subject=Ad%20space%20on%20math_games"
-                className="shrink-0 text-[11px] text-zinc-400 underline decoration-white/10 underline-offset-2 transition-colors hover:text-zinc-300"
-              >
-                Advertise
-              </a>
-              <button
-                type="button"
-                onClick={dismissAdSpot}
-                aria-label="Close ad"
-                title="Close ad (comes back in 30s)"
-                className="-mr-1 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/10 hover:text-zinc-200"
-              >
-                <X aria-hidden="true" className="h-3 w-3" />
-              </button>
-            </div>
-            {/* Three ads, three equal columns, on every screen size. */}
-            <AdRow slots={CATALOG_AD_SLOTS} />
-          </div>
+          <SponsoredLink className="px-1" />
 
           {!isFiltered && trendingGames.length > 0 && (
             <TopTenChart games={trendingGames} onLaunch={launchGame} />
@@ -2916,10 +2795,6 @@ export function GameCatalog({
                     onSeeAll={() => seeAllCategory(shelf.id)}
                     renderGame={(game) => renderGameCard(game, "rail")}
                   />
-                  {/* The larger ad follows the third shelf on the home view, and
-                      a second one further down so the page carries more ads. */}
-                  {(index === Math.min(2, genreShelves.length - 1) || index === 6) &&
-                    lowerAdVisible && <CatalogNativeAd hidden={adSpotHidden} />}
                 </React.Fragment>
               ))}
             </div>
@@ -2965,11 +2840,6 @@ export function GameCatalog({
               <div className={cardLayout === "mosaic" ? MOSAIC_GRID_CLASS : CLASSIC_GRID_CLASS}>
               {sortedPlayableGames.slice(0, allGamesLimit).map((game, index) => (
                 <React.Fragment key={game.id}>
-                  {/* The larger ad waits until a few rows of games have gone by,
-                      and only exists on the unfiltered home view. */}
-                  {index === 12 && lowerAdVisible && !isFiltered && (
-                    <CatalogNativeAd hidden={adSpotHidden} />
-                  )}
                   {renderGameCard(game)}
                 </React.Fragment>
               ))}
@@ -3285,16 +3155,6 @@ export function GameCatalog({
           )
         : null}
 
-      {pendingLaunch && typeof document !== "undefined"
-        ? createPortal(
-            <GameLaunchAd
-              game={pendingLaunch}
-              onComplete={completePendingLaunch}
-              onCancel={cancelPendingLaunch}
-            />,
-            document.body
-          )
-        : null}
     </div>
   );
 }

@@ -15,7 +15,7 @@ import { CHAT_IMAGE_ACCEPT, prepareChatImage } from "@/lib/chatImages";
 import { notifyNewChatMessage } from "@/lib/chatNotifications";
 import { GifPicker } from "./GifPicker";
 import { EmojiPicker } from "./EmojiPicker";
-import { AdRow } from "./BidvertiserAd";
+import { SponsoredLink } from "./SponsoredLink";
 import { formatChatText } from "@/lib/chatFormat";
 import { censorChatText, useChatBlockedWords } from "@/lib/chatBlockedWords";
 import { useOnlineCount } from "@/lib/presence";
@@ -191,8 +191,6 @@ const CHIP_STYLE: React.CSSProperties = {
 
 // Chat paints a page of messages instead of the whole backlog, grows a page on
 // request, and polls only the newest slice on each refresh.
-// Three fills share the chat's ad line, matching the other ad rows.
-const CHAT_AD_SLOTS = ["chat-bar-1", "chat-bar-2", "chat-bar-3"] as const;
 
 const INITIAL_VISIBLE_MESSAGES = 25;
 const OLDER_PAGE_SIZE = 25;
@@ -205,11 +203,6 @@ const POLL_LIMIT = 15;
 // still pauses entirely while the tab is hidden rather than reading all day.
 const POLL_MS = 180_000;
 
-// The chat ad cycles instead of sitting there: it loads once, then shows for a
-// short window every few minutes so it never crowds the conversation.
-const AD_FIRST_DELAY_MS = 45_000;
-const AD_VISIBLE_MS = 12_000;
-const AD_HIDDEN_MS = 180_000;
 
 export function LiveMessageBoard({
   title = "Chat",
@@ -249,21 +242,6 @@ export function LiveMessageBoard({
   const [isScrolledUp, setIsScrolledUp] = React.useState(false);
   const [unreadCount, setUnreadCount] = React.useState(0);
   const [visibleCount, setVisibleCount] = React.useState(INITIAL_VISIBLE_MESSAGES);
-  // Mounted on the first showing and kept mounted: the tag loads exactly once.
-  const [adMounted, setAdMounted] = React.useState(false);
-  const [adVisible, setAdVisible] = React.useState(false);
-  // Closing the chat ad only pauses it: it is back after 30 seconds.
-  const adDismissTimerRef = React.useRef<number | null>(null);
-  React.useEffect(() => {
-    return () => {
-      if (adDismissTimerRef.current) window.clearTimeout(adDismissTimerRef.current);
-    };
-  }, []);
-  const dismissAd = React.useCallback(() => {
-    setAdVisible(false);
-    if (adDismissTimerRef.current) window.clearTimeout(adDismissTimerRef.current);
-    adDismissTimerRef.current = window.setTimeout(() => setAdVisible(true), 30_000);
-  }, []);
   // The message the reader is looking at, captured just before an older page is
   // inserted above it, so it can be put back on the same pixel afterwards.
   const pendingAnchorRef = React.useRef<{ node: HTMLElement | null; offset: number; height: number } | null>(null);
@@ -273,21 +251,6 @@ export function LiveMessageBoard({
 
   const closeGifPicker = React.useCallback(() => setShowGifPicker(false), []);
   const closeEmojiPicker = React.useCallback(() => setShowEmojiPicker(false), []);
-
-  React.useEffect(() => {
-    let timer = 0;
-    function hideAd() {
-      setAdVisible(false);
-      timer = window.setTimeout(showAd, AD_HIDDEN_MS);
-    }
-    function showAd() {
-      setAdMounted(true);
-      setAdVisible(true);
-      timer = window.setTimeout(hideAd, AD_VISIBLE_MS);
-    }
-    timer = window.setTimeout(showAd, AD_FIRST_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   // The preview belongs to the current selection; replacing or clearing it
   // releases the object URL instead of leaving it alive for the whole visit.
@@ -825,29 +788,8 @@ export function LiveMessageBoard({
         </div>
       )}
 
-      {adMounted && (
-        <div
-          aria-label="Sponsored"
-          className={`shrink-0 border-t border-white/[0.04] px-3 py-1.5 ${adVisible ? "" : "hidden"}`}
-        >
-          <div className="flex items-center gap-2">
-            <span className="shrink-0 text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-400">
-              Ad
-            </span>
-            <span aria-hidden="true" className="h-px flex-1 bg-white/[0.06]" />
-            <button
-              type="button"
-              onClick={dismissAd}
-              aria-label="Close ad"
-              title="Close ad (comes back in 30s)"
-              className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/10 hover:text-zinc-200"
-            >
-              <X aria-hidden="true" className="h-3 w-3" />
-            </button>
-          </div>
-          <AdRow slots={CHAT_AD_SLOTS} className="mt-1" />
-        </div>
-      )}
+      {/* The direct link ad: a text link, with no creative of its own. */}
+      <SponsoredLink className="shrink-0 border-t border-white/[0.04] px-3 py-1.5" />
 
       {/* The pending attachment and the composer share one anchored block, so
           the GIF picker drops up above all of it. */}
