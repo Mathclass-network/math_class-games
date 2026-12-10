@@ -38,11 +38,14 @@ export const HFMANOR_GAMES: GameItem[] = [
   },
   // The mirror's folder is named "1v1lol-unblocked", so this site asks for the
   // short name and the Worker maps it back (see MATHPAPERS_ALIASES). A school
-  // filter cannot block the game on a word the address no longer has.
+  // filter cannot block the game on a word the address no longer has. The
+  // frame also uses the game Worker's own address, not the mirror that serves
+  // this page: a filter can block a mirror host such as poly2 entirely, and a
+  // same-origin path would carry that host into the frame.
   {
     id: "hf-1v1lol",
     name: "1v1lol",
-    url: "/api/mp/1v1lol/1v1-lol-3.html",
+    url: "https://polytrack.sawyerbobk563.workers.dev/api/mp/1v1lol/1v1-lol-3.html",
     description: "A free browser arcade game that loads right here — no download needed.",
     tags: ["Arcade"],
   },

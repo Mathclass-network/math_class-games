@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.45";
+export const SITE_VERSION = "1.7.46";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.46",
+    date: "December 2026",
+    title: "1v1lol keeps its own game address in the frame",
+    changes: [
+      "1v1lol now loads from the game Worker's own address. When this site runs on a mirror host that a school filter blocks, the game frame no longer uses that blocked host.",
+      "The game, its scripts and its build files all come from that address, so the game still starts in one click.",
+    ],
+  },
   {
     version: "1.7.45",
     date: "December 2026",
