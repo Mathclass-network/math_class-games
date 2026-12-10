@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.32";
+export const SITE_VERSION = "1.7.33";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,19 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.33",
+    date: "December 2026",
+    title: "Go ad free, one menu for the network sites, and a Yohoho cover",
+    changes: [
+      "A Go ad free button now sits in the header. Click two ads and you get 1 hour with no ads, no game launch ad, no Continue popup and no resume popup.",
+      "The hour is saved in this browser, so a reload does not start it again.",
+      "The Go ad free popup also lists a $1 plan. It is greyed out until card payments open.",
+      "The Panic button and the notifications bell are gone from the header, and the Panic tab is gone from Settings.",
+      "The other math_class sites now sit in one menu in the header. Settings moved into the same bar.",
+      "YoHoHo.io now shows a cover on its game card.",
+    ],
+  },
   {
     version: "1.7.32",
     date: "December 2026",

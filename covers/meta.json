@@ -7685,6 +7685,12 @@
 "height": 512,
 "srcset": "/covers/hf-xx142-b2exe-128.webp 128w, /covers/hf-xx142-b2exe-256.webp 256w, /covers/hf-xx142-b2exe.webp 508w"
 },
+"game-yohoho": {
+"src": "/covers/game-yohoho.webp",
+"width": 512,
+"height": 512,
+"srcset": "/covers/game-yohoho-128.webp 128w, /covers/game-yohoho-256.webp 256w, /covers/game-yohoho.webp 512w"
+},
 "hf-yohoho": {
 "src": "/covers/hf-yohoho.webp",
 "width": 512,

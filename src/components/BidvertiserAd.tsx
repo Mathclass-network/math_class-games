@@ -1,6 +1,7 @@
 import * as React from "react";
 import { loadBidvertiserFeed } from "@/lib/bidvertiserFeed";
 import { bidvertiserOwnerId } from "@/lib/adAccounts";
+import { useAdFreeActive } from "@/lib/adFree";
 
 // Bidvertiser widget tag. The account depends on the domain (see
 // src/lib/adAccounts.ts), and the tag rewrites the id of the element it finds,
@@ -49,6 +50,9 @@ export function AdRow({
   className?: string;
   imageWidth?: number;
 }) {
+  // A row is three ads; with the reward on there is no row to reserve space for.
+  const adFree = useAdFreeActive();
+  if (adFree) return null;
   return (
     <div className={`grid grid-cols-3 gap-2 ${className}`}>
       {slots.map((slot, index) => (
@@ -133,6 +137,9 @@ export function BidvertiserAd({
   // Creative width for narrow slots; the default suits a roomy card.
   imageWidth?: number;
 }) {
+  // Every placement hides itself for the paid hour, so a new slot added later
+  // cannot forget the reward.
+  const adFree = useAdFreeActive();
   const hostRef = React.useRef<HTMLDivElement>(null);
   const loadedAttemptRef = React.useRef<Attempt | null>(null);
   const [attempt, setAttempt] = React.useState<Attempt>("direct");
@@ -147,6 +154,11 @@ export function BidvertiserAd({
   });
 
   React.useEffect(() => {
+    // The reward hides every slot; the next free hour starts from a clean load.
+    if (adFree) {
+      loadedAttemptRef.current = null;
+      return;
+    }
     const host = hostRef.current;
     // One loader per attempt per slot: a re-render must not stack a second ad.
     if (!host || loadedAttemptRef.current === attempt) return;
@@ -216,13 +228,14 @@ export function BidvertiserAd({
       settle();
       script.remove();
     };
-  }, [widgetId, attempt, ownerId, rows, cols, imageWidth]);
+  }, [widgetId, attempt, ownerId, rows, cols, imageWidth, adFree]);
 
   // Watch the widget's host: if the network answers, its ad wins and the
   // stand-in is dropped. If nothing arrives, the slot still shows something.
   // This only runs behind the proxy attempt; the direct attempt has its own
   // deadline above.
   React.useEffect(() => {
+    if (adFree) return;
     const host = hostRef.current;
     if (!host || attempt !== "proxy") return;
 
@@ -268,7 +281,7 @@ export function BidvertiserAd({
       stopTimer();
       observer.disconnect();
     };
-  }, [slot, attempt, feedMax, feedIndex]);
+  }, [slot, attempt, feedMax, feedIndex, adFree]);
 
   React.useEffect(() => {
     return () => {
@@ -281,6 +294,9 @@ export function BidvertiserAd({
     if (reopenTimerRef.current) window.clearTimeout(reopenTimerRef.current);
     reopenTimerRef.current = window.setTimeout(() => setClosed(false), reappearMs);
   };
+
+  // With the reward running there is no ad to load and no invite to click one.
+  if (adFree) return null;
 
   // The host stays mounted while hidden, so the widget does not have to reload
   // (and count as a second impression) when the ad comes back.

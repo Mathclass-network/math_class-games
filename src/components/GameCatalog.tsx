@@ -22,9 +22,8 @@ import { GameCoverArt } from "./GameCoverArt";
 import { AdRow, BidvertiserAd } from "./BidvertiserAd";
 import { GameLaunchAd } from "./GameLaunchAd";
 import { openSponsorOfferInBackground } from "@/lib/sponsorAd";
-import { PanicButton } from "./PanicButton";
+import { isAdFreeActive, useAdFreeActive } from "@/lib/adFree";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
-import { CONTINUE_GAME_EVENT } from "./NotificationsButton";
 import { useDialogFocus } from "@/lib/dialogFocus";
 import { loadCatalog } from "@/lib/catalog";
 import { isProxiedFreetogameUrl, proxiedFreetogameUrl } from "@/lib/freetogame";
@@ -1259,6 +1258,9 @@ function VerifiedBadge() {
 
 /** The larger native unit; it sits inside the game grid on the home view. */
 function CatalogNativeAd({ hidden }: { hidden: boolean }) {
+  // The Go ad free hour removes the whole card, not just the ad inside it.
+  const adFree = useAdFreeActive();
+  if (adFree) return null;
   return (
     <div
       aria-label="Advertisement"
@@ -1338,7 +1340,7 @@ const GameCard = React.memo(function GameCard({
   placement?: "rail" | "grid";
 }) {
   // Every playable game opens in the hub's launcher, whatever host serves it,
-  // so the player always keeps the launcher's header (back, favourites, panic).
+  // so the player always keeps the launcher's header (back, favourites, reload).
   const opensInHub = !game.disabled;
   const category = gameCategory(game);
   const CategoryIcon = CATEGORY_ICONS[category] ?? Gamepad2;
@@ -1578,6 +1580,8 @@ export function GameCatalog({
   const [feedbackPrompt, setFeedbackPrompt] = React.useState(false);
   // Closing the sponsor slot only pauses it; it comes back after 30 seconds.
   const [adSpotHidden, setAdSpotHidden] = React.useState(false);
+  // The Go ad free hour removes the ad strip and its label entirely.
+  const adFree = useAdFreeActive();
   const adSpotTimerRef = React.useRef<number | null>(null);
   React.useEffect(() => {
     return () => {
@@ -1599,8 +1603,13 @@ export function GameCatalog({
 
   const scheduleResumePopup = React.useCallback(() => {
     clearResumeTimer();
+    // The Go ad free hour turns the in-game resume popup off too.
+    if (isAdFreeActive()) return;
     const delay = (5 + Math.random() * 5) * 60 * 1000;
-    resumeTimerRef.current = window.setTimeout(() => setResumePopupOpen(true), delay);
+    resumeTimerRef.current = window.setTimeout(() => {
+      if (isAdFreeActive()) return;
+      setResumePopupOpen(true);
+    }, delay);
   }, [clearResumeTimer]);
   const launcherPanelRef = React.useRef<HTMLDivElement>(null);
   const launcherBackRef = React.useRef<HTMLButtonElement>(null);
@@ -2035,6 +2044,12 @@ export function GameCatalog({
     }
     event?.preventDefault();
     rememberCatalogScroll();
+    // An ad-free hour skips the launch popup and opens the game straight away.
+    if (isAdFreeActive()) {
+      handleGameClick(game);
+      openLauncher(game);
+      return true;
+    }
     pendingLaunchRef.current = game;
     setPendingLaunch(game);
     return true;
@@ -2063,25 +2078,6 @@ export function GameCatalog({
     const playRandomGame = () => launchRandomGameRef.current();
     window.addEventListener(RANDOM_GAME_EVENT, playRandomGame);
     return () => window.removeEventListener(RANDOM_GAME_EVENT, playRandomGame);
-  }, []);
-
-  // The notifications bell asks for a specific game to continue, which launches
-  // through the same path as a card so the play session and launch are counted.
-  const launchGameByIdRef = React.useRef<(id: string) => void>(() => {});
-  launchGameByIdRef.current = (id: string) => {
-    const game = games.find(
-      (entry) => entry.id === id && !entry.disabled && !hiddenGames[entry.id]
-    );
-    if (!game) return;
-    launchGame(game);
-  };
-  React.useEffect(() => {
-    const playGameById = (event: Event) => {
-      const id = (event as CustomEvent<{ id?: string }>).detail?.id;
-      if (id) launchGameByIdRef.current(id);
-    };
-    window.addEventListener(CONTINUE_GAME_EVENT, playGameById);
-    return () => window.removeEventListener(CONTINUE_GAME_EVENT, playGameById);
   }, []);
 
   // The in-page launcher stays open while the game runs; Escape or the return
@@ -2852,7 +2848,7 @@ export function GameCatalog({
               background: "rgba(255, 255, 255, 0.015)",
               boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.03)",
             }}
-            className={`flex-col gap-1.5 px-2.5 py-2 ${adSpotHidden ? "hidden" : "flex"}`}
+            className={`flex-col gap-1.5 px-2.5 py-2 ${adSpotHidden || adFree ? "hidden" : "flex"}`}
           >
             <div className="flex items-center gap-2">
               <span className="shrink-0 text-[11px] font-medium text-zinc-400">Ad</span>
@@ -3141,7 +3137,6 @@ export function GameCatalog({
                 >
                   <RotateCcw aria-hidden="true" className="h-4 w-4" />
                 </button>
-                <PanicButton />
                 <a
                   href={launcherGame.url}
                   target="_blank"
