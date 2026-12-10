@@ -32,7 +32,13 @@ const GAME_ORIGINS = {
 const EXTERNAL_GAME_ALIASES = {
   ogc: { d: "/games/2025/unity4/dublix" },
 };
-const MATHPAPERS_ALIASES = { vx: "vex5" };
+const MATHPAPERS_ALIASES = {
+  vx: "vex5",
+  // The mirror folder is "1v1lol-unblocked". A school filter can block the
+  // game on that word, so this site asks for "1v1lol" and the Worker maps the
+  // short name back to the mirror's own folder.
+  "1v1lol": "1v1lol-unblocked",
+};
 
 // BidVertiser verifies a site by looking for its own code on the homepage, and
 // it gets it wrong when another account's code comes first. Each domain is its
@@ -207,10 +213,15 @@ async function proxyMathpapers(request, pathname) {
   // every file on the mirror, which is the prefix every deployment forwards
   // here. Only the small entry document is buffered; the Unity build streams.
   if (request.method === "GET" && upstream.ok && contentType.startsWith("text/html")) {
-    const html = (await upstream.text()).replace(
-      /(\b(?:src|href|action|poster)=["'])\/(?!\/|api\/)/gi,
-      "$1/api/mp/",
-    );
+    // 1v1lol's page names its mirror folder in every script and style it loads.
+    // Upstream keeps that name; the page this site hands the browser uses the
+    // short alias, so neither the page nor its files show the blocked word.
+    const html = (await upstream.text())
+      .replace(/\/1v1lol-unblocked\//g, "/api/mp/1v1lol/")
+      .replace(
+        /(\b(?:src|href|action|poster)=["'])\/(?!\/|api\/)/gi,
+        "$1/api/mp/",
+      );
     const headers = new Headers(upstream.headers);
     headers.delete("content-length");
     headers.delete("content-encoding");

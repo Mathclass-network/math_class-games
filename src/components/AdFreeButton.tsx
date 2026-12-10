@@ -11,7 +11,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  AD_FREE_DAILY_LIMIT,
   AD_FREE_HOUR_MS,
+  adFreeHoursLeftToday,
   endAdFreeHour,
   formatAdFreeLeft,
   remainingAdFreeMs,
@@ -22,7 +24,8 @@ import { SPONSOR_OFFER_URL } from "@/lib/sponsorAd";
 import { useDialogFocus } from "@/lib/dialogFocus";
 
 // Two free ways to go ad free live in one popup: open two sponsor offers for
-// one hour, or send $1 on PayPal for a permanent account. A 5 second wait
+// one hour, or send $1 on PayPal for a permanent account. A browser may claim
+// three hours a day, and the count starts again at midnight. A 5 second wait
 // between the two sponsor clicks stops a double tap from claiming the hour.
 const ADS_NEEDED = 2;
 const CLICK_COOLDOWN_MS = 5_000;
@@ -121,7 +124,12 @@ export function AdFreeButton() {
 
   React.useEffect(() => {
     if (clickedCount < ADS_NEEDED) return;
-    startAdFreeHour();
+    // The claim is refused once today's three hours are used; put the slots
+    // back so the popup never looks stuck.
+    if (startAdFreeHour() === null) {
+      setClickedSlots([]);
+      setCooldownUntil(0);
+    }
   }, [clickedCount]);
 
   // If the hour ends while this popup is open, the two clicked slots must come
@@ -151,6 +159,10 @@ export function AdFreeButton() {
 
   // Read the reward with the ticker's clock so the header countdown moves.
   const leftMs = remainingAdFreeMs(now);
+  // The daily allowance is read on the same beat, so the free card flips to
+  // its midnight message without a reload.
+  const hoursLeft = adFreeHoursLeftToday(new Date(now));
+  const freeHoursUsed = hoursLeft <= 0;
 
   return (
     <>
@@ -159,7 +171,11 @@ export function AdFreeButton() {
         size="sm"
         onClick={open}
         title={
-          active ? `Ad free for ${formatAdFreeLeft(leftMs)} more` : "Go ad free for $1 or 1 hour free"
+          active
+            ? `Ad free for ${formatAdFreeLeft(leftMs)} more`
+            : freeHoursUsed
+              ? "Today's free hours are used. Go ad free for $1."
+              : "Go ad free for $1 or 1 hour free"
         }
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -201,7 +217,8 @@ export function AdFreeButton() {
                     Go ad free
                   </h2>
                   <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">
-                    Get 1 hour free, or send $1 for ad free forever.
+                    Get up to {AD_FREE_DAILY_LIMIT} free hours a day, or send $1 for ad free
+                    forever.
                   </p>
                 </div>
                 <button
@@ -251,28 +268,40 @@ export function AdFreeButton() {
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-medium text-zinc-100">Open 2 ads for 1 hour</h3>
                     <span className="ml-auto font-mono text-[11px] tabular-nums text-zinc-500">
-                      {clickedCount} of {ADS_NEEDED}
+                      {hoursLeft} of {AD_FREE_DAILY_LIMIT} left today
                     </span>
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
                     Free. Both open asianfilm.org in a new tab. Wait 5 seconds between clicks.
                   </p>
-                  <p role="status" aria-live="polite" className="sr-only">
-                    {clickedCount === 1 && cooldownLeft === 0
-                      ? "The second ad is ready to open."
-                      : ""}
-                  </p>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {Array.from({ length: ADS_NEEDED }, (_, index) => (
-                      <SponsorOfferCard
-                        key={index}
-                        index={index}
-                        clicked={clickedSlots.includes(index)}
-                        cooldownLeft={cooldownLeft}
-                        onOpen={() => openOffer(index)}
-                      />
-                    ))}
-                  </div>
+                  {freeHoursUsed ? (
+                    <p
+                      role="status"
+                      className="mt-3 rounded-lg border border-white/[0.08] bg-black/20 p-3 text-[11px] leading-relaxed text-zinc-400"
+                    >
+                      You have used all {AD_FREE_DAILY_LIMIT} free hours today. The free hours
+                      start again at midnight.
+                    </p>
+                  ) : (
+                    <>
+                      <p role="status" aria-live="polite" className="sr-only">
+                        {clickedCount === 1 && cooldownLeft === 0
+                          ? "The second ad is ready to open."
+                          : ""}
+                      </p>
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {Array.from({ length: ADS_NEEDED }, (_, index) => (
+                          <SponsorOfferCard
+                            key={index}
+                            index={index}
+                            clicked={clickedSlots.includes(index)}
+                            cooldownLeft={cooldownLeft}
+                            onOpen={() => openOffer(index)}
+                          />
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
 
@@ -309,7 +338,8 @@ export function AdFreeButton() {
               </div>
 
               <p className="mt-3 text-center text-[10px] leading-relaxed text-zinc-500">
-                The free hour is saved in this browser. PayPal sends your link after the payment.
+                The free hours are saved in this browser and start again at midnight. PayPal sends
+                your link after the payment.
               </p>
             </div>
           </div>,

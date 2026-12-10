@@ -36,10 +36,13 @@ export const HFMANOR_GAMES: GameItem[] = [
     description: "A free browser arcade game that loads right here — no download needed.",
     tags: ["Arcade"],
   },
+  // The mirror's folder is named "1v1lol-unblocked", so this site asks for the
+  // short name and the Worker maps it back (see MATHPAPERS_ALIASES). A school
+  // filter cannot block the game on a word the address no longer has.
   {
     id: "hf-1v1lol",
     name: "1v1lol",
-    url: "/api/mp/1v1lol-unblocked/1v1-lol-3.html",
+    url: "/api/mp/1v1lol/1v1-lol-3.html",
     description: "A free browser arcade game that loads right here — no download needed.",
     tags: ["Arcade"],
   },
