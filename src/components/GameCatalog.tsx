@@ -20,7 +20,7 @@ import { loadGameCardLayout, onGameCardLayoutChange, type GameCardLayout } from 
 import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { GameCoverArt } from "./GameCoverArt";
 import { SponsoredLink } from "./SponsoredLink";
-import { consumeSponsorOfferClick, showSponsorAd } from "@/lib/sponsorAd";
+import { consumeSponsorOfferClick, showGameClickAd, showResumeAd } from "@/lib/sponsorAd";
 import { isAdFreeActive, useAdFreeActive } from "@/lib/adFree";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
 import { useDialogFocus } from "@/lib/dialogFocus";
@@ -2203,7 +2203,7 @@ export function GameCatalog({
   }, [launcherGame, launcherLoaded, scheduleResumePopup]);
 
   const resumeToGame = React.useCallback(() => {
-    showSponsorAd();
+    showResumeAd();
     setResumePopupOpen(false);
     if (launcherGame && launcherLoaded) scheduleResumePopup();
   }, [launcherGame, launcherLoaded, scheduleResumePopup]);
@@ -2259,7 +2259,7 @@ export function GameCatalog({
 
   // Every card click, shuffle and notification launch goes through here. A
   // playable game opens in the launcher at once. Every second launch also runs
-  // the sponsor ad code, and that code opens the network's ad.
+  // the game click ad code, and that code opens the network's ad.
   const launchGame = (game: GameItem, event?: React.MouseEvent) => {
     // A playable game always opens in the launcher, so the anchor never gets
     // the chance to open a tab. Disabled cards keep their plain link.
@@ -2271,7 +2271,7 @@ export function GameCatalog({
     event?.preventDefault();
     rememberCatalogScroll();
     // The ad-free hour also keeps the sponsor ad closed.
-    if (!isAdFreeActive() && consumeSponsorOfferClick()) showSponsorAd();
+    if (!isAdFreeActive() && consumeSponsorOfferClick()) showGameClickAd();
     handleGameClick(game);
     openLauncher(game);
     return true;

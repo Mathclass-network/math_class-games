@@ -1,8 +1,8 @@
-import { AD_CODE_ONE, showAdCode } from "@/lib/adScripts";
+import { AD_CODE_GAME_CLICK, AD_CODE_RESUME, showAdCode } from "@/lib/adScripts";
 
-// The sponsor's direct link. Only the text link in the hub still uses it; the
-// ad slots run the sponsor ad code instead (see src/lib/adScripts.ts), and that
-// code opens the network's own ad.
+// The sponsor's direct link. The Go ad free popup still uses it for its two
+// offer cards; the popunder ad codes run only on the resume click and on every
+// second game click (see src/lib/adScripts.ts).
 export const SPONSOR_OFFER_URL = "https://asiafilm.org/4/a4cde414575965d242593c10e8c5b999";
 
 const SPONSOR_OFFER_EVERY = 2;
@@ -12,7 +12,7 @@ const SPONSOR_CLICK_KEY = "polytrack_sponsor_continue_clicks";
 // clicks for the current page.
 let memoryClicks = 0;
 
-/** Counts one Continue click and says whether this one shows the ad. */
+/** Counts one game click and says whether this one runs the ad code. */
 export function consumeSponsorOfferClick(): boolean {
   let clicks = memoryClicks + 1;
   try {
@@ -26,11 +26,12 @@ export function consumeSponsorOfferClick(): boolean {
   return clicks % SPONSOR_OFFER_EVERY === 0;
 }
 
-/**
- * Runs the sponsor ad code for the resume popup and for every second game
- * launch. Call it straight from the click handler, so the browser lets the
- * network open its ad.
- */
-export function showSponsorAd(): void {
-  showAdCode(AD_CODE_ONE);
+/** Runs the resume popup's ad code. Call it straight from the click handler. */
+export function showResumeAd(): void {
+  showAdCode(AD_CODE_RESUME);
+}
+
+/** Runs the every second game click ad code. Call it from the click handler. */
+export function showGameClickAd(): void {
+  showAdCode(AD_CODE_GAME_CLICK);
 }

@@ -1,21 +1,19 @@
 // The sponsor ad codes. Each code is a script tag: the browser runs it and the
-// network opens its own ad. An ad slot loads the code inside its click
-// handler, so the browser lets the network open the ad in a new tab. No link
-// is opened by this page.
+// network opens its own popunder. Only two places on this site run a code: the
+// in-game resume popup and every second game click. Nothing else opens an ad.
 export interface AdCode {
   src: string;
   host: string;
 }
 
-// This code runs on the in-game resume popup, on every second game launch, and
-// in the first card of the Go ad free popup.
-export const AD_CODE_ONE: AdCode = {
+// Runs when the visitor presses "Resume to game" in the in-game popup.
+export const AD_CODE_RESUME: AdCode = {
   src: "https://abscloud.org/1/5e20f782466f1f014326afca39c2bb8c",
   host: "abscloud.org",
 };
 
-// This code fills the second card of the Go ad free popup.
-export const AD_CODE_TWO: AdCode = {
+// Runs on every second game click that opens the game frame.
+export const AD_CODE_GAME_CLICK: AdCode = {
   src: "https://bauval.org/14/95ce4385853182000bb3e6e0e37d17e6",
   host: "bauval.org",
 };
