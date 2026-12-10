@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.37";
+export const SITE_VERSION = "1.7.38";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.38",
+    date: "December 2026",
+    title: "All five Bro games play in the hub",
+    changes: [
+      "Soccer Bros and Wrestle Bros join the hub, so all five Bro games are on this site.",
+      "Every Bro games card now opens the game in the hub launcher instead of the game's own site.",
+      "The cards keep their own art and say Play in the hub.",
+    ],
+  },
   {
     version: "1.7.37",
     date: "December 2026",
