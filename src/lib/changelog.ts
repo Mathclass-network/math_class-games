@@ -14,11 +14,12 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "1.7.48",
     date: "December 2026",
-    title: "The form pays one hour once, and YT unblocked joins the site menu",
+    title: "OpenFront joins Some Popular Games, and the free-hour form works once",
     changes: [
-      "The short form now gives 1 hour ad free once per visitor. The old version let the same visitor send the form again and again for more hours. The site remembers on your own device, so the offer says you have already had your hour.",
-      "An hour from the day's three hours can still come from the sponsor links, and the form hour still counts toward the same three.",
-      "Unblocked sites in the top menu now lists YT unblocked as a greyed-out option. It has no link yet and opens soon.",
+      "OpenFront now sits in Some Popular Games.",
+      "Fixed stray merge text that showed at the top of the page.",
+      "The ad free form now locks after you send it once. It says you can't fill it out anymore instead of giving another free hour.",
+      "In the Unblocked sites menu, YT unblocked now shows as a greyed-out option with no link, so you know it is coming.",
     ],
   },
   {

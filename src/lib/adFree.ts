@@ -5,16 +5,38 @@ import * as React from "react";
 // timestamp so the hour keeps running through a reload. A browser may claim
 // three hours a day. The claim count lives in localStorage under the local
 // calendar day, so a new day starts with three fresh hours at midnight.
-//
-// The form reward is different: one form send buys one hour, and a browser may
-// send the form once, ever. The flag has no day, so filling the form again
-// does not buy a second hour and the popup can say the form is already used.
 export const AD_FREE_STORAGE_KEY = "polytrack_ad_free_until";
 export const AD_FREE_USAGE_KEY = "polytrack_ad_free_usage";
-export const AD_FREE_FORM_KEY = "polytrack_ad_free_form_used";
 export const AD_FREE_HOUR_MS = 60 * 60 * 1000;
 export const AD_FREE_DAILY_LIMIT = 3;
 export const AD_FREE_CHANGE_EVENT = "polytrack:ad-free-change";
+// The ad-free form and the feedback survey are the same Typeform, and it pays
+// out one hour once per browser. This flag is set the moment the form is sent
+// and never cleared, so the form card locks for good after the first send.
+// It reuses the survey's own key, so a visitor who already sent the survey is
+// locked out of the ad-free form too.
+export const AD_FREE_FORM_DONE_KEY = "polytrack_survey_done";
+
+/** True once this browser has sent the form. */
+export function adFreeFormUsed(): boolean {
+  try {
+    return localStorage.getItem(AD_FREE_FORM_DONE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** Locks the form for good on this browser. */
+export function markAdFreeFormUsed(): void {
+  try {
+    localStorage.setItem(AD_FREE_FORM_DONE_KEY, "true");
+  } catch {
+    // Storage can be unavailable; the event below still locks this page.
+  }
+  try {
+    window.dispatchEvent(new Event(AD_FREE_CHANGE_EVENT));
+  } catch {}
+}
 
 /** "2026-12-10" for the visitor's own time zone. */
 export function adFreeDayKey(date = new Date()): string {
@@ -103,34 +125,6 @@ export function endAdFreeHour(): void {
   } catch {}
 }
 
-/** True once this browser has had the one hour that the form gives. */
-export function adFreeFormUsed(): boolean {
-  try {
-    return localStorage.getItem(AD_FREE_FORM_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Claims the form's one hour. A second send, or a send today after the three
- * free hours are gone, gets null so the popup can explain why.
- */
-export function startAdFreeHourFromForm(): number | null {
-  if (adFreeFormUsed()) return null;
-  const until = startAdFreeHour();
-  if (until === null) return null;
-  try {
-    localStorage.setItem(AD_FREE_FORM_KEY, "true");
-  } catch {
-    // Storage can be unavailable; the hour still starts for this page.
-  }
-  try {
-    window.dispatchEvent(new Event(AD_FREE_CHANGE_EVENT));
-  } catch {}
-  return until;
-}
-
 /** "59m" for the header chip. */
 export function formatAdFreeLeft(ms: number): string {
   const minutes = Math.max(0, Math.ceil(ms / 60_000));
@@ -140,7 +134,7 @@ export function formatAdFreeLeft(ms: number): string {
 
 export function onAdFreeChange(listener: () => void): () => void {
   const onStorage = (event: StorageEvent) => {
-    if (event.key === AD_FREE_STORAGE_KEY || event.key === AD_FREE_FORM_KEY) listener();
+    if (event.key === AD_FREE_STORAGE_KEY || event.key === AD_FREE_FORM_DONE_KEY) listener();
   };
   window.addEventListener(AD_FREE_CHANGE_EVENT, listener);
   window.addEventListener("storage", onStorage);
