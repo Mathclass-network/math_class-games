@@ -12,6 +12,7 @@ import { RANDOM_GAME_EVENT } from "./components/RandomGameButton";
 import { CommandPalette, type CommandPaletteItem } from "./components/CommandPalette";
 import { SiteLock } from "./components/SiteLock";
 import { BugReportModal } from "./components/BugReportModal";
+import { FeedbackSurveyPopup } from "./components/FeedbackSurveyPopup";
 import {
   Bug,
   Car,
@@ -1013,6 +1014,8 @@ export function App() {
           <ChangelogModal isOpen={changelogOpen} onClose={() => setChangelogOpen(false)} />
         </React.Suspense>
       )}
+
+      <FeedbackSurveyPopup />
 
       <BugReportModal
         isOpen={bugModalOpen}

@@ -283,6 +283,16 @@ export default {
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
       return withCors(await proxyHub(request, pathname));
     }
+    // 1v1lol's page loads more of its own scripts after the HTML arrives, and
+    // those ask for /1v1lol-unblocked/... at the origin root. The HTML rewrite
+    // cannot see them, so send those requests to the mirror under the short
+    // alias as well; without this the game sits on a blank loader.
+    if (pathname.startsWith("/1v1lol-unblocked/")) {
+      return proxyMathpapers(
+        request,
+        `/api/mp/1v1lol${pathname.slice("/1v1lol-unblocked".length)}`,
+      );
+    }
     if (pathname.startsWith("/api/mp/")) return proxyMathpapers(request, pathname);
     if (pathname.startsWith("/api/g/")) {
       const proxied = await proxyGamePage(request, pathname);

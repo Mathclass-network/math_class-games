@@ -161,7 +161,7 @@ const QUALITY_GAME_IDS = [
   "game-super-liquid-soccer",
   "og-dublix",
   "game-ovo",
-  "hf-vex5",
+  "game-chess",
   "game-run3",
   "game-bitlife",
   "game-cookie-clicker",
