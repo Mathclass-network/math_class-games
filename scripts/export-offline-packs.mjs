@@ -35,6 +35,8 @@ const EXCLUDED_FROM_PACKS = new Set([
   "game-minecraft-1-8",
   "game-minecraft-1-8-wasm",
   "game-minecraft-1-12-2",
+  // OpenFront is ~115 MB across ~1,800 files (maps, flags, translations).
+  "game-openfront",
 ]);
 const excluded = [];
 

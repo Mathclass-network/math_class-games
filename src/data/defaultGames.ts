@@ -593,4 +593,11 @@ export const DEFAULT_GAMES: GameItem[] = [
     description: "Spin the revolver, pick your moment and fire: every bullet pushes the gun further down the range in this one-thumb physics shooter.",
     tags: ["Shooter", "Physics", "Arcade", "Skill", "Casual"]
   },
+  {
+    id: "game-openfront",
+    name: "OpenFront",
+    url: "/games/openfront/index.html",
+    description: "World conquest against AI nations: spawn anywhere on the map, grab land, build cities, ports and missile silos, and make alliances you may later break. Runs fully from this site.",
+    tags: ["Strategy", "Conquest", "io", "Singleplayer", "Map"]
+  },
 ];

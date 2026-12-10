@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.45";
+export const SITE_VERSION = "1.7.47";
 
 export interface ChangelogEntry {
   version: string;
@@ -12,16 +12,35 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "1.7.45",
+    version: "1.7.47",
     date: "December 2026",
     title: "Every Moto X3M game loads, and a survey for a free hour",
     changes: [
       "Moto X3M 2, Pool Party and Spooky Land load again. Each one now opens from a clean page on this site instead of the publisher page.",
       "Moto X3M 2 no longer stops after level 1. The finish screen asked a game service that was not on the page, and that call now gets an answer, so the next level opens.",
       "Spooky Land loads its skeleton, menu and sound files again, so its menu appears instead of a black screen.",
-      "Every game in Some Popular Games was opened and checked. 1v1lol loads again, and Vex 5 left the shelf because its publisher page is missing a file. Chess takes its place.",
+      "Every game in Some Popular Games was opened and checked. 1v1lol's own scripts load again, and Vex 5 left the shelf because its publisher page is missing a file. Chess takes its place.",
       "A short feedback survey opens by itself on your second visit, and at most once a day. Send it and you get 1 hour ad free.",
       "The survey has a clear X to close it, works on phones and iPads, and never opens again after you send it.",
+    ],
+  },
+  {
+    version: "1.7.46",
+    date: "December 2026",
+    title: "1v1lol keeps its own game address in the frame",
+    changes: [
+      "1v1lol now loads from the game Worker's own address. When this site runs on a mirror host that a school filter blocks, the game frame no longer uses that blocked host.",
+      "The game, its scripts and its build files all come from that address, so the game still starts in one click.",
+    ],
+  },
+  {
+    version: "1.7.45",
+    date: "December 2026",
+    title: "OpenFront world conquest, hosted here",
+    changes: [
+      "Added OpenFront: take over the map against AI nations, build cities, ports and silos, and form alliances.",
+      "Every file comes from this site, so the game has no outside servers, ads or trackers to get blocked.",
+      "Solo and the tutorial are included, with 13 maps: World, the continents, Britannia, Italia, Black Sea, Mars and Pangaea.",
     ],
   },
   {
