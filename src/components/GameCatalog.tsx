@@ -91,8 +91,8 @@ export const CATEGORY_FILTERS = [
 ] as const;
 
 // The home catalog is a stack of genre shelves. Each shelf is two rows thick by
-// default and scrolls sideways as one gesture; Some Popular Games asks for four
-// rows so its hand-picked cards all sit on screen.
+// default and scrolls sideways as one gesture; Some Popular Games uses the same
+// two rows, tightened, with every card mounted so it only ever scrolls sideways.
 const SHELF_GAME_LIMIT = 24;
 // A shelf reserves room for its rows before it scrolls into view, so the page
 // does not jump when a tall shelf paints.
@@ -102,6 +102,12 @@ const SHELF_INTRINSIC_SIZE = {
   4: "[contain-intrinsic-size:auto_60rem]",
 } as const;
 const SHELF_ROWS_CLASS = { 2: "grid-rows-2", 3: "grid-rows-3", 4: "grid-rows-4" } as const;
+// A tight shelf is shorter than a regular one, so its placeholder height is too.
+const SHELF_INTRINSIC_SIZE_TIGHT = {
+  2: "[contain-intrinsic-size:auto_22rem]",
+  3: "[contain-intrinsic-size:auto_33rem]",
+  4: "[contain-intrinsic-size:auto_44rem]",
+} as const;
 // Sideways scrolling into a shelf's edge appends this many cards, and the full
 // grid appends its own page as the reader nears the end of the rendered cards.
 const SHELF_LOAD_MORE_STEP = 24;
@@ -136,7 +142,6 @@ const GENRE_SHELVES = [
 // games with the same plays keep the order they have here.
 const QUALITY_GAME_IDS = [
   "game-minecraft-1-8-wasm",
-  "game-minecraft-1-8",
   "game-minecraft-1-12-2",
   "game-minecraft-beta",
   "game-openfront",
@@ -533,6 +538,20 @@ function useStartAtFront(ref: React.RefObject<HTMLDivElement | null>) {
   return React.useCallback(() => stopRef.current(), []);
 }
 
+/** Reorders a list for a grid that fills down its columns, so rows read in order. */
+function fillRows(games: GameItem[], rows: number): GameItem[] {
+  if (rows < 2 || games.length <= rows) return games;
+  const columns = Math.ceil(games.length / rows);
+  const ordered: GameItem[] = [];
+  for (let column = 0; column < columns; column += 1) {
+    for (let row = 0; row < rows; row += 1) {
+      const game = games[row * columns + column];
+      if (game) ordered.push(game);
+    }
+  }
+  return ordered;
+}
+
 /** One genre shelf: a heading, a See all link, and cards that scroll sideways. */
 function GameRail({
   id,
@@ -543,6 +562,9 @@ function GameRail({
   onSeeAll,
   renderGame,
   rows = 2,
+  tight = false,
+  showAll = false,
+  rowMajor = false,
 }: {
   id: string;
   title: string;
@@ -551,6 +573,12 @@ function GameRail({
   games: GameItem[];
   /** Rows shown before the shelf is scrolled sideways. */
   rows?: 2 | 3 | 4;
+  /** Close the gap between rows, for a shelf that should read as a tight band. */
+  tight?: boolean;
+  /** Mount every card at once instead of loading more at the rail's far edge. */
+  showAll?: boolean;
+  /** Read the list across each row, not down each column. */
+  rowMajor?: boolean;
   onSeeAll: () => void;
   renderGame: (game: GameItem) => React.ReactNode;
 }) {
@@ -560,7 +588,10 @@ function GameRail({
   // A shelf starts with one screenful of cards; reaching its far edge appends
   // another batch to the same row without leaving the home page.
   const [visible, setVisible] = React.useState(SHELF_GAME_LIMIT);
-  const visibleGames = games.slice(0, visible);
+  const visibleGames = showAll ? games : games.slice(0, visible);
+  // The grid fills its columns first, so a two-row shelf would put the second
+  // game under the first. Reorder the list so each row still reads in order.
+  const orderedGames = rowMajor ? fillRows(visibleGames, rows) : visibleGames;
 
   const updateEdges = React.useCallback(() => {
     const element = scrollerRef.current;
@@ -575,6 +606,7 @@ function GameRail({
   // events, and each must not stack another batch on the same gesture.
   const edgeLoadArmedRef = React.useRef(true);
   const loadMoreFromEdge = React.useCallback(() => {
+    if (showAll) return;
     const element = scrollerRef.current;
     if (!element || element.scrollLeft <= SHELF_EDGE_SLACK_PX) return;
     const atEdge =
@@ -586,7 +618,7 @@ function GameRail({
     if (!edgeLoadArmedRef.current) return;
     edgeLoadArmedRef.current = false;
     setVisible((count) => (count < games.length ? count + SHELF_LOAD_MORE_STEP : count));
-  }, [games.length]);
+  }, [games.length, showAll]);
 
   const handleScroll = React.useCallback(() => {
     updateEdges();
@@ -625,7 +657,7 @@ function GameRail({
   return (
     <section
       aria-labelledby={headingId}
-      className={`flex flex-col gap-3 [content-visibility:auto] ${SHELF_INTRINSIC_SIZE[rows]}`}
+      className={`flex flex-col ${tight ? "gap-2" : "gap-3"} [content-visibility:auto] ${tight ? SHELF_INTRINSIC_SIZE_TIGHT[rows] : SHELF_INTRINSIC_SIZE[rows]}`}
     >
       <div className="flex items-center gap-2">
         <h3
@@ -657,9 +689,9 @@ function GameRail({
           aria-label={`${title} games`}
           tabIndex={0}
           onScroll={handleScroll}
-          className={`-mx-1 grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto px-1 pb-2 [grid-auto-columns:8.5rem] [scrollbar-width:none] [-ms-overflow-style:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:[grid-auto-columns:11.5rem] lg:[grid-auto-columns:13rem] xl:[grid-auto-columns:13.5rem] [&::-webkit-scrollbar]:hidden ${SHELF_ROWS_CLASS[rows]}`}
+          className={`-mx-1 grid snap-x snap-mandatory grid-flow-col gap-x-3 overflow-x-auto px-1 [grid-auto-columns:8.5rem] [scrollbar-width:none] [-ms-overflow-style:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:[grid-auto-columns:11.5rem] lg:[grid-auto-columns:13rem] xl:[grid-auto-columns:13.5rem] [&::-webkit-scrollbar]:hidden ${SHELF_ROWS_CLASS[rows]} ${tight ? "gap-y-2 pb-1" : "gap-y-3 pb-2"}`}
         >
-          {visibleGames.map((game) => (
+          {orderedGames.map((game) => (
             <div key={game.id} className="w-full min-w-0 snap-start">
               {renderGame(game)}
             </div>
@@ -1717,11 +1749,21 @@ const GameCard = React.memo(function GameCard({
             </span>
           </span>
         )}
+
+        {/* The play count belongs on the art, like a play tally on a shelf
+            tag, so the row under the title stays one line high. */}
+        {plays > 0 && (
+          <span
+            className="pointer-events-none absolute bottom-2 left-2 z-20 inline-flex items-center gap-1 rounded-full bg-black/65 px-1.5 py-[3px] text-[10px] font-medium leading-none tabular-nums text-white backdrop-blur-sm"
+            title={`${plays.toLocaleString()} plays`}
+          >
+            <Play aria-hidden="true" className="h-2.5 w-2.5 fill-current" />
+            {formatPlays(plays)} plays
+          </span>
+        )}
       </div>
 
-      {/* A game with no plays keeps its card quiet: the plays line is left out
-          and the title takes the bottom padding instead. */}
-      <div className={`flex min-w-0 items-center gap-2 px-3 pt-2.5 ${plays > 0 || game.disabled ? "" : "pb-2.5"}`}>
+      <div className="flex min-w-0 items-center gap-2 px-3 py-2">
         <h4
           className="min-w-0 flex-1 truncate text-[14px] font-semibold leading-5 text-zinc-100"
           title={game.name}
@@ -1752,20 +1794,6 @@ const GameCard = React.memo(function GameCard({
         )}
       </div>
 
-      {(game.disabled || plays > 0) && (
-        <div className="flex min-w-0 items-center gap-1.5 px-3 pb-2.5 pt-1 text-[12px] leading-4 text-zinc-500">
-          <CategoryIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-          <span className="sr-only">{CATEGORY_NAMES[category]}</span>
-          {game.disabled ? (
-            <span className="truncate">Coming soon</span>
-          ) : (
-            <span className="truncate tabular-nums" title={`${plays.toLocaleString()} plays`}>
-              {formatPlays(plays)} plays
-            </span>
-          )}
-        </div>
-      )}
-
       {!game.disabled && (
         <a
           href={game.url}
@@ -1773,7 +1801,7 @@ const GameCard = React.memo(function GameCard({
           rel="noopener noreferrer"
           onClick={(event) => onPlay(game, event)}
           title={game.name}
-          aria-label={`Open ${game.name} ${opensInHub ? "in the hub" : "in a new tab"}`}
+          aria-label={`Open ${game.name}, ${CATEGORY_NAMES[category]}, ${opensInHub ? "in the hub" : "in a new tab"}`}
           className="game-card-link absolute inset-0 z-[15] rounded-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
         />
       )}
@@ -2486,11 +2514,6 @@ export function GameCatalog({
     () => sortGames(playableGames),
     [playableGames, sortGames]
   );
-  const comingSoonGames = React.useMemo(
-    () => sortGames(filteredGames.filter((game) => game.disabled)),
-    [filteredGames, sortGames]
-  );
-
   const clearSearch = React.useCallback(() => {
     onSearchQueryChange("");
     document.getElementById("game-search")?.focus();
@@ -2971,7 +2994,10 @@ export function GameCatalog({
               icon={CATEGORY_ICONS.quality}
               total={qualityGames.length}
               games={qualityGames}
-              rows={4}
+              rows={2}
+              tight
+              showAll
+              rowMajor
               onSeeAll={() => seeAllCategory("quality")}
               renderGame={(game) => renderGameCard(game, "rail")}
             />
@@ -3067,23 +3093,6 @@ export function GameCatalog({
               {sortedPlayableGames.length > allGamesLimit && (
                 <div ref={allGamesSentinelRef} aria-hidden="true" className="h-px w-full" />
               )}
-            </section>
-          )}
-
-          {comingSoonGames.length > 0 && (
-            <section aria-labelledby="catalog-soon-heading" className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <h3 id="catalog-soon-heading" className="text-xs font-semibold text-zinc-200">
-                  Coming soon
-                </h3>
-                <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
-                <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
-                  {comingSoonGames.length}
-                </span>
-              </div>
-              <div className={cardLayout === "mosaic" ? MOSAIC_GRID_CLASS : CLASSIC_GRID_CLASS}>
-              {comingSoonGames.map((game) => renderGameCard(game))}
-              </div>
             </section>
           )}
 
