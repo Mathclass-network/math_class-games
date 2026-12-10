@@ -2,10 +2,48 @@ import * as React from "react";
 
 // The "Go ad free" reward: two sponsor clicks buy one hour without the
 // sponsored link and without the in-game resume popup. The reward is a
-// timestamp so the hour keeps running through a reload.
+// timestamp so the hour keeps running through a reload. A browser may claim
+// three hours a day. The claim count lives in localStorage under the local
+// calendar day, so a new day starts with three fresh hours at midnight.
 export const AD_FREE_STORAGE_KEY = "polytrack_ad_free_until";
+export const AD_FREE_USAGE_KEY = "polytrack_ad_free_usage";
 export const AD_FREE_HOUR_MS = 60 * 60 * 1000;
+export const AD_FREE_DAILY_LIMIT = 3;
 export const AD_FREE_CHANGE_EVENT = "polytrack:ad-free-change";
+
+/** "2026-12-10" for the visitor's own time zone. */
+export function adFreeDayKey(date = new Date()): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * Hours claimed today. A value saved on an earlier day counts as zero, and the
+ * stale value is dropped, so the reset needs no timer: the first read after
+ * midnight already sees a fresh allowance.
+ */
+export function adFreeHoursUsedToday(date = new Date()): number {
+  const day = adFreeDayKey(date);
+  try {
+    const raw = localStorage.getItem(AD_FREE_USAGE_KEY);
+    if (!raw) return 0;
+    const saved = JSON.parse(raw) as { day?: unknown; hours?: unknown } | null;
+    if (!saved || saved.day !== day) {
+      localStorage.removeItem(AD_FREE_USAGE_KEY);
+      return 0;
+    }
+    const hours = Number(saved.hours);
+    if (!Number.isFinite(hours) || hours <= 0) return 0;
+    return Math.min(AD_FREE_DAILY_LIMIT, Math.floor(hours));
+  } catch {
+    return 0;
+  }
+}
+
+export function adFreeHoursLeftToday(date = new Date()): number {
+  return Math.max(0, AD_FREE_DAILY_LIMIT - adFreeHoursUsedToday(date));
+}
 
 export function adFreeUntil(): number {
   try {
@@ -24,10 +62,20 @@ export function remainingAdFreeMs(now = Date.now()): number {
   return Math.max(0, adFreeUntil() - now);
 }
 
-/** Starts a fresh hour and returns the moment it ends. */
-export function startAdFreeHour(): number {
-  const until = Date.now() + AD_FREE_HOUR_MS;
+/**
+ * Claims one of today's three hours and returns the moment it ends. Returns
+ * null when the day's allowance is used up, so the button can say so.
+ */
+export function startAdFreeHour(): number | null {
+  const now = new Date();
+  const used = adFreeHoursUsedToday(now);
+  if (used >= AD_FREE_DAILY_LIMIT) return null;
+  const until = now.getTime() + AD_FREE_HOUR_MS;
   try {
+    localStorage.setItem(
+      AD_FREE_USAGE_KEY,
+      JSON.stringify({ day: adFreeDayKey(now), hours: used + 1 })
+    );
     localStorage.setItem(AD_FREE_STORAGE_KEY, String(until));
   } catch {
     // Storage can be unavailable; the event below still updates this page.
