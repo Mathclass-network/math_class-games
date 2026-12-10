@@ -106,6 +106,9 @@ export const NETWORK_SITES: NetworkSite[] = [
     menu: [
       { label: "browse.benlaunches.icu", href: "https://browse.benlaunches.icu", note: "v1 proxy" },
       { label: "studyorbit.benlaunches.icu", href: "https://studyorbit.benlaunches.icu", note: "v2 proxy" },
+      // The v3 proxy serves its own page as an SVG file, which some filters let
+      // through as an image.
+      { label: "newb.benlaunches.icu", href: "https://newb.benlaunches.icu/app.svg", note: "v3 proxy" },
       { label: "browse.mathclass.uk", href: "https://browse.mathclass.uk", note: "v1 proxy" },
     ],
   },

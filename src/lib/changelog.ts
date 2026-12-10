@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.52";
+export const SITE_VERSION = "1.7.53";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.53",
+    date: "December 2026",
+    title: "An 18+ offer for a free hour, and a v3 proxy in the proxy menu",
+    changes: [
+      "The Go ad free popup has a new offer: open one sponsor page and get 1 hour ad free. The visitor must first tick a box to say they are 18 or older, and the card warns that the page may show adult content.",
+      "The Web proxy & VM menu lists the v3 proxy at newb.benlaunches.icu/app.svg.",
+    ],
+  },
   {
     version: "1.7.52",
     date: "December 2026",
