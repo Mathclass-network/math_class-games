@@ -236,7 +236,7 @@ kbd{border:1px solid #35506f;padding:0 5px;font:inherit}
   <section id="prompt-card" class="prompt-card pixel-frame" aria-live="polite" hidden><p class="eyebrow" id="prompt-number">PROMPT 1 OF 7</p><h2 id="prompt-text"></h2><p class="hint">▼ rarer answers sink deeper ▼</p></section>
   <section id="landing" class="landing pixel-frame" aria-live="polite" hidden><img id="land-icon" class="land-icon" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Cdefs%3E%3CradialGradient id=%22b%22 cx=%22.3%22 cy=%22.25%22%3E%3Cstop stop-color=%22%23d5f3ff88%22/%3E%3Cstop offset=%22.4%22 stop-color=%22%238fa3c422%22/%3E%3Cstop offset=%22.9%22 stop-color=%22%238fa3c405%22/%3E%3Cstop offset=%221%22 stop-color=%22%23bbecff99%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg fill=%22url(%23b)%22 stroke=%22%23a8d9ed88%22 stroke-width=%22.8%22%3E%3Ccircle cx=%2218%22 cy=%2215%22 r=%229%22/%3E%3Ccircle cx=%2231%22 cy=%2228%22 r=%226%22/%3E%3Ccircle cx=%2222%22 cy=%2236%22 r=%224%22/%3E%3Ccircle cx=%2236%22 cy=%2238%22 r=%222.5%22/%3E%3Ccircle cx=%2234%22 cy=%2217%22 r=%222%22/%3E%3C/g%3E%3Cg stroke=%22%23e7faffbb%22 fill=%22none%22%3E%3Cpath d=%22M11 13q1-5 6-5M27 27q1-3 4-3M19 35l2-2%22/%3E%3C/g%3E%3C/svg%3E" alt="" width="88" height="88"><p class="eyebrow" id="land-tier"></p><h2 id="land-answer"></h2><p id="land-points"></p><p id="land-quip"></p></section>
   <div id="falling-answer" class="falling-answer" hidden></div><div id="tier-ladder" class="tier-ladder" aria-hidden="true" hidden></div>
-  <div class="intro" id="intro"><details class="how-to"><summary>HOW TO PLAY</summary><ul><li>7 prompts a day. same for everyone.</li><li>25 seconds to name one thing.</li><li>rare answers score big. obvious ones float.</li><li>the pick that feels clever? the school thought of it too.</li><li>surnames, short names and small typos count.</li><li>every point sinks you 10 metres. 700 is the trench.</li><li>one daily dive. practice whenever you like.</li></ul></details><div class="intro-links"><button class="text-button" id="guide-link">Guide &amp; about</button></div><button id="start-btn" class="begin-btn">▼ BEGIN DESCENT ▼</button><div class="intro-meta"><span id="day-number">DIVE …</span><nav><button id="logbook-btn">LOGBOOK ⟲</button><button id="guide-btn">GUIDE</button><button id="practice-btn">PRACTICE ∞</button></nav></div><p id="sample-note" class="sample-note" hidden></p><p id="ai-note" class="sample-note ai-note"></p><p id="boot-error" class="error" hidden></p></div>
+  <div class="intro" id="intro"><details class="how-to"><summary>HOW TO PLAY</summary><ul><li>7 prompts a day. same for everyone.</li><li>25 seconds to name one thing.</li><li>rare answers score big. obvious ones float.</li><li>the pick that feels clever? the school thought of it too.</li><li>surnames, short names and small typos count.</li><li>common words like “high” need the full name.</li><li>every point sinks you 10 metres. 700 is the trench.</li><li>one daily dive. practice whenever you like.</li></ul></details><div class="intro-links"><button class="text-button" id="guide-link">Guide &amp; about</button></div><button id="start-btn" class="begin-btn">▼ BEGIN DESCENT ▼</button><div class="intro-meta"><span id="day-number">DIVE …</span><nav><button id="logbook-btn">LOGBOOK ⟲</button><button id="guide-btn">GUIDE</button><button id="practice-btn">PRACTICE ∞</button></nav></div><p id="sample-note" class="sample-note" hidden></p><p id="ai-note" class="sample-note ai-note"></p><p id="boot-error" class="error" hidden></p></div>
   <div id="answer-dock" class="answer-dock" hidden><div class="answer-status" role="status" id="answer-status"></div><form id="answer-form" autocomplete="off"><div class="timer" aria-label="Seconds remaining"><span id="timer-number">25</span><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25"/><circle class="timer-ring" cx="30" cy="30" r="25"/></svg></div><div class="input-wrap"><label class="sr-only" for="answer">Your answer</label><input id="answer" name="answer" data-clarity-mask="true" placeholder="type one answer…" maxlength="256" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"><div class="time-bar"></div></div><button id="submit-btn" type="submit">DIVE</button></form></div><p class="preview-label pixel-frame" id="preview-label" hidden></p>
   <div class="next-wrap" id="next-wrap" hidden><button class="next-btn" id="next-btn">DESCEND ▼</button></div>
   <section class="results" id="results" aria-label="Dive results" hidden tabindex="-1"></section>
@@ -249,12 +249,12 @@ kbd{border:1px solid #35506f;padding:0 5px;font:inherit}
 <h2>The Daily Dive</h2>
 <p class="guide-lead">Seven prompts. Twenty-five seconds. An ocean of possible answers.</p>
 <nav class="guide-toc" aria-label="Guide contents"><a href="#guide-0">How to play</a><a href="#guide-1">Rarity tiers</a><a href="#guide-2">The AI judge</a><a href="#guide-3">Daily and practice</a><a href="#guide-4">About this port</a></nav>
-<section id="guide-0"><h3>How to play</h3><p>Each dive has seven prompts, such as “Name a type of cheese”. After a three-second preview you have 25 seconds to type one answer that fits. Obvious answers float near the surface. Rare answers sink deep. Every point sinks you ten metres, and 700 points reaches the trench. If an answer doesn’t register (“no echo”), you can keep trying until the clock runs out. Matching is forgiving: surnames, short names, plurals, common alternate names and small typos count, and close spellings are corrected for you. Press <kbd>F</kbd> for fullscreen.</p></section>
+<section id="guide-0"><h3>How to play</h3><p>Each dive has seven prompts, such as “Name a type of cheese”. After a three-second preview you have 25 seconds to type one answer that fits. Obvious answers float near the surface. Rare answers sink deep. Every point sinks you ten metres, and 700 points reaches the trench. If an answer doesn’t register (“no echo”), you can keep trying until the clock runs out. Matching is forgiving: surnames, short names, plurals, common alternate names, numbers, spellings and small typos count, and close spellings are corrected for you. A single common word, like “high”, needs more of the name. Press <kbd>F</kbd> for fullscreen.</p></section>
 <section id="guide-1"><h3>Rarity tiers</h3><p>Plankton (10) is the answer everyone blurts out. Too Clever (15) is the “obscure” answer the whole school thought of. Schooler (30) swims with the school. Rare (60) is an uncommon pull. Deep Cut (85) is true obscurity. One in a Krillion (100) is the designated gem at the bottom of the trench. After a dive, open any round in the results to see every prepared answer and its tier.</p></section>
 <section id="guide-2"><h3>The AI judge</h3><p>The prepared answer bank can’t list every valid answer. If you turn on the AI judge in Settings, your browser downloads a small open language model (Qwen2.5 1.5B by default, an 869 MB one-time download; a 278 MB 0.5B model is available but much less accurate) and runs it on your own GPU through WebGPU, using WebLLM. The judge is consulted only when an answer isn’t in the bank. It decides whether the answer fits and roughly how common it is, and it can award up to Rare (60). Deep Cut and One in a Krillion are reserved for curated answers. Answers it accepts are marked. Nothing you type leaves your device. The only network traffic is the one-time download of the library and model weights, which the browser then caches. Small models make mistakes, so treat its rulings as a friendly referee, not an oracle.</p></section>
 <section id="guide-3"><h3>Daily and practice</h3><p>The daily dive uses the same seven prompts for everyone on a given day (New York time), dealt from an offline bank that reshuffles each cycle. You get one daily dive per day, and it extends your streak. Practice dives draw seven random prompts that aren’t in today’s set and never affect your streak. Long streaks unlock new dive buddies in the wardrobe. Your logbook, settings and runs are saved in this browser’s local storage. Use “Export my history” in the logbook to keep a copy.</p></section>
 <section id="guide-4"><h3>About this port</h3><p>This is a single-file, backend-free port of <a href="https://github.com/VulcanEon/krillion.com-service" target="_blank" rel="noopener noreferrer">krillion</a>, an independent open-source game released under the MIT license. The pixel ocean, dive buddies, synthesized sound, and the game flow come from that project. The server’s timing, matching and scoring now run inside the page. The VT323 font is included under the SIL Open Font License. This port is independent and is not affiliated with krillion.io or its creator. Without a server there are no global score comparisons: the results chart shows your score on the 0–700 scale.</p></section>
-<section><h3>Quick questions</h3><details><summary>Does it work offline?</summary><p>Yes. The whole game is one HTML file. Only the optional AI judge needs a network connection, and only for its first download.</p></details><details><summary>Why was my right answer rejected?</summary><p>The game checks a prepared bank of answers, and the bank cannot list every valid answer. The matcher accepts alternate names, surnames, short forms, plurals and small typos. If it still rejects a valid answer, try another common name for it, or turn on the AI judge.</p></details><details><summary>Do my scores sync across devices?</summary><p>No. Everything is stored locally in this browser.</p></details></section>
+<section><h3>Quick questions</h3><details><summary>Does it work offline?</summary><p>Yes. The whole game is one HTML file. Only the optional AI judge needs a network connection, and only for its first download.</p></details><details><summary>Why was my right answer rejected?</summary><p>The game checks a prepared bank of answers, and the bank cannot list every valid answer. The matcher accepts alternate names, surnames, short forms, plurals, numbers, spellings and small typos. A single common word, like “high”, does not count on its own. If it still rejects a valid answer, try another common name for it, or turn on the AI judge.</p></details><details><summary>Do my scores sync across devices?</summary><p>No. Everything is stored locally in this browser.</p></details></section>
 <footer class="original-footer"><p>one in a krillion. Open source. Open ocean.</p><nav aria-label="Credits"><a href="https://github.com/VulcanEon/krillion.com-service" target="_blank" rel="noopener noreferrer">Upstream source ↗</a></nav><p class="independent">An independent Krillion-inspired game. Not affiliated with krillion.io.</p></footer>
 </article></div></details>
   <script type="module">// src/rules.mjs
@@ -288,7 +288,7 @@ function resetAt(date) {
 }
 var normalize = (value) => String(value).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, "and").replace(/\+/g, "plus").replace(/#/g, "sharp").replace(/[^a-z0-9]/g, "");
 var STOPWORDS = new Set("the a an of and or in on at to for from by with de la le el les der die das van von".split(" "));
-var GENERIC = new Set("person people man woman boy girl place thing name word number city town village country state island river lake sea ocean mountain hill valley park street road building house home palace castle church museum school company team player group animal bird fish dog cat horse cow pig sheep insect plant flower tree food drink fruit vegetable movie film book song album game sport car train plane ship boat phone computer music art war king queen prince princess president hero villain character actor singer artist writer author scientist colour color red blue green black white gold silver big small old new great first last north south east west american british french german italian spanish roman greek killer giant little dark light star sun moon earth water fire air ice rock stone sand snow rain wind cloud sky day night time life death love peace money work tower bridge reef whale shark bear lion tiger wolf fox deer mouse rabbit snake frog duck swan eagle penguin dolphin octopus squid crab hot cold something anything nothing everything someone anyone everyone nobody".split(" "));
+var GENERIC = new Set("person people man woman boy girl place thing name word number city town village country state island river lake sea ocean mountain hill valley park street road building house home palace castle church museum school company team player group animal bird fish dog cat horse cow pig sheep insect plant flower tree food drink fruit vegetable movie film book song album game sport car train plane ship boat phone computer music art war king queen prince princess president hero villain character actor singer artist writer author scientist colour color red blue green black white gold silver big small old new great first last north south east west american british french german italian spanish roman greek killer giant little dark light star sun moon earth water fire air ice rock stone sand snow rain wind cloud sky day night time life death love peace money work tower bridge reef whale shark bear lion tiger wolf fox deer mouse rabbit snake frog duck swan eagle penguin dolphin octopus squid crab hot cold something anything nothing everything someone anyone everyone nobody isle peninsula continent republic kingdom empire union federation county province territory district region area zone pond gulf bay coast beach cape point port harbor harbour hills canyon desert forest woods jungle swamp marsh garden gardens square plaza avenue boulevard lane drive way route trail path tunnel fort prison jail temple cathedral chapel mosque synagogue gallery library theater theatre cinema stadium arena gym track court field pool zoo aquarium university college academy institute campus hospital hotel motel restaurant diner cafe bar pub inn tavern station airport seaport railway railroad transit corporation industries motors airlines airways studios pictures productions entertainment records media network channel news times post herald tribune gazette journal review magazine press daily weekly monthly club band crew gang family league conference division championship tournament cup race sports novel story tale single record video show series program programme project battle revolution rebellion treaty act law bill election campaign award prize medal trophy festival fair parade world national international global united universal general royal imperial grand greater northern southern eastern western upper lower central middle inner outer main second third final early late modern ancient classic original yellow golden bronze grey gray brown orange purple pink bright high low wet dry wild free open safe fast slow super ultra mega mini micro science history geography mathematics politics religion english european african asian australian canadian indian chinese japanese korean russian mexican brazilian".split(" "));
 var GIVEN = new Set("john james michael david robert william richard joseph thomas charles christopher daniel matthew anthony mark donald steven paul andrew joshua kenneth kevin brian george edward ronald timothy jason jeffrey ryan jacob gary nicholas eric jonathan stephen larry justin scott brandon benjamin samuel gregory alexander patrick frank raymond jack dennis jerry tyler aaron jose adam henry nathan douglas zachary peter kyle walter ethan jeremy harold keith christian roger noah gerald carl terry sean austin arthur lawrence jesse dylan bryan joe jordan billy bruce albert willie gabriel logan alan juan wayne roy ralph randy eugene vincent russell elijah louis bobby philip johnny taylor maria mary patricia jennifer linda elizabeth barbara susan jessica sarah karen nancy lisa betty margaret sandra ashley kimberly emily donna michelle carol amanda dorothy melissa deborah stephanie rebecca sharon laura cynthia kathleen amy angela shirley anna brenda pamela emma nicole helen samantha katherine christine debra rachel carolyn janet catherine heather diane ruth julie olivia joyce virginia victoria kelly lauren christina joan evelyn judith megan cheryl andrea hannah martha jacqueline frances gloria ann teresa kathryn sara janice jean alice madison doris abigail julia judy grace denise amber marilyn beverly danielle theresa sophia marie diana brittany natalie isabella charlotte rose alexis kayla".split(" "));
 // Same-thing aliases. They only apply when that answer is in the current prompt.
 var ALIAS_SETS = [
@@ -345,7 +345,43 @@ var ALIAS_SETS = [
   ["bill clinton", "william clinton"],
   ["joe biden", "joseph biden"],
   ["queen elizabeth ii", "elizabeth ii", "queen elizabeth"],
-  ["king charles iii", "charles iii", "king charles"]
+  ["king charles iii", "charles iii", "king charles"],
+  ["new york city", "nyc", "new york", "big apple"],
+  ["los angeles", "la", "city of angels"],
+  ["las vegas", "vegas", "sin city"],
+  ["paris", "city of light", "city of lights"],
+  ["rome", "eternal city"],
+  ["chicago", "windy city"],
+  ["san francisco", "sf", "san fran", "frisco"],
+  ["washington, d.c.", "washington dc", "dc", "district of columbia"],
+  ["united states", "usa", "us", "united states of america", "america", "the states"],
+  ["united kingdom", "uk", "britain", "great britain"],
+  ["soviet union", "ussr"],
+  ["czech republic", "czechia"],
+  ["netherlands", "holland"],
+  ["south korea", "republic of korea"],
+  ["north korea", "dprk"],
+  ["turkey", "turkiye"],
+  ["cote d ivoire", "ivory coast"],
+  ["myanmar", "burma"],
+  ["muhammad ali", "cassius clay"],
+  ["kareem abdul-jabbar", "lew alcindor"],
+  ["cat stevens", "yusuf islam"],
+  ["the beatles", "beatles", "fab four"],
+  ["the notorious b.i.g.", "biggie smalls", "notorious big", "biggie"],
+  ["sean combs", "puff daddy", "p diddy", "diddy"],
+  ["snoop dogg", "snoop doggy dogg"],
+  ["eminem", "slim shady"],
+  ["dwayne johnson", "the rock"],
+  ["jennifer lopez", "j lo", "jlo"],
+  ["alex rodriguez", "a rod", "arod"],
+  ["the game of life", "game of life", "life"],
+  ["joshua tree", "joshua"],
+  ["beverly hills", "beverly"],
+  ["larry bird", "larry"],
+  ["alice blue", "alice"],
+  ["rose water", "rose"],
+  ["jacob sheep", "jacob"]
 ];
 var STATE_ABBR = { alabama: "AL", alaska: "AK", arizona: "AZ", arkansas: "AR", california: "CA", colorado: "CO", connecticut: "CT", delaware: "DE", florida: "FL", georgia: "GA", hawaii: "HI", idaho: "ID", illinois: "IL", indiana: "IN", iowa: "IA", kansas: "KS", kentucky: "KY", louisiana: "LA", maine: "ME", maryland: "MD", massachusetts: "MA", michigan: "MI", minnesota: "MN", mississippi: "MS", missouri: "MO", montana: "MT", nebraska: "NE", nevada: "NV", "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY", "north carolina": "NC", "north dakota": "ND", ohio: "OH", oklahoma: "OK", oregon: "OR", pennsylvania: "PA", "rhode island": "RI", "south carolina": "SC", "south dakota": "SD", tennessee: "TN", texas: "TX", utah: "UT", vermont: "VT", virginia: "VA", washington: "WA", "west virginia": "WV", wisconsin: "WI", wyoming: "WY", "district of columbia": "DC" };
 var ELEMENT_SYMBOLS = { hydrogen: "H", helium: "He", lithium: "Li", beryllium: "Be", boron: "B", carbon: "C", nitrogen: "N", oxygen: "O", fluorine: "F", neon: "Ne", sodium: "Na", magnesium: "Mg", aluminium: "Al", aluminum: "Al", silicon: "Si", phosphorus: "P", sulfur: "S", sulphur: "S", chlorine: "Cl", argon: "Ar", potassium: "K", calcium: "Ca", scandium: "Sc", titanium: "Ti", vanadium: "V", chromium: "Cr", manganese: "Mn", iron: "Fe", cobalt: "Co", nickel: "Ni", copper: "Cu", zinc: "Zn", gallium: "Ga", germanium: "Ge", arsenic: "As", selenium: "Se", bromine: "Br", krypton: "Kr", rubidium: "Rb", strontium: "Sr", yttrium: "Y", zirconium: "Zr", niobium: "Nb", molybdenum: "Mo", technetium: "Tc", ruthenium: "Ru", rhodium: "Rh", palladium: "Pd", silver: "Ag", cadmium: "Cd", indium: "In", tin: "Sn", antimony: "Sb", tellurium: "Te", iodine: "I", xenon: "Xe", caesium: "Cs", cesium: "Cs", barium: "Ba", lanthanum: "La", cerium: "Ce", praseodymium: "Pr", neodymium: "Nd", promethium: "Pm", samarium: "Sm", europium: "Eu", gadolinium: "Gd", terbium: "Tb", dysprosium: "Dy", holmium: "Ho", erbium: "Er", thulium: "Tm", ytterbium: "Yb", lutetium: "Lu", hafnium: "Hf", tantalum: "Ta", tungsten: "W", rhenium: "Re", osmium: "Os", iridium: "Ir", platinum: "Pt", gold: "Au", mercury: "Hg", thallium: "Tl", lead: "Pb", bismuth: "Bi", polonium: "Po", astatine: "At", radon: "Rn", francium: "Fr", radium: "Ra", actinium: "Ac", thorium: "Th", protactinium: "Pa", uranium: "U", neptunium: "Np", plutonium: "Pu", americium: "Am", curium: "Cm", berkelium: "Bk", californium: "Cf", einsteinium: "Es", fermium: "Fm", mendelevium: "Md", nobelium: "No", lawrencium: "Lr", rutherfordium: "Rf", dubnium: "Db", seaborgium: "Sg", bohrium: "Bh", hassium: "Hs", meitnerium: "Mt", darmstadtium: "Ds", roentgenium: "Rg", copernicium: "Cn", nihonium: "Nh", flerovium: "Fl", moscovium: "Mc", livermorium: "Lv", tennessine: "Ts", oganesson: "Og" };
@@ -356,6 +392,59 @@ for (var set of ALIAS_SETS) for (var term of set) {
 }
 for (var [stateName, stateCode] of Object.entries(STATE_ABBR)) EXTRA_ALIASES[normalize(stateName)] = (EXTRA_ALIASES[normalize(stateName)] || []).concat([stateCode.toLowerCase()]);
 for (var [elementName, elementSymbol] of Object.entries(ELEMENT_SYMBOLS)) EXTRA_ALIASES[normalize(elementName)] = (EXTRA_ALIASES[normalize(elementName)] || []).concat([elementSymbol]);
+
+// Spelling, title and numeral forms that mean the same thing.
+var TOKEN_ALIASES = {
+  st: "saint", mt: "mount", ft: "fort", jr: "junior", sr: "senior",
+  ave: "avenue", blvd: "boulevard", rd: "road", hwy: "highway", univ: "university", dr: "doctor",
+  colour: "color", favourite: "favorite", theatre: "theater", centre: "center", metre: "meter",
+  litre: "liter", organise: "organize", organised: "organized", realise: "realize", realised: "realized",
+  recognise: "recognize", recognised: "recognized", apologise: "apologize", apologised: "apologized",
+  analyse: "analyze", analysed: "analyzed", defence: "defense", offence: "offense", licence: "license",
+  grey: "gray", jewellery: "jewelry", aluminium: "aluminum", aeroplane: "airplane", tyre: "tire",
+  kerb: "curb", plough: "plow", sceptical: "skeptical", manoeuvre: "maneuver", catalogue: "catalog",
+  dialogue: "dialog", programme: "program", judgement: "judgment", fulfil: "fulfill",
+  travelled: "traveled", travelling: "traveling", behaviour: "behavior", neighbour: "neighbor",
+  harbour: "harbor", rumour: "rumor", humour: "humor", flavour: "flavor", honour: "honor",
+  labour: "labor", favour: "favor", saviour: "savior", colouring: "coloring", neighbouring: "neighboring"
+};
+var NUMBER_WORDS = {
+  one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8",
+  nine: "9", ten: "10", eleven: "11", twelve: "12", thirteen: "13", fourteen: "14", fifteen: "15",
+  sixteen: "16", seventeen: "17", eighteen: "18", nineteen: "19", twenty: "20",
+  ii: "2", iii: "3", iv: "4", vi: "6", vii: "7", viii: "8", ix: "9", xi: "11", xii: "12",
+  xiii: "13", xiv: "14", xv: "15", xvi: "16", xvii: "17", xviii: "18", xix: "19", xx: "20"
+};
+// Well-known acronyms and their full names. Each one only applies when that name is in the current prompt.
+var ACRONYM_SETS = [
+  ["fbi", "federal bureau of investigation"], ["cia", "central intelligence agency"],
+  ["nasa", "national aeronautics and space administration"], ["nato", "north atlantic treaty organization"],
+  ["un", "united nations"], ["eu", "european union"], ["ussr", "soviet union", "union of soviet socialist republics"],
+  ["nba", "national basketball association"], ["nfl", "national football league"], ["mlb", "major league baseball"],
+  ["nhl", "national hockey league"], ["fifa", "federation internationale de football association"],
+  ["ioc", "international olympic committee"], ["who", "world health organization"], ["imf", "international monetary fund"],
+  ["opec", "organization of petroleum exporting countries"], ["mit", "massachusetts institute of technology"],
+  ["ucla", "university of california los angeles"], ["nyu", "new york university"], ["lsu", "louisiana state university"],
+  ["bbc", "british broadcasting corporation"], ["cnn", "cable news network"], ["abc", "american broadcasting company"],
+  ["cbs", "columbia broadcasting system"], ["nbc", "national broadcasting company"], ["mtv", "music television"],
+  ["hbo", "home box office"], ["peta", "people for the ethical treatment of animals"], ["irs", "internal revenue service"],
+  ["nsa", "national security agency"], ["fda", "food and drug administration"], ["cdc", "centers for disease control and prevention"],
+  ["epa", "environmental protection agency"], ["fema", "federal emergency management agency"],
+  ["sec", "securities and exchange commission"], ["fcc", "federal communications commission"], ["ftc", "federal trade commission"],
+  ["usps", "united states postal service"], ["bmw", "bayerische motoren werke"], ["vw", "volkswagen"],
+  ["kfc", "kentucky fried chicken"], ["ibm", "international business machines"], ["hp", "hewlett packard"],
+  ["gm", "general motors"], ["nra", "national rifle association"], ["wwf", "world wildlife fund"],
+  ["wto", "world trade organization"], ["npr", "national public radio"], ["pbs", "public broadcasting service"],
+  ["ap", "associated press"], ["ncaa", "national collegiate athletic association"],
+  ["nascar", "national association for stock car auto racing"], ["mls", "major league soccer"],
+  ["ufc", "ultimate fighting championship"], ["wwe", "world wrestling entertainment"],
+  ["pga", "professional golfers association"], ["faa", "federal aviation administration"],
+  ["nypd", "new york police department"], ["lapd", "los angeles police department"], ["nhs", "national health service"]
+];
+for (var acronymSet of ACRONYM_SETS) for (var acronymTerm of acronymSet) {
+  var acronymKey = normalize(acronymTerm);
+  EXTRA_ALIASES[acronymKey] = (EXTRA_ALIASES[acronymKey] || []).concat(acronymSet.filter((t) => normalize(t) !== acronymKey));
+}
 function singular(word) {
   if (word.length > 4 && word.endsWith("ies")) return word.slice(0, -3) + "y";
   if (word.length > 4 && /(?:x|ch|sh|ss|z)es$/.test(word)) return word.slice(0, -2);
@@ -368,8 +457,10 @@ function words(value) {
   for (var word of raw.split(" ")) {
     if (!word) continue;
     word = singular(word);
-    if (word && !STOPWORDS.has(word)) out.push(word);
+    word = TOKEN_ALIASES[word] || word;
+    if (word && !STOPWORDS.has(word)) out.push(NUMBER_WORDS[word] || word);
   }
+  if (out.length > 1) for (var i = 0; i < out.length; i++) if (out[i] === "i" || out[i] === "v" || out[i] === "x") out[i] = out[i] === "i" ? "1" : out[i] === "v" ? "5" : "10";
   return out;
 }
 function distance(a, b, limit = Infinity) {
@@ -383,8 +474,19 @@ function distance(a, b, limit = Infinity) {
   }
   return row[b.length];
 }
+function transposed(a, b) {
+  if (a.length !== b.length || a.length < 4) return false;
+  var first = -1, second = -1;
+  for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) { if (first < 0) first = i; else if (second < 0) second = i; else return false; }
+  return second === first + 1 && a[first] === b[second] && a[second] === b[first];
+}
 function wordDistance(a, b) {
   if (a === b) return 0;
+  if (transposed(a, b)) return 1;
+  var short2 = a.length < b.length ? a : b, long2 = a.length < b.length ? b : a;
+  if (short2.length === 4 && long2.length === 5 && short2.slice(0, 2) === long2.slice(0, 2)) {
+    if (distance(a, b, 1) <= 1) return 1;
+  }
   if (a.length < 5 || b.length < 5) return Infinity;
   if (a.length <= 6 && b.length <= 6 && a[0] !== b[0]) return Infinity;
   const allow = Math.min(a.length, b.length) >= 10 ? 2 : 1;
@@ -393,6 +495,7 @@ function wordDistance(a, b) {
 }
 function formCost(inputWords, formWords) {
   if (!formWords.length) return Infinity;
+  var formSignificant = formWords.some((word) => !GENERIC.has(word));
   if (inputWords.length === 1 && formWords.length >= 2) {
     var only = inputWords[0], at = -1, bestD = Infinity;
     for (var i = 0; i < formWords.length; i++) {
@@ -400,11 +503,13 @@ function formCost(inputWords, formWords) {
       if (d < bestD) { bestD = d; at = i; }
     }
     if (at < 0 || bestD === Infinity) return Infinity;
-    if (GENERIC.has(only)) return Infinity;
-    if (GIVEN.has(only) && at !== formWords.length - 1) return Infinity;
+    // A common word alone does not name the thing.
+    if (!formSignificant || GENERIC.has(only) || GENERIC.has(formWords[at])) return Infinity;
+    // "Larry" can stand for "Larry Bird" when every other word is common.
+    if (GIVEN.has(only) && at !== formWords.length - 1 && formWords.some((word, i2) => i2 !== at && !GENERIC.has(word))) return Infinity;
     return at === formWords.length - 1 ? 4 : 5;
   }
-  var used = formWords.map(() => false), unmatched = 0;
+  var used = formWords.map(() => false), unmatched = [];
   for (var word of inputWords) {
     var best = -1;
     bestD = Infinity;
@@ -412,12 +517,14 @@ function formCost(inputWords, formWords) {
       var dd = wordDistance(word, formWords[j]);
       if (dd < bestD) { bestD = dd; best = j; }
     }
-    if (best >= 0 && bestD < Infinity) used[best] = true; else unmatched++;
+    if (best >= 0 && bestD < Infinity) used[best] = true; else unmatched.push(word);
   }
   var missing = used.filter((u) => !u).length;
-  if (!unmatched && !missing) return 1;
-  if (!unmatched && missing && missing <= 2 && formWords.length > missing) return 2 + missing;
-  if (!missing && unmatched && unmatched <= 2) return 3 + unmatched;
+  var matchedSignificant = used.some((u, i3) => u && !GENERIC.has(formWords[i3]));
+  if (formWords.length >= 2 && !matchedSignificant) return Infinity;
+  if (!unmatched.length && !missing) return 1;
+  if (!unmatched.length && missing && missing <= 2 && formWords.length > missing) return 2 + missing;
+  if (!missing && unmatched.length && unmatched.length <= 2 && unmatched.every((word2) => GENERIC.has(word2))) return 3 + unmatched.length;
   return Infinity;
 }
 function acceptedAnswer(a, key) { return { ...a, correction: key !== normalize(a.answer) }; }
