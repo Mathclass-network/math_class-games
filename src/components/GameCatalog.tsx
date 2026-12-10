@@ -21,7 +21,7 @@ import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { GameCoverArt } from "./GameCoverArt";
 import { SponsoredLink } from "./SponsoredLink";
 import { consumeSponsorOfferClick, openSponsorOfferInBackground } from "@/lib/sponsorAd";
-import { isAdFreeActive } from "@/lib/adFree";
+import { isAdFreeActive, useAdFreeActive } from "@/lib/adFree";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
 import { useDialogFocus } from "@/lib/dialogFocus";
 import { loadCatalog } from "@/lib/catalog";
@@ -1862,14 +1862,16 @@ export function GameCatalog({
     return () => window.clearTimeout(timer);
   }, [launcherGame, launcherLoaded, launcherIssue]);
 
-  // Schedule the in-game "resume to game" popup on a 5-10 minute cadence.
+  // Schedule the in-game "resume to game" popup on a 5-10 minute cadence. The
+  // ad-free flag is a dependency so the popup comes back after the hour ends.
+  const adFree = useAdFreeActive();
   React.useEffect(() => {
     setResumePopupOpen(false);
     clearResumeTimer();
     if (!launcherGame || !launcherLoaded) return;
     scheduleResumePopup();
     return () => clearResumeTimer();
-  }, [launcherGame, launcherLoaded, launcherNonce, clearResumeTimer, scheduleResumePopup]);
+  }, [launcherGame, launcherLoaded, launcherNonce, adFree, clearResumeTimer, scheduleResumePopup]);
 
   const answerFeedback = React.useCallback(
     (answer: "worked" | "broken" | "dismissed") => {

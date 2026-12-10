@@ -39,7 +39,9 @@ function AdSlot({
         "a[href]:not([href*='asiafilm.org']), img, iframe, ins, object, embed"
       );
       if (!filled) setShowFallback(true);
-    }, 6000);
+      // The widget gets 8 s for its direct attempt and 7 s behind the proxy
+      // before this counts as an empty slot.
+    }, 16000);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -120,6 +122,12 @@ export function AdFreeButton() {
     if (clickedCount < ADS_NEEDED) return;
     startAdFreeHour();
   }, [clickedCount]);
+
+  // If the hour ends while this popup is open, the two clicked slots must come
+  // back so a new hour can be earned without closing the popup.
+  React.useEffect(() => {
+    if (isOpen && !active && clickedSlots.length >= ADS_NEEDED) setClickedSlots([]);
+  }, [isOpen, active, clickedSlots.length]);
 
   const open = () => {
     setClickedSlots([]);
@@ -253,11 +261,6 @@ export function AdFreeButton() {
                         />
                       ))}
                     </div>
-                    {adFree && (
-                      <p className="mt-2 text-center text-[11px] text-emerald-300">
-                        Ad-free is on — {formatAdFreeLeft(leftMs)} left.
-                      </p>
-                    )}
                   </div>
 
                   <div className="mt-3 rounded-xl border border-white/[0.06] bg-white/[0.015] p-3 opacity-60">
