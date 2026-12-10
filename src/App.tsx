@@ -13,6 +13,7 @@ import { CommandPalette, type CommandPaletteItem } from "./components/CommandPal
 import { SiteLock } from "./components/SiteLock";
 import { BugReportModal } from "./components/BugReportModal";
 import { FeedbackSurveyPopup } from "./components/FeedbackSurveyPopup";
+import { SocialAdBar } from "./components/SocialAdBar";
 import {
   Bug,
   Car,
@@ -1016,6 +1017,8 @@ export function App() {
       )}
 
       <FeedbackSurveyPopup />
+
+      <SocialAdBar />
 
       <BugReportModal
         isOpen={bugModalOpen}

@@ -54,7 +54,7 @@
 
     <!-- Prebuilt Tailwind CSS (npm run build:css) -->
     <link rel="stylesheet" href="./dist/styles.css">
-    <link rel="modulepreload" href="./dist/home.bundle-FJWNRNHO.js">
+    <link rel="modulepreload" href="./dist/home.bundle-FE7R7UHJ.js">
 
     <style>
       * {
@@ -215,6 +215,35 @@
         }
       }
 
+      /* Sponsor banner (160x300). It stays on screen on wide views, goes away
+         while a game fills the screen, and is left out on phones and tablets,
+         where the frame would cover the games. The Go ad free hour removes the
+         element itself. */
+      .social-ad-bar {
+        display: none;
+      }
+
+      /* It sits at the bottom left, clear of the icon rail and of the chat
+         box, so it never covers the message field or the send button. */
+      @media (min-width: 900px) {
+        .social-ad-bar {
+          position: fixed;
+          left: 76px;
+          bottom: 12px;
+          z-index: 40;
+          display: block;
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.07);
+          border-radius: 12px;
+          background: #1d1d1d;
+          line-height: 0;
+        }
+      }
+
+      html.game-running .social-ad-bar {
+        display: none !important;
+      }
+
       /* Keep the in-feed native ad compact. */
       .catalog-native-ad img { max-height: 72px !important; width: auto !important; object-fit: cover; }
       .catalog-native-ad iframe { max-height: 120px !important; }
@@ -297,7 +326,7 @@
 
     <!-- Pre-compiled application bundle. It is an ES module so the settings
          and change log dialogs load as separate chunks on first use. -->
-    <script type="module" src="./dist/home.bundle-FJWNRNHO.js"></script>
+    <script type="module" src="./dist/home.bundle-FE7R7UHJ.js"></script>
 
     <!-- No page-level click-handling ad scripts are loaded. The networks'
          clickunder and popunder units used to sit here: they opened a tab on
