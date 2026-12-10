@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.54";
+export const SITE_VERSION = "1.7.55";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.55",
+    date: "December 2026",
+    title: "Popular games scroll down the page, and Math class tools is gone",
+    changes: [
+      "Some Popular Games is now a grid that scrolls up and down with the page, in tight rows.",
+      "The Math class tools section is gone, along with its four Coming soon cards.",
+    ],
+  },
   {
     version: "1.7.54",
     date: "December 2026",

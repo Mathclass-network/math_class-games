@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost, Youtube, Server, Music, Images } from "lucide-react";
+import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost } from "lucide-react";
 import { loadBuggyGameIds, onBuggyGamesChange } from "@/lib/buggyGames";
 import { loadVerifiedGameIds, onVerifiedGamesChange } from "@/lib/verifiedGames";
 import { loadNotMobileGameIds, onNotMobileGamesChange } from "@/lib/notMobileGames";
@@ -30,7 +30,6 @@ import { markFeedbackPromptSeen, recordGameFeedback, shouldPromptFeedback } from
 import { detectOffline, loadDownloadedPackIds, onDownloadedPacksChange } from "@/lib/gamePacks";
 import type { GameItem } from "@/data/gameItem";
 import { buildInGameReportUrl } from "@/lib/siteMeta";
-import { NETWORK_SITES } from "@/lib/networkSites";
 
 export type { GameItem } from "@/data/gameItem";
 
@@ -90,9 +89,8 @@ export const CATEGORY_FILTERS = [
   { id: "tools", label: "Tools" },
 ] as const;
 
-// The home catalog is a stack of genre shelves. Each shelf is two rows thick by
-// default and scrolls sideways as one gesture; Some Popular Games uses the same
-// two rows, tightened, with every card mounted so it only ever scrolls sideways.
+// The home catalog is a stack of genre shelves. Each shelf is two rows thick and
+// scrolls sideways as one gesture.
 const SHELF_GAME_LIMIT = 24;
 // A shelf reserves room for its rows before it scrolls into view, so the page
 // does not jump when a tall shelf paints.
@@ -102,12 +100,6 @@ const SHELF_INTRINSIC_SIZE = {
   4: "[contain-intrinsic-size:auto_60rem]",
 } as const;
 const SHELF_ROWS_CLASS = { 2: "grid-rows-2", 3: "grid-rows-3", 4: "grid-rows-4" } as const;
-// A tight shelf is shorter than a regular one, so its placeholder height is too.
-const SHELF_INTRINSIC_SIZE_TIGHT = {
-  2: "[contain-intrinsic-size:auto_22rem]",
-  3: "[contain-intrinsic-size:auto_33rem]",
-  4: "[contain-intrinsic-size:auto_44rem]",
-} as const;
 // Sideways scrolling into a shelf's edge appends this many cards, and the full
 // grid appends its own page as the reader nears the end of the rendered cards.
 const SHELF_LOAD_MORE_STEP = 24;
@@ -538,20 +530,6 @@ function useStartAtFront(ref: React.RefObject<HTMLDivElement | null>) {
   return React.useCallback(() => stopRef.current(), []);
 }
 
-/** Reorders a list for a grid that fills down its columns, so rows read in order. */
-function fillRows(games: GameItem[], rows: number): GameItem[] {
-  if (rows < 2 || games.length <= rows) return games;
-  const columns = Math.ceil(games.length / rows);
-  const ordered: GameItem[] = [];
-  for (let column = 0; column < columns; column += 1) {
-    for (let row = 0; row < rows; row += 1) {
-      const game = games[row * columns + column];
-      if (game) ordered.push(game);
-    }
-  }
-  return ordered;
-}
-
 /** One genre shelf: a heading, a See all link, and cards that scroll sideways. */
 function GameRail({
   id,
@@ -562,9 +540,6 @@ function GameRail({
   onSeeAll,
   renderGame,
   rows = 2,
-  tight = false,
-  showAll = false,
-  rowMajor = false,
 }: {
   id: string;
   title: string;
@@ -573,12 +548,6 @@ function GameRail({
   games: GameItem[];
   /** Rows shown before the shelf is scrolled sideways. */
   rows?: 2 | 3 | 4;
-  /** Close the gap between rows, for a shelf that should read as a tight band. */
-  tight?: boolean;
-  /** Mount every card at once instead of loading more at the rail's far edge. */
-  showAll?: boolean;
-  /** Read the list across each row, not down each column. */
-  rowMajor?: boolean;
   onSeeAll: () => void;
   renderGame: (game: GameItem) => React.ReactNode;
 }) {
@@ -588,10 +557,7 @@ function GameRail({
   // A shelf starts with one screenful of cards; reaching its far edge appends
   // another batch to the same row without leaving the home page.
   const [visible, setVisible] = React.useState(SHELF_GAME_LIMIT);
-  const visibleGames = showAll ? games : games.slice(0, visible);
-  // The grid fills its columns first, so a two-row shelf would put the second
-  // game under the first. Reorder the list so each row still reads in order.
-  const orderedGames = rowMajor ? fillRows(visibleGames, rows) : visibleGames;
+  const visibleGames = games.slice(0, visible);
 
   const updateEdges = React.useCallback(() => {
     const element = scrollerRef.current;
@@ -606,7 +572,6 @@ function GameRail({
   // events, and each must not stack another batch on the same gesture.
   const edgeLoadArmedRef = React.useRef(true);
   const loadMoreFromEdge = React.useCallback(() => {
-    if (showAll) return;
     const element = scrollerRef.current;
     if (!element || element.scrollLeft <= SHELF_EDGE_SLACK_PX) return;
     const atEdge =
@@ -618,7 +583,7 @@ function GameRail({
     if (!edgeLoadArmedRef.current) return;
     edgeLoadArmedRef.current = false;
     setVisible((count) => (count < games.length ? count + SHELF_LOAD_MORE_STEP : count));
-  }, [games.length, showAll]);
+  }, [games.length]);
 
   const handleScroll = React.useCallback(() => {
     updateEdges();
@@ -657,7 +622,7 @@ function GameRail({
   return (
     <section
       aria-labelledby={headingId}
-      className={`flex flex-col ${tight ? "gap-2" : "gap-3"} [content-visibility:auto] ${tight ? SHELF_INTRINSIC_SIZE_TIGHT[rows] : SHELF_INTRINSIC_SIZE[rows]}`}
+      className={`flex flex-col gap-3 [content-visibility:auto] ${SHELF_INTRINSIC_SIZE[rows]}`}
     >
       <div className="flex items-center gap-2">
         <h3
@@ -689,9 +654,9 @@ function GameRail({
           aria-label={`${title} games`}
           tabIndex={0}
           onScroll={handleScroll}
-          className={`-mx-1 grid snap-x snap-mandatory grid-flow-col gap-x-3 overflow-x-auto px-1 [grid-auto-columns:8.5rem] [scrollbar-width:none] [-ms-overflow-style:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:[grid-auto-columns:11.5rem] lg:[grid-auto-columns:13rem] xl:[grid-auto-columns:13.5rem] [&::-webkit-scrollbar]:hidden ${SHELF_ROWS_CLASS[rows]} ${tight ? "gap-y-2 pb-1" : "gap-y-3 pb-2"}`}
+          className={`-mx-1 grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto px-1 pb-2 [grid-auto-columns:8.5rem] [scrollbar-width:none] [-ms-overflow-style:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:[grid-auto-columns:11.5rem] lg:[grid-auto-columns:13rem] xl:[grid-auto-columns:13.5rem] [&::-webkit-scrollbar]:hidden ${SHELF_ROWS_CLASS[rows]}`}
         >
-          {orderedGames.map((game) => (
+          {visibleGames.map((game) => (
             <div key={game.id} className="w-full min-w-0 snap-start">
               {renderGame(game)}
             </div>
@@ -725,133 +690,6 @@ function GameRail({
             </button>
           </>
         )}
-      </div>
-    </section>
-  );
-}
-
-// Tools that are on the board but not open yet. They show as greyed-out cards
-// with no link, so a visitor knows what is coming without a dead click.
-const UPCOMING_TOOLS: { id: string; label: string; blurb: string; icon: ToolUpcomingIcon }[] = [
-  {
-    id: "youtube",
-    label: "YT unblocked",
-    blurb: "Watch YouTube on a network that blocks it.",
-    icon: Youtube,
-  },
-  {
-    id: "vms",
-    label: "VMs",
-    blurb: "A virtual machine in the browser for classwork.",
-    icon: Server,
-  },
-  {
-    id: "music",
-    label: "Unblocked music",
-    blurb: "Play music on a network that blocks it.",
-    icon: Music,
-  },
-  {
-    id: "images",
-    label: "Unblocked images",
-    blurb: "Browse image sites a school filter blocks.",
-    icon: Images,
-  },
-];
-
-type ToolUpcomingIcon = React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-
-/** The network's other sites (games, movies, chat, proxy, AI) in one shelf. */
-function MathClassToolsSection() {
-  return (
-    <section aria-labelledby="catalog-tools-heading" className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <h3
-          id="catalog-tools-heading"
-          className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-zinc-200"
-        >
-          <Wrench aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-          <span className="truncate">Math class tools</span>
-        </h3>
-        <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
-          {NETWORK_SITES.length + UPCOMING_TOOLS.length}
-        </span>
-        <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
-      </div>
-
-      {/* One row that scrolls sideways: every card sits left and right of the
-          next one, never on a second line. */}
-      <div className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-2 sm:gap-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {NETWORK_SITES.map((site) => {
-          // A site with one address shows that address; mirrors keep their names.
-          const links = site.menu ?? [
-            { label: site.href.replace(/^https?:\/\//, "").replace(/\/$/, ""), href: site.href },
-          ];
-          return (
-            <article
-              key={site.id}
-              className="flex w-[15.5rem] shrink-0 snap-start flex-col gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.035] p-3 sm:w-[17rem]"
-            >
-              <div className="flex items-start gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-inset ring-white/10">
-                  <img
-                    src={site.logo}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                </span>
-                <div className="min-w-0">
-                  <h4 className="text-xs font-semibold leading-snug text-zinc-100">{site.label}</h4>
-                  <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{site.blurb}</p>
-                </div>
-              </div>
-              <div className="mt-auto flex flex-col gap-1">
-                {links.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={link.note ? `${link.label} (${link.note})` : link.label}
-                    aria-label={`${site.label}: ${link.label}`}
-                    className="group/link flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2 py-1.5 text-[11px] text-zinc-300 transition-colors hover:border-white/[0.18] hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-                  >
-                    <span className="truncate">{link.label}</span>
-                    <ExternalLink
-                      aria-hidden="true"
-                      className="h-3 w-3 shrink-0 opacity-50 transition-opacity group-hover/link:opacity-100"
-                    />
-                  </a>
-                ))}
-              </div>
-            </article>
-          );
-        })}
-
-        {UPCOMING_TOOLS.map((tool) => (
-          <article
-            key={tool.id}
-            aria-disabled="true"
-            className="flex w-[15.5rem] shrink-0 snap-start flex-col gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 opacity-55 sm:w-[17rem]"
-          >
-            <div className="flex items-start gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] text-zinc-400 ring-1 ring-inset ring-white/10">
-                <tool.icon aria-hidden={true} className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <h4 className="text-xs font-semibold leading-snug text-zinc-300">{tool.label}</h4>
-                <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{tool.blurb}</p>
-              </div>
-            </div>
-            <div className="mt-auto flex items-center justify-between gap-2 rounded-lg border border-dashed border-white/[0.1] px-2 py-1.5 text-[11px] text-zinc-500">
-              <span>Coming soon</span>
-              <Hourglass aria-hidden="true" className="h-3 w-3" />
-            </div>
-          </article>
-        ))}
       </div>
     </section>
   );
@@ -2988,19 +2826,37 @@ export function GameCatalog({
           )}
 
           {!isFiltered && qualityGames.length > 0 && (
-            <GameRail
-              id="quality"
-              title={CATEGORY_NAMES.quality}
-              icon={CATEGORY_ICONS.quality}
-              total={qualityGames.length}
-              games={qualityGames}
-              rows={2}
-              tight
-              showAll
-              rowMajor
-              onSeeAll={() => seeAllCategory("quality")}
-              renderGame={(game) => renderGameCard(game, "rail")}
-            />
+            <section aria-labelledby="catalog-quality-heading" className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <h3
+                  id="catalog-quality-heading"
+                  className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-zinc-200"
+                >
+                  <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                  <span className="truncate">{CATEGORY_NAMES.quality}</span>
+                </h3>
+                <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
+                  {qualityGames.length}
+                </span>
+                <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
+                <button
+                  type="button"
+                  onClick={() => seeAllCategory("quality")}
+                  aria-label={`See all ${qualityGames.length} ${CATEGORY_NAMES.quality} games`}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  See all
+                  <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              {/* The hand-picked list reads down the page in tight rows, so it
+                  scrolls up and down with the catalog instead of sideways. */}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                {qualityGames.map((game) => (
+                  <React.Fragment key={game.id}>{renderGameCard(game, "rail")}</React.Fragment>
+                ))}
+              </div>
+            </section>
           )}
 
           {!isFiltered && freshReleases.length > 0 && (
@@ -3010,8 +2866,6 @@ export function GameCatalog({
               onLaunch={launchGame}
             />
           )}
-
-          {!isFiltered && <MathClassToolsSection />}
 
           {!isFiltered && <BroGamesSection games={playableGames} onLaunch={launchGame} />}
 
