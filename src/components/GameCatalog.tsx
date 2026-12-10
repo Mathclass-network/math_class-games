@@ -475,23 +475,61 @@ function FreshReleasesRail({
 }
 
 /**
- * Browsers restore a panel's sideways offset on a reload, which can leave a
- * shelf parked at its last card. A shelf always opens at its first card.
+ * Browsers restore a panel's sideways offset on a reload, and the cards of a
+ * shelf arrive a moment after its first paint. A shelf therefore opens at its
+ * first card and holds it until the reader moves the shelf.
  */
 function useStartAtFront(ref: React.RefObject<HTMLDivElement | null>) {
-  React.useEffect(() => {
+  const stopRef = React.useRef<() => void>(() => {});
+
+  React.useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    // Scroll anchoring must not pull the shelf sideways while its cards load.
+    element.style.overflowAnchor = "none";
+    let readerMoved = false;
     const reset = () => {
-      const element = ref.current;
-      if (element && element.scrollLeft !== 0) element.scrollLeft = 0;
+      // The shelf rests a few pixels in because of its own padding and snapping.
+      if (readerMoved || element.scrollLeft <= SHELF_EDGE_SLACK_PX) return;
+      element.scrollLeft = 0;
     };
+    const stop = () => {
+      readerMoved = true;
+    };
+    stopRef.current = stop;
+
     reset();
+    const frame = window.requestAnimationFrame(reset);
+    const timers = [80, 250, 700].map((delay) => window.setTimeout(reset, delay));
+    // A restore can land after load, so keep holding the start until a reader
+    // gesture on the shelf hands it back.
+    element.addEventListener("scroll", reset, { passive: true });
+    element.addEventListener("wheel", stop, { passive: true });
+    element.addEventListener("touchstart", stop, { passive: true });
+    element.addEventListener("pointerdown", stop, { passive: true });
+    element.addEventListener("keydown", stop);
+    // A Tab into a card that sits off screen is a reader move too.
+    element.addEventListener("focusin", stop);
     window.addEventListener("load", reset);
     window.addEventListener("pageshow", reset);
+
     return () => {
+      stopRef.current = () => {};
+      window.cancelAnimationFrame(frame);
+      timers.forEach((timer) => window.clearTimeout(timer));
+      element.removeEventListener("scroll", reset);
+      element.removeEventListener("wheel", stop);
+      element.removeEventListener("touchstart", stop);
+      element.removeEventListener("pointerdown", stop);
+      element.removeEventListener("keydown", stop);
+      element.removeEventListener("focusin", stop);
       window.removeEventListener("load", reset);
       window.removeEventListener("pageshow", reset);
     };
   }, [ref]);
+
+  // The shelf's own arrow buttons move it too, and that move must stick.
+  return React.useCallback(() => stopRef.current(), []);
 }
 
 /** One genre shelf: a heading, a See all link, and cards that scroll sideways. */
@@ -516,7 +554,7 @@ function GameRail({
   renderGame: (game: GameItem) => React.ReactNode;
 }) {
   const scrollerRef = React.useRef<HTMLDivElement>(null);
-  useStartAtFront(scrollerRef);
+  const holdAtFront = useStartAtFront(scrollerRef);
   const [edges, setEdges] = React.useState({ left: false, right: false });
   // A shelf starts with one screenful of cards; reaching its far edge appends
   // another batch to the same row without leaving the home page.
@@ -572,6 +610,7 @@ function GameRail({
   const scrollShelf = (direction: 1 | -1) => {
     const element = scrollerRef.current;
     if (!element) return;
+    holdAtFront();
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     element.scrollBy({
       left: direction * Math.max(element.clientWidth * 0.8, 240),
