@@ -677,7 +677,7 @@ export function App() {
         {/* 3D Top Navigation Bar */}
         <header className="px-2 pt-1.5 sm:px-4 sm:pt-3 shrink-0 z-20">
           <div
-            className="solid-3d-panel relative flex w-full items-center gap-1.5 px-2 py-1.5 sm:gap-2.5 sm:px-3 sm:py-2 lg:min-h-[3.5rem]"
+            className="solid-3d-panel relative flex w-full flex-wrap items-center gap-1.5 px-2 py-1.5 sm:flex-nowrap sm:gap-2.5 sm:px-3 sm:py-2 lg:min-h-[3.5rem]"
             style={{
               background: "#1d1d1d",
               borderRadius: 16,
@@ -808,13 +808,14 @@ export function App() {
               </div>
             </div>
 
-            {/* Centre: the network menu, with Settings at its left edge. */}
+            {/* Centre: the network menu, with Settings at its left edge. Phones
+                drop it to a second row so the three names are readable. */}
             <div
-              className={`order-3 min-w-0 flex-1 items-center justify-center ${
+              className={`order-4 w-full min-w-0 items-center justify-start sm:order-3 sm:w-auto sm:flex-1 sm:justify-center ${
                 mobilePanel === "chat" ? "hidden md:flex" : "flex"
               }`}
             >
-              <div className="flex max-w-full items-center overflow-x-auto rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+              <div className="flex w-full max-w-full items-center overflow-x-auto rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:w-auto">
                 <HeaderNetworkMenu
                   onOpenSettings={openSettings}
                   onShare={() => window.dispatchEvent(new Event(SHARE_EVENT))}
@@ -822,7 +823,7 @@ export function App() {
               </div>
             </div>
 
-            <div className="relative z-10 order-4 flex shrink-0 items-center gap-1 sm:gap-2">
+            <div className="relative z-10 order-3 ml-auto flex shrink-0 items-center gap-1 sm:order-4 sm:gap-2">
               <AdFreeButton />
               <ShareButton showButton={false} />
             </div>

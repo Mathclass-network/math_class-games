@@ -24,19 +24,27 @@ export const NETWORK_GROUPS: NetworkGroup[] = [
     label: "Unblocked sites",
     shortLabel: "Unblocked",
     blurb: "Games, movies and chat on hosts a school filter lets through.",
+    upcoming: [
+      { label: "Unblocked music", note: "Coming soon" },
+      { label: "Unblocked images", note: "Coming soon" },
+    ],
   },
   {
     id: "proxy",
     label: "Web proxy & VM",
     shortLabel: "Proxy & VM",
     blurb: "Proxy mirrors for blocked pages, and a VM for classwork.",
-    upcoming: [{ label: "Virtual machine", note: "Coming soon" }],
+    upcoming: [{ label: "VM", note: "Coming soon" }],
   },
   {
     id: "ai",
     label: "AI",
     shortLabel: "AI",
     blurb: "The AI assistant, on a host the filter lets through.",
+    upcoming: [
+      { label: "AI humanized", note: "Coming soon" },
+      { label: "Essay writer AI", note: "Coming soon" },
+    ],
   },
 ];
 

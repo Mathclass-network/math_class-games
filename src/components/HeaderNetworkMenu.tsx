@@ -141,7 +141,12 @@ export function HeaderNetworkMenu({
           const sites = NETWORK_SITES.filter((site) => site.group === group.id);
           return (
             <NavigationMenuItem key={group.id} value={group.id}>
-              <NavigationMenuTrigger aria-label={group.label} title={group.label}>
+              {/* A 36px tap target on a phone: the header's own buttons are 32. */}
+              <NavigationMenuTrigger
+                aria-label={group.label}
+                title={group.label}
+                className="h-9 px-2.5 sm:px-2.5"
+              >
                 <span className="whitespace-nowrap">
                   <span className="sm:hidden">{group.shortLabel}</span>
                   <span className="hidden sm:inline">{group.label}</span>
