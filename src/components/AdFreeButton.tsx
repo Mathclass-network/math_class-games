@@ -1,6 +1,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { BadgeCheck, CreditCard, Hourglass, Sparkles, X } from "lucide-react";
+import { BadgeCheck, Check, CreditCard, Hourglass, Sparkles, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   AD_FREE_HOUR_MS,
   formatAdFreeLeft,
@@ -137,23 +138,26 @@ export function AdFreeButton() {
 
   return (
     <>
-      <button
-        type="button"
+      {/* Primary, medium, with a leading check, like the reference button. */}
+      <Button
+        variant="primary"
+        size="sm"
         onClick={open}
         title={
           active ? `Ad free for ${formatAdFreeLeft(leftMs)} more` : "Go ad free for one hour"
         }
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-transparent px-2.5 text-[11px] font-medium text-zinc-200 transition-colors hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:h-9 sm:px-3"
+        className="h-8 shrink-0 gap-1.5 px-2.5 text-[11px] sm:h-9 sm:px-3"
       >
+        <Check aria-hidden="true" data-icon className="h-3.5 w-3.5 shrink-0" />
         <span>{active ? "Ad-free" : "Go ad free"}</span>
         {active && (
-          <span className="font-mono tabular-nums text-amber-300">
+          <span className="font-mono tabular-nums opacity-80">
             {formatAdFreeLeft(leftMs)}
           </span>
         )}
-      </button>
+      </Button>
 
       {isOpen &&
         createPortal(
