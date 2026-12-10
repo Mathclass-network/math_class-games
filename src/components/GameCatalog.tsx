@@ -139,6 +139,8 @@ const QUALITY_GAME_IDS = [
   "game-only-up",
   "game-gunspin",
   "game-basketball-legends",
+  "game-baseball-bros",
+  "game-football-bros",
   "game-retro-bowl",
   "game-awsome-tanks",
   "game-drift-boss",
@@ -169,6 +171,8 @@ const QUALITY_GAME_ID_SET: ReadonlySet<string> = new Set(QUALITY_GAME_IDS);
 // live on the hub, and the shelf keeps this order instead of sorting by plays so
 // a brand-new game is never buried at the end.
 const FRESH_RELEASES = [
+  { id: "game-football-bros", date: "2026-12-10" },
+  { id: "game-baseball-bros", date: "2026-12-10" },
   { id: "game-minecraft-beta", date: "2026-12-09" },
   { id: "game-chess", date: "2026-12-08" },
   { id: "game-infinite-craft", date: "2026-12-07" },

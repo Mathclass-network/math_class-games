@@ -557,6 +557,12 @@
 "height": 512,
 "srcset": "/covers/game-bad-ice-cream-128.webp 128w, /covers/game-bad-ice-cream-256.webp 256w, /covers/game-bad-ice-cream.webp 512w"
 },
+"game-baseball-bros": {
+"src": "/covers/game-baseball-bros.webp",
+"width": 512,
+"height": 512,
+"srcset": "/covers/game-baseball-bros-128.webp 128w, /covers/game-baseball-bros-256.webp 256w, /covers/game-baseball-bros.webp 512w"
+},
 "game-basket-random": {
 "src": "/covers/game-basket-random.webp",
 "width": 512,
@@ -724,6 +730,12 @@
 "width": 512,
 "height": 512,
 "srcset": "/covers/game-flappy-bird-128.webp 128w, /covers/game-flappy-bird-256.webp 256w, /covers/game-flappy-bird.webp 512w"
+},
+"game-football-bros": {
+"src": "/covers/game-football-bros.webp",
+"width": 512,
+"height": 512,
+"srcset": "/covers/game-football-bros-128.webp 128w, /covers/game-football-bros-256.webp 256w, /covers/game-football-bros.webp 512w"
 },
 "game-geometry-dash": {
 "src": "/covers/game-geometry-dash.webp",
@@ -976,6 +988,12 @@
 "width": 512,
 "height": 320,
 "srcset": "/covers/game-worlds-hardest-game-128.webp 128w, /covers/game-worlds-hardest-game-256.webp 256w, /covers/game-worlds-hardest-game.webp 512w"
+},
+"game-yohoho": {
+"src": "/covers/game-yohoho.webp",
+"width": 512,
+"height": 512,
+"srcset": "/covers/game-yohoho-128.webp 128w, /covers/game-yohoho-256.webp 256w, /covers/game-yohoho.webp 512w"
 },
 "gf-alone-in-the-evil-mansion": {
 "src": "/covers/gf-alone-in-the-evil-mansion.webp",
@@ -7684,12 +7702,6 @@
 "width": 508,
 "height": 512,
 "srcset": "/covers/hf-xx142-b2exe-128.webp 128w, /covers/hf-xx142-b2exe-256.webp 256w, /covers/hf-xx142-b2exe.webp 508w"
-},
-"game-yohoho": {
-"src": "/covers/game-yohoho.webp",
-"width": 512,
-"height": 512,
-"srcset": "/covers/game-yohoho-128.webp 128w, /covers/game-yohoho-256.webp 256w, /covers/game-yohoho.webp 512w"
 },
 "hf-yohoho": {
 "src": "/covers/hf-yohoho.webp",

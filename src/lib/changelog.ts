@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.33";
+export const SITE_VERSION = "1.7.34";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.34",
+    date: "December 2026",
+    title: "Baseball Bros and Football Bros join the hub",
+    changes: [
+      "Baseball Bros is here: pitch, bat, dive, and steal bases in fast online baseball with franchise mode.",
+      "Football Bros is here: call the play, throw deep, and stiff-arm tacklers in fast online football with college teams.",
+      "Both games load from this site and show their own cover on the game card.",
+      "Both games are in Some Popular Games and lead Released this week.",
+    ],
+  },
   {
     version: "1.7.33",
     date: "December 2026",
