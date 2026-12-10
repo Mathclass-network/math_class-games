@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ExternalLink, Settings } from "lucide-react";
+import { ExternalLink, Settings, Share2 } from "lucide-react";
 import { NETWORK_SITES } from "@/lib/networkSites";
 import {
   NavigationMenu,
@@ -10,35 +10,81 @@ import {
   NavigationMenuPopup,
   NavigationMenuPositioner,
   NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
 } from "./ui/navigation-menu";
+
+function MenuAction({
+  icon,
+  label,
+  note,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  note: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full cursor-pointer items-start gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+    >
+      <span className="mt-0.5 shrink-0 text-zinc-400">{icon}</span>
+      <span className="min-w-0">
+        <span className="block text-xs font-medium text-zinc-100">{label}</span>
+        <span className="mt-0.5 block text-[11px] leading-snug text-zinc-500">{note}</span>
+      </span>
+    </button>
+  );
+}
 
 // The other math_class sites live in one menu: each trigger opens a panel with
 // that site's addresses. Settings sits first so the gear is always on screen,
-// even when a phone has to scroll the site names sideways.
+// even when a phone has to scroll the site names sideways. Share lives in the
+// Settings panel so the header keeps one action next to the network names.
 export function HeaderNetworkMenu({
   onOpenSettings,
-  settingsOpen,
+  onShare,
 }: {
   onOpenSettings: () => void;
-  settingsOpen: boolean;
+  onShare: () => void;
 }) {
+  const [openValue, setOpenValue] = React.useState<string | null>(null);
+
+  const runAndClose = (action: () => void) => {
+    setOpenValue(null);
+    action();
+  };
+
   return (
-    <NavigationMenu aria-label="math_class sites">
+    <NavigationMenu
+      aria-label="math_class sites"
+      value={openValue}
+      onValueChange={setOpenValue}
+    >
       <NavigationMenuList>
-        <NavigationMenuItem>
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            title="Settings & Site Lock"
-            aria-haspopup="dialog"
-            aria-expanded={settingsOpen}
-            className={navigationMenuTriggerStyle()}
-          >
+        <NavigationMenuItem value="settings">
+          <NavigationMenuTrigger aria-label="Settings and share" title="Settings and share">
             <Settings aria-hidden="true" className="h-3.5 w-3.5" />
             <span className="hidden md:inline">Settings</span>
             <span className="sr-only md:hidden">Settings</span>
-          </button>
+          </NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <div className="w-60">
+              <MenuAction
+                icon={<Settings aria-hidden="true" className="h-3.5 w-3.5" />}
+                label="Settings"
+                note="Site lock, panic key and more"
+                onClick={() => runAndClose(onOpenSettings)}
+              />
+              <MenuAction
+                icon={<Share2 aria-hidden="true" className="h-3.5 w-3.5" />}
+                label="Share this page"
+                note="Link, QR code or your device"
+                onClick={() => runAndClose(onShare)}
+              />
+            </div>
+          </NavigationMenuContent>
         </NavigationMenuItem>
 
         {NETWORK_SITES.map((site) => {
@@ -51,7 +97,7 @@ export function HeaderNetworkMenu({
             },
           ];
           return (
-            <NavigationMenuItem key={site.id}>
+            <NavigationMenuItem key={site.id} value={site.id}>
               <NavigationMenuTrigger aria-label={site.label} title={`${site.label} links`}>
                 <img
                   src={site.logo}
