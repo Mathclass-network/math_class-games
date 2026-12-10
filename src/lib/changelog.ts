@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.34";
+export const SITE_VERSION = "1.7.36";
 
 export interface ChangelogEntry {
   version: string;
@@ -12,7 +12,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "1.7.34",
+    version: "1.7.36",
     date: "December 2026",
     title: "Baseball Bros and Football Bros join the hub",
     changes: [
@@ -20,6 +20,26 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Football Bros is here: call the play, throw deep, and stiff-arm tacklers in fast online football with college teams.",
       "Both games load from this site and show their own cover on the game card.",
       "Both games are in Some Popular Games and lead Released this week.",
+    ],
+  },
+  {
+    version: "1.7.35",
+    date: "December 2026",
+    title: "Both ad-free offers open the sponsor, with a 5 second wait",
+    changes: [
+      "Both offers in the Go ad free popup now open asianfilm.org, the same link the resume popup uses.",
+      "You must wait 5 seconds between the two clicks. The second card shows the countdown.",
+      "The header button is now a quiet outline button. While the hour runs, it shows the time left in amber.",
+    ],
+  },
+  {
+    version: "1.7.34",
+    date: "December 2026",
+    title: "Three rows of popular games, and a Bro games row",
+    changes: [
+      "Some Popular Games now shows three rows of cards instead of two, so more of the hand-picked list is on screen at once.",
+      "A new Bro games series row sits under Math class tools. It has Basket Bros, Football Bros, Soccer Bros, Baseball Bros and Wrestle Bros.",
+      "Each Bro games card opens the game on its official site in a new tab, because those sites do not load inside another page.",
     ],
   },
   {
