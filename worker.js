@@ -15,6 +15,9 @@ const PROXY_ORIGINS = {
   skc: "https://googleusercontent.b-cdn.net",
   skb: "https://smashkartsgc.b-cdn.net",
   gs: "https://www.gstatic.com",
+  // Moto X3M 3 is the one game in its series that the mirror does not hold, so
+  // its build comes from Y8 through this origin instead.
+  y8: "https://storage.y8.com",
 };
 
 // Short names for the quality games that live off-site. The browser only ever
@@ -139,7 +142,7 @@ function aliasedExternalPath(network, path) {
 }
 
 async function proxyExternalGame(request, pathname) {
-  const match = pathname.match(/^\/api\/proxy\/(ogc|og|raw|jsd|skc|skb|gs|gh)(\/.*)$/);
+  const match = pathname.match(/^\/api\/proxy\/(ogc|og|raw|jsd|skc|skb|gs|gh|y8)(\/.*)$/);
   if (!match || match[2].includes("..")) return null;
   const network = match[1];
   // The Smash Karts CDNs sit behind bunny.net, which rejects a request that

@@ -53,6 +53,13 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Driving", "Stunts", "Racing", "Arcade"]
   },
   {
+    id: "game-moto-x3m-3",
+    name: "Moto X3M 3",
+    url: "/games/moto-x3m-3.html",
+    description: "Season 3 of the stunt bike series: 22 tracks of ramps, saw blades, loops and timed flips.",
+    tags: ["Driving", "Stunts", "Racing", "Arcade"]
+  },
+  {
     id: "game-drift-boss",
     name: "Drift Boss",
     url: "/games/db.html",

@@ -954,19 +954,24 @@ const MOTO_X3M_GAMES = [
     blurb: "Season 2 adds new bikes, loops and harder tracks.",
   },
   {
-    id: "hf-moto-x3m-pool",
-    name: "Moto X3M Pool",
-    blurb: "The summer edition: flips and dives over water.",
-  },
-  {
-    id: "hf-moto-x3m-spooky",
-    name: "Moto X3M Spooky",
-    blurb: "The Halloween edition, with pumpkins and haunted ramps.",
+    id: "game-moto-x3m-3",
+    name: "Moto X3M 3",
+    blurb: "Season 3: 22 tracks of saw blades, ramps and timed flips.",
   },
   {
     id: "hf-moto-x3m-winter",
     name: "Moto X3M Winter",
     blurb: "Snowy tracks, ice ramps and slippery landings.",
+  },
+  {
+    id: "hf-moto-x3m-pool",
+    name: "Moto X3M Pool Party",
+    blurb: "The summer edition: flips and dives over water.",
+  },
+  {
+    id: "hf-moto-x3m-spooky",
+    name: "Moto X3M Spooky Land",
+    blurb: "The Halloween edition, with pumpkins and haunted ramps.",
   },
 ] as const;
 

@@ -1137,14 +1137,14 @@ export const HFMANOR_GAMES: GameItem[] = [
   },
   {
     id: "hf-moto-x3m-pool",
-    name: "Moto X3M Pool",
+    name: "Moto X3M Pool Party",
     url: "/api/mp/motox3m-pool/index.html",
     description: "Get behind the wheel in this free browser driving game — no download needed.",
     tags: ["Driving","Arcade"],
   },
   {
     id: "hf-moto-x3m-spooky",
-    name: "Moto X3M Spooky",
+    name: "Moto X3M Spooky Land",
     url: "/api/mp/motox3m-spooky/index.html",
     description: "Get behind the wheel in this free browser driving game — no download needed.",
     tags: ["Driving","Arcade"],
