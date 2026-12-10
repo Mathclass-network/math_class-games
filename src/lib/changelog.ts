@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.37";
+export const SITE_VERSION = "1.7.38";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.38",
+    date: "December 2026",
+    title: "A real 24 hour Top 10, Basket Bros in the hub, and bigger chart text",
+    changes: [
+      "Top 10 today now counts only plays from the last 24 hours. The hub stores a count for every hour, and the chart adds up the last day.",
+      "Top 10 today uses the fire symbol, and its heading and game names are a little bigger.",
+      "Basket Bros now plays inside the hub through the game proxy instead of opening basketbros.io in a new tab.",
+      "The header menus and the sort menu now draw above the hero cover art.",
+    ],
+  },
   {
     version: "1.7.37",
     date: "December 2026",

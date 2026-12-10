@@ -281,9 +281,15 @@ function ScrollEdgeBlur() {
 function TopTenChart({
   games,
   onLaunch,
+  title = "Top 10 today",
+  badge = "Past 24 hours",
+  allTime = false,
 }: {
   games: GameItem[];
   onLaunch: (game: GameItem, event: React.MouseEvent) => void;
+  title?: string;
+  badge?: string;
+  allTime?: boolean;
 }) {
   const scrollerRef = React.useRef<HTMLDivElement>(null);
   useStartAtFront(scrollerRef);
@@ -293,16 +299,25 @@ function TopTenChart({
       <div className="flex items-center gap-2">
         <h3
           id="top-ten-heading"
-          className="flex items-center gap-1.5 text-xs font-semibold text-zinc-200"
+          className="flex items-center gap-1.5 text-sm font-semibold text-zinc-200"
         >
-          <Flame aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />
-          Top 10 today
+          {allTime ? (
+            <Trophy aria-hidden="true" className="h-3.5 w-3.5 text-amber-300" />
+          ) : (
+            <span aria-hidden="true" className="text-sm leading-none">🔥</span>
+          )}
+          {title}
         </h3>
         <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
-        <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
-          Most played
+        <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300">
+          {badge}
         </span>
       </div>
+      {games.length === 0 ? (
+        <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-4 text-xs text-zinc-500">
+          No plays in the last 24 hours yet. The chart fills as people play.
+        </p>
+      ) : (
       <div className="relative">
       <div
         ref={scrollerRef}
@@ -327,7 +342,7 @@ function TopTenChart({
             <span className="relative block aspect-[3/4] w-24 overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.03] transition-colors group-hover:border-amber-300/40">
               <GameCoverArt game={game} accent={gameAccent(game)} compact />
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent px-1.5 pb-1.5 pt-5">
-                <span className="line-clamp-2 text-[11px] font-semibold leading-tight text-white">
+                <span className="line-clamp-2 text-xs font-semibold leading-tight text-white">
                   {game.name}
                 </span>
               </span>
@@ -337,6 +352,7 @@ function TopTenChart({
       </div>
       <ScrollEdgeBlur />
       </div>
+      )}
     </section>
   );
 }
@@ -753,16 +769,17 @@ function MathClassToolsSection() {
   );
 }
 
-// The Bros series from Blue Wizard Digital. These official game pages refuse
-// to load inside another site's frame, so each card is a direct link that opens
-// the game on its own site in a new tab.
+// The Bros series from Blue Wizard Digital. Most official pages refuse to load
+// inside another site's frame, so those cards open the game on its own site.
+// Basket Bros has a copy this hub can serve through /api/mp, so it plays here.
 const BRO_GAMES = [
   {
     id: "basket",
     name: "Basket Bros",
-    url: "https://basketbros.io/",
+    url: "/api/mp/basketbros-io/index.html",
     art: "/images/bros/basket.webp",
     blurb: "Dunk on your bros in fast arcade basketball.",
+    internal: true,
   },
   {
     id: "football",
@@ -795,7 +812,11 @@ const BRO_GAMES = [
 ] as const;
 
 /** The five Bros games, in one row that scrolls sideways on small screens. */
-function BroGamesSection() {
+function BroGamesSection({
+  onLaunch,
+}: {
+  onLaunch: (game: GameItem, event?: React.MouseEvent) => void;
+}) {
   return (
     <section aria-labelledby="catalog-bros-heading" className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
@@ -810,17 +831,32 @@ function BroGamesSection() {
           {BRO_GAMES.length}
         </span>
         <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
-        <span className="hidden shrink-0 text-[11px] text-zinc-500 sm:inline">Official site</span>
       </div>
 
       <div className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {BRO_GAMES.map((game) => (
+        {BRO_GAMES.map((game) => {
+          const internal = "internal" in game && game.internal;
+          const item: GameItem | null = internal
+            ? {
+                id: "hf-basketbros-io",
+                name: game.name,
+                url: game.url,
+                description: game.blurb,
+                tags: ["Sports", "Basketball"],
+                cover: true,
+              }
+            : null;
+          return (
           <a
             key={game.id}
             href={game.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${game.name}: play on the official site in a new tab`}
+            {...(internal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+            onClick={item ? (event) => onLaunch(item, event) : undefined}
+            aria-label={
+              internal
+                ? `${game.name}: play in the hub`
+                : `${game.name}: play on the official site in a new tab`
+            }
             className="group flex w-[15.5rem] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.035] transition-colors hover:border-white/[0.18] hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-[17rem]"
           >
             <span className="relative block aspect-[16/10] w-full overflow-hidden bg-black">
@@ -840,20 +876,28 @@ function BroGamesSection() {
               />
               <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 pb-2">
                 <span className="truncate text-xs font-semibold text-white">{game.name}</span>
-                <ExternalLink
-                  aria-hidden="true"
-                  className="h-3 w-3 shrink-0 text-white/60 transition-colors group-hover:text-white"
-                />
+                {internal ? (
+                  <Play
+                    aria-hidden="true"
+                    className="h-3 w-3 shrink-0 fill-current text-white/60 transition-colors group-hover:text-white"
+                  />
+                ) : (
+                  <ExternalLink
+                    aria-hidden="true"
+                    className="h-3 w-3 shrink-0 text-white/60 transition-colors group-hover:text-white"
+                  />
+                )}
               </span>
             </span>
             <span className="flex flex-1 flex-col gap-1 p-3">
               <span className="text-[11px] leading-snug text-zinc-400">{game.blurb}</span>
               <span className="mt-auto text-[11px] font-medium text-amber-300">
-                Play on the official site
+                {internal ? "Play here" : "Play on the official site"}
               </span>
             </span>
           </a>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
@@ -1686,7 +1730,12 @@ export function GameCatalog({
           byId.get(game.id) ||
           (game.url ? byUrl.get(urlKey(game.url)) : undefined) ||
           byName.get(nameKey(game.name));
-        return stat ? { ...game, clicks: Math.max(game.clicks || 0, stat.clicks) } : game;
+        if (!stat) return game;
+        return {
+          ...game,
+          clicks: Math.max(game.clicks || 0, stat.clicks),
+          recentClicks: stat.recentClicks ?? game.recentClicks,
+        };
       })
     );
     setPopularGameIds(topGameIdsByClicks(stats));
@@ -2235,6 +2284,18 @@ export function GameCatalog({
     [trendingGames]
   );
 
+  // The home chart is "today" for real: only games the hub counted in the last
+  // 24 hours, ranked by those clicks. The Trending view keeps the all-time
+  // list, so it still fills on a quiet day.
+  const todayGames = React.useMemo(
+    () =>
+      games
+        .filter((game) => !game.disabled && !hiddenGames[game.id] && (game.recentClicks || 0) > 0)
+        .sort((a, b) => (b.recentClicks || 0) - (a.recentClicks || 0))
+        .slice(0, 10),
+    [games, hiddenGames]
+  );
+
   const filteredGames = React.useMemo(() => {
     const trimmedQuery = searchQuery.trim();
     let list = games;
@@ -2617,7 +2678,7 @@ export function GameCatalog({
                   role="menu"
                   aria-label="Sort and filter games"
                   onKeyDown={handleFilterMenuKeyDown}
-                  className="absolute right-0 top-full z-30 mt-2 min-w-48 overflow-hidden rounded-xl border border-white/[0.08] bg-[#1d1d1d] p-1.5 shadow-2xl"
+                  className="absolute right-0 top-full z-50 mt-2 min-w-48 overflow-hidden rounded-xl border border-white/[0.08] bg-[#1d1d1d] p-1.5 shadow-2xl"
                 >
                   <div className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                     Sort by
@@ -2870,12 +2931,16 @@ export function GameCatalog({
 
           <SponsoredLink className="px-1" />
 
-          {!isFiltered && trendingGames.length > 0 && (
-            <TopTenChart games={trendingGames} onLaunch={launchGame} />
-          )}
+          {!isFiltered && <TopTenChart games={todayGames} onLaunch={launchGame} />}
 
           {selectedCategory === "trending" && !searching && trendingGames.length > 0 && (
-            <TopTenChart games={trendingGames} onLaunch={launchGame} />
+            <TopTenChart
+              games={trendingGames}
+              onLaunch={launchGame}
+              title="Top 10 all time"
+              badge="Most played"
+              allTime
+            />
           )}
 
           {!isFiltered && qualityGames.length > 0 && (
@@ -2901,7 +2966,7 @@ export function GameCatalog({
 
           {!isFiltered && <MathClassToolsSection />}
 
-          {!isFiltered && <BroGamesSection />}
+          {!isFiltered && <BroGamesSection onLaunch={playGame} />}
 
           {!isFiltered && genreShelves.length > 0 && (
             <div className="flex flex-col gap-8">

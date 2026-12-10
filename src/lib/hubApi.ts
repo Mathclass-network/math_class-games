@@ -102,7 +102,10 @@ export interface GameStats {
   id: string;
   name: string;
   url: string;
+  /** All clicks the hub has counted. */
   clicks: number;
+  /** Clicks in the last 24 hours, once the hub reports them. */
+  recentClicks?: number;
 }
 
 // The chat panel's first paint, its poll and the notification feed all read
