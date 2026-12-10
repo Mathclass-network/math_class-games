@@ -323,7 +323,7 @@ function TopTenChart({
       </div>
       {games.length === 0 ? (
         <p className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-4 text-xs text-zinc-500">
-          No plays in the last 24 hours yet. The chart fills as people play.
+          No games to chart yet. The chart fills as people play.
         </p>
       ) : (
       <div className="relative">
@@ -2263,15 +2263,35 @@ export function GameCatalog({
   );
 
   // The home chart is "today" for real: only games the hub counted in the last
-  // 24 hours, ranked by those clicks. The Trending view keeps the all-time
-  // list, so it still fills on a quiet day.
-  const todayGames = React.useMemo(
-    () =>
-      games
-        .filter((game) => !game.disabled && !hiddenGames[game.id] && (game.recentClicks || 0) > 0)
-        .sort((a, b) => (b.recentClicks || 0) - (a.recentClicks || 0))
-        .slice(0, 10),
-    [games, hiddenGames]
+  // 24 hours, ranked by those clicks. The hub only reports that count once its
+  // hourly buckets exist, so until then (and on a day with no plays at all) the
+  // chart falls back instead of showing an empty row: the all-time leaders when
+  // the hub answered, or the curated popular games when it did not.
+  const todayGames = React.useMemo(() => {
+    const available = games.filter(
+      (game) =>
+        !game.disabled &&
+        !hiddenGames[game.id] &&
+        !game.id.startsWith("tool-") &&
+        !matchesCategory(game, "tools")
+    );
+    const recent = available
+      .filter((game) => (game.recentClicks || 0) > 0)
+      .sort((a, b) => (b.recentClicks || 0) - (a.recentClicks || 0))
+      .slice(0, 10);
+    if (recent.length > 0) return recent;
+    const ranked = [...available].sort((a, b) => totalPlays(b) - totalPlays(a));
+    if (ranked.length > 0 && totalPlays(ranked[0]) > 0) return ranked.slice(0, 10);
+    const byId = new Map(available.map((game) => [game.id, game]));
+    const curated = QUALITY_GAME_IDS.map((id) => byId.get(id)).filter(
+      (game): game is GameItem => !!game
+    );
+    return (curated.length > 0 ? curated : ranked).slice(0, 10);
+  }, [games, hiddenGames]);
+  // The heading only promises "today" when the hub really counted today.
+  const todayGamesAreRecent = React.useMemo(
+    () => todayGames.some((game) => (game.recentClicks || 0) > 0),
+    [todayGames]
   );
 
   const filteredGames = React.useMemo(() => {
@@ -2802,7 +2822,14 @@ export function GameCatalog({
 
           <SponsoredLink className="px-1" />
 
-          {!isFiltered && <TopTenChart games={todayGames} onLaunch={launchGame} />}
+          {!isFiltered && (
+            <TopTenChart
+              games={todayGames}
+              onLaunch={launchGame}
+              title={todayGamesAreRecent ? "Top 10 today" : "Top 10 all time"}
+              badge={todayGamesAreRecent ? "Past 24 hours" : "Most played"}
+            />
+          )}
 
           {selectedCategory === "trending" && !searching && trendingGames.length > 0 && (
             <TopTenChart
