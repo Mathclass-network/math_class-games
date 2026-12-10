@@ -483,6 +483,20 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Sports", "Basketball", "2 Player", "Physics", "Arcade"]
   },
   {
+    id: "game-baseball-bros",
+    name: "Baseball Bros",
+    url: "/games/baseball-bros.html",
+    description: "Pitch, bat, dive, and steal bases in fast online baseball with a full franchise season and wild hijinks.",
+    tags: ["Sports", "Baseball", "Multiplayer", "Arcade", "Physics"]
+  },
+  {
+    id: "game-football-bros",
+    name: "Football Bros",
+    url: "/games/football-bros.html",
+    description: "Call the play, throw deep, stiff-arm tacklers, and run a franchise season in fast online football.",
+    tags: ["Sports", "Football", "Multiplayer", "Arcade", "Physics"]
+  },
+  {
     id: "game-infinite-craft",
     name: "Infinite Craft",
     url: "/games/infinite-craft/index.html",
