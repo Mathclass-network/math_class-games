@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.43";
+export const SITE_VERSION = "1.7.44";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.44",
+    date: "December 2026",
+    title: "A short form earns one free ad free hour",
+    changes: [
+      "The Go ad free popup now has a third offer: fill in a short form and get 1 hour with no sponsored link and no resume popup.",
+      "The form opens in the same popup, and the hour starts by itself when you send the form.",
+      "This free hour counts toward the same three hours a day. When the three hours are used, the form offer says so until midnight.",
+    ],
+  },
   {
     version: "1.7.43",
     date: "December 2026",

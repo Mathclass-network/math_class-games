@@ -1,9 +1,11 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import {
+  ArrowLeft,
   BadgeCheck,
   Check,
   ExternalLink,
+  FileText,
   Gift,
   Hourglass,
   Sparkles,
@@ -33,6 +35,12 @@ const CLICK_COOLDOWN_MS = 5_000;
 // The paid offer. One dollar on PayPal buys permanent ad-free play plus the new
 // game perks, and PayPal sends the link after the payment.
 export const AD_FREE_OFFER_URL = "https://paypal.me/SawyerSchulz";
+
+// The form offer. The form runs in this popup as an iframe. Typeform sends a
+// "form-submit" message to this page when the visitor sends the form, and that
+// message starts the hour. The message carries only the form and response ids.
+export const AD_FREE_FORM_URL = "https://form.typeform.com/to/wDq3NpdT";
+const TYPEFORM_ORIGIN_SUFFIX = ".typeform.com";
 
 const PERKS = ["Ad free forever", "New game perks"];
 
@@ -103,9 +111,13 @@ function SponsorOfferCard({
 
 export function AdFreeButton() {
   const [isOpen, setIsOpen] = React.useState(false);
+  const [formOpen, setFormOpen] = React.useState(false);
   const [clickedSlots, setClickedSlots] = React.useState<number[]>([]);
   const [cooldownUntil, setCooldownUntil] = React.useState(0);
   const [now, setNow] = React.useState(Date.now);
+  // One form sending buys one hour; the flag stops a second message from
+  // claiming a second hour from the same submission.
+  const formClaimedRef = React.useRef(false);
   const clickedCount = clickedSlots.length;
   const cooldownLeft = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
   const active = useAdFreeActive();
@@ -141,14 +153,49 @@ export function AdFreeButton() {
     }
   }, [isOpen, active, clickedSlots.length]);
 
+  // The form is an iframe on Typeform's own site, so the browser posts its
+  // events here rather than calling a function. Only a message from a
+  // typeform.com page counts, and only the submit event claims the hour.
+  React.useEffect(() => {
+    if (!isOpen || !formOpen) return;
+    const onMessage = (event: MessageEvent) => {
+      if (!event.origin.endsWith(TYPEFORM_ORIGIN_SUFFIX)) return;
+      const data = event.data as unknown;
+      const type =
+        typeof data === "string"
+          ? data
+          : data && typeof data === "object"
+            ? (data as { type?: unknown }).type
+            : null;
+      if (type !== "form-submit" || formClaimedRef.current) return;
+      formClaimedRef.current = true;
+      const until = startAdFreeHour();
+      setNow(Date.now());
+      if (until === null) {
+        // Another tab may have used the last hour while this form was open;
+        // the offers view explains that the free hours start again at midnight.
+        setFormOpen(false);
+        return;
+      }
+      setFormOpen(false);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [isOpen, formOpen]);
+
   const open = () => {
     setClickedSlots([]);
     setCooldownUntil(0);
     setNow(Date.now());
+    setFormOpen(false);
+    formClaimedRef.current = false;
     setIsOpen(true);
   };
 
-  const close = () => setIsOpen(false);
+  const close = () => {
+    setIsOpen(false);
+    setFormOpen(false);
+  };
 
   const openOffer = (index: number) => {
     if (clickedSlots.includes(index) || Date.now() < cooldownUntil) return;
@@ -206,31 +253,77 @@ export function AdFreeButton() {
               aria-modal="true"
               aria-labelledby="ad-free-title"
               tabIndex={-1}
-              className="relative w-full max-w-md rounded-2xl border border-white/[0.09] bg-[#1c1c1c] p-4 text-zinc-100 shadow-[0_32px_64px_-32px_rgba(0,0,0,0.9)] outline-none animate-enter sm:p-5"
+              className={`relative w-full rounded-2xl border border-white/[0.09] bg-[#1c1c1c] p-4 text-zinc-100 shadow-[0_32px_64px_-32px_rgba(0,0,0,0.9)] outline-none animate-enter sm:p-5 ${formOpen ? "max-w-xl" : "max-w-md"}`}
             >
-              <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
-                  <Sparkles aria-hidden="true" className="h-4 w-4" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h2 id="ad-free-title" className="text-base font-semibold">
-                    Go ad free
-                  </h2>
-                  <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">
-                    Get up to {AD_FREE_DAILY_LIMIT} free hours a day, or send $1 for ad free
-                    forever.
+              {formOpen ? (
+                <div className="flex items-start gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFormOpen(false)}
+                    aria-label="Back to the ad free offers"
+                    className="-ml-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-white"
+                  >
+                    <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <h2 id="ad-free-title" className="text-base font-semibold">
+                      Fill in the form
+                    </h2>
+                    <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">
+                      Send the form and get 1 hour ad free.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={close}
+                    aria-label="Close"
+                    className="-mr-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-white"
+                  >
+                    <X aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
+                    <Sparkles aria-hidden="true" className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h2 id="ad-free-title" className="text-base font-semibold">
+                      Go ad free
+                    </h2>
+                    <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">
+                      Get up to {AD_FREE_DAILY_LIMIT} free hours a day, or send $1 for ad free
+                      forever.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={close}
+                    aria-label="Close"
+                    className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-white"
+                  >
+                    <X aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
+              {formOpen ? (
+                <div className="mt-3">
+                  <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-white">
+                    <iframe
+                      src={AD_FREE_FORM_URL}
+                      title="The form for 1 hour ad free"
+                      className="h-[60vh] min-h-[26rem] w-full border-0"
+                      allow="camera; microphone; autoplay; encrypted-media;"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                    />
+                  </div>
+                  <p className="mt-2 text-center text-[10px] leading-relaxed text-zinc-500">
+                    Your hour starts by itself when you send the form.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={close}
-                  aria-label="Close"
-                  className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-white"
-                >
-                  <X aria-hidden="true" className="h-4 w-4" />
-                </button>
-              </div>
-
+              ) : (
+                <>
               {active && (
                 <div className="mt-4 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.07] p-4">
                   <p className="flex items-center gap-2 text-sm font-semibold text-emerald-200">
@@ -307,6 +400,37 @@ export function AdFreeButton() {
 
               <div className="mt-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
                 <div className="flex flex-wrap items-center gap-2">
+                  <FileText aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-300" />
+                  <h3 className="text-sm font-semibold text-zinc-100">Fill in a short form</h3>
+                  <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                    <Hourglass aria-hidden="true" className="h-3 w-3" />
+                    1 hour
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                  Send the form and get 1 hour free. The form opens here.
+                </p>
+                {freeHoursUsed ? (
+                  <p className="mt-3 rounded-lg border border-white/[0.08] bg-black/20 p-3 text-[11px] leading-relaxed text-zinc-400">
+                    Today's free hours are used. The form gives a free hour again at midnight.
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      formClaimedRef.current = false;
+                      setFormOpen(true);
+                    }}
+                    className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/[0.12] px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-white/25 hover:bg-white/[0.05] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    <FileText aria-hidden="true" className="h-3.5 w-3.5" />
+                    Open the form
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <Gift aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-300" />
                   <h3 className="text-sm font-semibold text-zinc-100">Pay $1</h3>
                   <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
@@ -341,6 +465,8 @@ export function AdFreeButton() {
                 The free hours are saved in this browser and start again at midnight. PayPal sends
                 your link after the payment.
               </p>
+                </>
+              )}
             </div>
           </div>,
           document.body
