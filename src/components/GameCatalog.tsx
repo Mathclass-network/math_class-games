@@ -941,6 +941,120 @@ function BroGamesSection({
   );
 }
 
+// The Moto X3M series from Code This Lab. The hub hosts all five games, so each
+// card opens the copy it already keeps, in the same launcher as every other card.
+const MOTO_X3M_GAMES = [
+  {
+    id: "game-moto-x3m",
+    name: "Moto X3M",
+    blurb: "The first game: time every jump over saw blades and bombs.",
+  },
+  {
+    id: "hf-moto-x3m-2",
+    name: "Moto X3M 2",
+    blurb: "Season 2 adds new bikes, loops and harder tracks.",
+  },
+  {
+    id: "hf-moto-x3m-pool",
+    name: "Moto X3M Pool",
+    blurb: "The summer edition: flips and dives over water.",
+  },
+  {
+    id: "hf-moto-x3m-spooky",
+    name: "Moto X3M Spooky",
+    blurb: "The Halloween edition, with pumpkins and haunted ramps.",
+  },
+  {
+    id: "hf-moto-x3m-winter",
+    name: "Moto X3M Winter",
+    blurb: "Snowy tracks, ice ramps and slippery landings.",
+  },
+] as const;
+
+/** Every Moto X3M game on the hub, in one row that scrolls sideways on small screens. */
+function MotoX3MSection({
+  games,
+  onLaunch,
+}: {
+  games: GameItem[];
+  onLaunch: (game: GameItem, event: React.MouseEvent) => void;
+}) {
+  const cards = React.useMemo(() => {
+    const byId = new Map(games.map((game) => [game.id, game]));
+    return MOTO_X3M_GAMES.flatMap((entry) => {
+      const game = byId.get(entry.id);
+      return game ? [{ entry, game }] : [];
+    });
+  }, [games]);
+
+  if (cards.length === 0) return null;
+
+  return (
+    <section aria-labelledby="catalog-moto-x3m-heading" className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <h3
+          id="catalog-moto-x3m-heading"
+          className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-zinc-200"
+        >
+          <Car aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+          <span className="truncate">Moto X3M collection</span>
+        </h3>
+        <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
+          {cards.length}
+        </span>
+        <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
+        <span className="hidden shrink-0 text-[11px] text-zinc-500 sm:inline">
+          Every X3M game on this site
+        </span>
+      </div>
+
+      <div className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {cards.map(({ entry, game }) => (
+          <a
+            key={entry.id}
+            href={game.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(event) => onLaunch(game, event)}
+            aria-label={`Play ${entry.name} in the hub`}
+            className="group flex w-[15.5rem] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.035] transition-colors hover:border-white/[0.18] hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-[17rem]"
+          >
+            <span className="relative block aspect-[16/10] w-full overflow-hidden bg-black">
+              <img
+                src={`/covers/${entry.id}.webp`}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                loading="lazy"
+                width={512}
+                height={512}
+                className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"
+              />
+              <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 pb-2">
+                <span className="truncate text-xs font-semibold text-white">{entry.name}</span>
+                <Play
+                  aria-hidden="true"
+                  className="h-3 w-3 shrink-0 text-white/60 transition-colors group-hover:text-white"
+                />
+              </span>
+            </span>
+            <span className="flex flex-1 flex-col gap-1 p-3">
+              <span className="text-[11px] leading-snug text-zinc-400">{entry.blurb}</span>
+              <span className="mt-auto text-[11px] font-medium text-amber-300">
+                Play in the hub
+              </span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export type SpecialFilterId = "buggy" | "blocked";
 export type CategoryId = (typeof CATEGORY_FILTERS)[number]["id"] | SpecialFilterId;
 
@@ -2866,10 +2980,21 @@ export function GameCatalog({
 
           {!isFiltered && <BroGamesSection games={playableGames} onLaunch={launchGame} />}
 
+          {/* The Moto X3M row sits right above Driving. When Driving has too few
+              games for a shelf of its own, the row leads the genre shelves. */}
+          {!isFiltered &&
+            genreShelves.length > 0 &&
+            !genreShelves.some((shelf) => shelf.id === "driving") && (
+              <MotoX3MSection games={playableGames} onLaunch={launchGame} />
+            )}
+
           {!isFiltered && genreShelves.length > 0 && (
             <div className="flex flex-col gap-8">
               {genreShelves.map((shelf, index) => (
                 <React.Fragment key={shelf.id}>
+                  {shelf.id === "driving" && (
+                    <MotoX3MSection games={playableGames} onLaunch={launchGame} />
+                  )}
                   <GameRail
                     id={shelf.id}
                     title={shelf.title}

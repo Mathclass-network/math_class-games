@@ -133,30 +133,16 @@ export function App() {
   // drive the catalog without passing refs around.
   const [searchQuery, setSearchQuery] = React.useState(initialSearchQuery);
   const [selectedCategory, setSelectedCategory] = React.useState<CategoryId>(initialCategory);
-  // The rail starts closed, which is the roomier look on a school screen. A
-  // very wide window opens it to its labelled form unless the visitor has
-  // already picked a state themselves (that choice is persisted).
-  const RAIL_WIDE_QUERY = "(min-width: 1536px)";
+  // The rail starts closed on every device, which is the roomier look on a
+  // school screen. An expand the visitor makes by hand is remembered, and the
+  // screen size never opens it on its own.
   const [sideNavExpanded, setSideNavExpanded] = React.useState(() => {
     try {
-      const saved = localStorage.getItem("polytrack_side_nav_expanded");
-      if (saved !== null) return saved === "true";
-    } catch {}
-    return typeof window !== "undefined" && window.matchMedia(RAIL_WIDE_QUERY).matches;
+      return localStorage.getItem("polytrack_side_nav_expanded") === "true";
+    } catch {
+      return false;
+    }
   });
-  // The rail follows the screen size until the visitor sets it by hand.
-  React.useEffect(() => {
-    const wide = window.matchMedia(RAIL_WIDE_QUERY);
-    const onChange = () => {
-      let saved: string | null = null;
-      try {
-        saved = localStorage.getItem("polytrack_side_nav_expanded");
-      } catch {}
-      if (saved === null) setSideNavExpanded(wide.matches);
-    };
-    wide.addEventListener("change", onChange);
-    return () => wide.removeEventListener("change", onChange);
-  }, []);
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
   // Phones show a search button; this panel holds the field until it is opened.
   const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);

@@ -1,14 +1,52 @@
-// The math class network's other sites. The header shows one round logo button
-// per site, and the catalog's "Math class tools" shelf lists the same sites as
-// cards, so both read this one list.
+// The math class network's other sites. The header shows three menus
+// (unblocked sites, web proxy & VM, AI), and the catalog's "Math class tools"
+// shelf lists the same sites as cards, so both read this one list.
 
 export type NetworkMenuItem = { label: string; href: string; note?: string };
+
+// The three menus in the top nav. Every site belongs to exactly one of them.
+export type NetworkGroupId = "unblocked" | "proxy" | "ai";
+
+export type NetworkGroup = {
+  id: NetworkGroupId;
+  label: string;
+  /** The same name for a phone, where the header has little room. */
+  shortLabel: string;
+  /** One line that says what the menu holds. */
+  blurb: string;
+  /** Entries the menu names, but that have no address yet. */
+  upcoming?: { label: string; note: string }[];
+};
+
+export const NETWORK_GROUPS: NetworkGroup[] = [
+  {
+    id: "unblocked",
+    label: "Unblocked sites",
+    shortLabel: "Unblocked",
+    blurb: "Games, movies and chat on hosts a school filter lets through.",
+  },
+  {
+    id: "proxy",
+    label: "Web proxy & VM",
+    shortLabel: "Proxy & VM",
+    blurb: "Proxy mirrors for blocked pages, and a VM for classwork.",
+    upcoming: [{ label: "Virtual machine", note: "Coming soon" }],
+  },
+  {
+    id: "ai",
+    label: "AI",
+    shortLabel: "AI",
+    blurb: "The AI assistant, on a host the filter lets through.",
+  },
+];
 
 export type NetworkSite = {
   id: string;
   label: string;
   href: string;
   logo: string;
+  /** The top-nav menu this site sits in. */
+  group: NetworkGroupId;
   /** One line shown under the label in the catalog tools shelf. */
   blurb: string;
   // Sites with more than one address open a menu; the rest leave straight away.
@@ -21,6 +59,7 @@ export const NETWORK_SITES: NetworkSite[] = [
     label: "Unblocked games",
     href: "https://games.mathclass.uk",
     logo: "/images/app-icon.svg",
+    group: "unblocked",
     blurb: "The game hub and its two mirrors.",
     menu: [
       { label: "games.mathclass.uk", href: "https://games.mathclass.uk" },
@@ -33,6 +72,7 @@ export const NETWORK_SITES: NetworkSite[] = [
     label: "Unblocked movies",
     href: "https://watch.benlaunches.icu",
     logo: "/images/network/movies.png",
+    group: "unblocked",
     blurb: "Films and shows that stream in the browser.",
     menu: [
       { label: "watch.benlaunches.icu", href: "https://watch.benlaunches.icu" },
@@ -44,6 +84,7 @@ export const NETWORK_SITES: NetworkSite[] = [
     label: "Chat",
     href: "https://chat.mathclass.uk",
     logo: "/images/network/chat.svg",
+    group: "unblocked",
     blurb: "The live message board that runs with the hub.",
   },
   {
@@ -51,6 +92,7 @@ export const NETWORK_SITES: NetworkSite[] = [
     label: "Web proxy",
     href: "https://browse.benlaunches.icu",
     logo: "/images/network/proxy.svg",
+    group: "proxy",
     blurb: "Open pages a school filter blocks.",
     menu: [
       { label: "browse.benlaunches.icu", href: "https://browse.benlaunches.icu", note: "v1 proxy" },
@@ -63,6 +105,7 @@ export const NETWORK_SITES: NetworkSite[] = [
     label: "ChatGPT",
     href: "https://chatgpt.benlaunches.icu",
     logo: "/images/network/chatgpt.svg",
+    group: "ai",
     blurb: "The AI assistant, on a host the filter lets through.",
   },
 ];
