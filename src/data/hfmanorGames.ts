@@ -1016,14 +1016,14 @@ export const HFMANOR_GAMES: GameItem[] = [
     tags: ["Arcade"],
   },
   {
-    // The mirror holds no Krunker files: its page is an <iframe> to
-    // browserfps.com, so the game never started. The Worker serves this client's
-    // own game files under the same path instead (see proxyKrunker).
+    // The mirror had no Krunker files: its page was an <iframe> to another site.
+    // This site now serves its own copy, a fan-made arena shooter, so every file
+    // comes from here.
     id: "hf-krunker",
-    name: "Krunker",
-    url: "/api/mp/krunker/index.html",
-    description: "A free browser arcade game that loads right here — no download needed.",
-    tags: ["Arcade"],
+    name: "Krunker Arena",
+    url: "/games/krunker.html",
+    description: "Low-poly arena shooter: sprint, slide and take down bots, with a fan-made take on Krunker in the browser.",
+    tags: ["Shooter", "Action"],
   },
   {
     id: "hf-learntofly2",
