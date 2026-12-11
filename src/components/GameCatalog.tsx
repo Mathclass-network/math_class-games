@@ -2097,8 +2097,8 @@ export function GameCatalog({
   };
 
   // Every card click, shuffle and notification launch goes through here. A
-  // playable game opens in the launcher at once. Every second launch also runs
-  // the game click ad code, and that code opens the network's ad.
+  // playable game opens in the launcher at once. Every second launch also opens
+  // the sponsor's smart link in a new tab.
   const launchGame = (game: GameItem, event?: React.MouseEvent) => {
     // A playable game always opens in the launcher, so the anchor never gets
     // the chance to open a tab. Disabled cards keep their plain link.
