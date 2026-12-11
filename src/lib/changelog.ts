@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.66";
+export const SITE_VERSION = "1.7.67";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.67",
+    date: "December 2026",
+    title: "The sponsor popup waits, a second sponsor card, and an ad spot for sale",
+    changes: [
+      "The bottom left sponsor popup now waits 15 seconds after the page opens, and it comes back every 5 minutes instead of every 75 seconds.",
+      "A second sponsor card now sits in the All games grid, built like the game cards around it.",
+      "The Go ad free popup has a new greyed out card: Get your site advertised here, $15 on PayPal for a lifetime spot and 50,000 monthly active gamers.",
+      "The Watch 2 ads offer is gone from the Go ad free popup.",
+    ],
+  },
   {
     version: "1.7.66",
     date: "December 2026",

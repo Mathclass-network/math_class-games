@@ -32,12 +32,14 @@ function bannerDoc(unit: BannerUnit): string {
 </body></html>`;
 }
 
-// First popup comes a little after the page opens.
-const FIRST_SHOW_MS = 8_000;
+// The first popup waits until the visitor has been on the site for a while,
+// so the page opens on the games and not on an ad.
+const FIRST_SHOW_MS = 15_000;
 // How long each popup stays before it slides away by itself.
 const SHOW_FOR_MS = 25_000;
-// Gap between one popup going away (or being closed) and the next one.
-const HIDE_FOR_MS = 75_000;
+// Gap between one popup going away (or being closed) and the next one. It is
+// long on purpose: the popup is a side note, not a part of every visit.
+const HIDE_FOR_MS = 300_000;
 // How long the network gets to fill the frame before an empty popup goes away.
 const FILL_WAIT_MS = 10_000;
 // Length of the slide in and out.

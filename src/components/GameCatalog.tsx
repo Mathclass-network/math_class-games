@@ -2915,7 +2915,15 @@ export function GameCatalog({
                 </span>
               </div>
               <div className={cardLayout === "mosaic" ? MOSAIC_GRID_CLASS : CLASSIC_GRID_CLASS}>
-              {sortedPlayableGames.slice(0, allGamesLimit).map((game, index) => (
+              {sortedPlayableGames.slice(0, Math.min(NATIVE_AD_AFTER_CARD, allGamesLimit)).map((game) => (
+                <React.Fragment key={game.id}>
+                  {renderGameCard(game)}
+                </React.Fragment>
+              ))}
+              {/* The second sponsor card. It runs in its own frame, because the
+                  network's container id can appear only once in the page. */}
+              {!adFree && <NativeAdCard framed className="self-stretch" />}
+              {sortedPlayableGames.slice(NATIVE_AD_AFTER_CARD, allGamesLimit).map((game) => (
                 <React.Fragment key={game.id}>
                   {renderGameCard(game)}
                 </React.Fragment>

@@ -10,6 +10,7 @@ import {
   Gift,
   Hourglass,
   Lock,
+  Megaphone,
   Sparkles,
   X,
 } from "lucide-react";
@@ -27,16 +28,14 @@ import {
   startAdFreeHour,
   useAdFreeActive,
 } from "@/lib/adFree";
-import { SPONSOR_OFFER_URL } from "@/lib/sponsorAd";
 import { useDialogFocus } from "@/lib/dialogFocus";
 
-// Two free ways to go ad free live in one popup: open two sponsor offers for
-// one hour, or send $1 on PayPal for a permanent account. A browser may claim
-// three hours a day, and the count starts again at midnight. A 5 second wait
-// between the two sponsor clicks stops a double tap from claiming the hour.
-// These cards open a plain link, never the popunder ad code.
-const ADS_NEEDED = 2;
-const CLICK_COOLDOWN_MS = 5_000;
+// The free hours come from the short form and the 18+ page, and $1 on PayPal
+// buys permanent ad-free play. A browser may claim three hours a day, and the
+// count starts again at midnight. The popup also lists the site's own
+// advertising offer, greyed out until the spot is open.
+const ADVERTISE_PRICE = "$15";
+const MONTHLY_GAMERS = "50,000";
 
 // The paid offer. One dollar on PayPal buys permanent ad-free play plus the new
 // game perks, and PayPal sends the link after the payment.
@@ -104,74 +103,13 @@ function ClosedNotice({ icon, text }: { icon: React.ReactNode; text: string }) {
   );
 }
 
-function SponsorOfferCard({
-  index,
-  clicked,
-  cooldownLeft,
-  onOpen,
-}: {
-  index: number;
-  clicked: boolean;
-  cooldownLeft: number;
-  onOpen: () => void;
-}) {
-  const blocked = clicked || cooldownLeft > 0;
-  const status = clicked ? "Opened" : cooldownLeft > 0 ? `Wait ${cooldownLeft}s` : "Ready";
-  const label = clicked
-    ? `Sponsor offer ${index + 1} opened on asianfilm.org`
-    : cooldownLeft > 0
-      ? `Sponsor offer ${index + 1} is locked for ${cooldownLeft} more seconds`
-      : `Open sponsor offer ${index + 1} on asianfilm.org in a new tab`;
-
-  return (
-    <a
-      href={SPONSOR_OFFER_URL}
-      target="_blank"
-      rel="noopener sponsored noreferrer"
-      aria-disabled={blocked || undefined}
-      aria-label={label}
-      tabIndex={blocked ? -1 : 0}
-      onClick={(event) => {
-        if (blocked) {
-          event.preventDefault();
-          return;
-        }
-        onOpen();
-      }}
-      className={`flex flex-col rounded-lg border px-3 py-2.5 transition-colors ${
-        blocked
-          ? "cursor-not-allowed border-white/[0.06] bg-white/[0.015]"
-          : "cursor-pointer border-white/[0.1] bg-white/[0.03] hover:border-white/[0.18] hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-      }`}
-    >
-      <span className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium text-zinc-300">Ad {index + 1}</span>
-        <span
-          className={`text-[10px] font-semibold tabular-nums ${
-            cooldownLeft > 0 ? "text-amber-300" : clicked ? "text-emerald-300" : "text-zinc-500"
-          }`}
-        >
-          {status}
-        </span>
-      </span>
-      <span className={`mt-0.5 text-xs ${blocked ? "text-zinc-500" : "text-zinc-200"}`}>
-        asianfilm.org
-      </span>
-    </a>
-  );
-}
-
 export function AdFreeButton() {
   const [isOpen, setIsOpen] = React.useState(false);
   const [formOpen, setFormOpen] = React.useState(false);
-  const [clickedSlots, setClickedSlots] = React.useState<number[]>([]);
-  const [cooldownUntil, setCooldownUntil] = React.useState(0);
   const [now, setNow] = React.useState(Date.now);
   // One form sending buys one hour; the flag stops a second message from
   // claiming a second hour from the same submission.
   const formClaimedRef = React.useRef(false);
-  const clickedCount = clickedSlots.length;
-  const cooldownLeft = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
   const active = useAdFreeActive();
   // The form pays out once per browser. Once it is sent, the card locks and
   // stays locked, even after a reload or in another tab.
@@ -193,25 +131,6 @@ export function AdFreeButton() {
     const timer = window.setInterval(() => setNow(Date.now()), 500);
     return () => window.clearInterval(timer);
   }, [isOpen, active]);
-
-  React.useEffect(() => {
-    if (clickedCount < ADS_NEEDED) return;
-    // The claim is refused once today's three hours are used; put the slots
-    // back so the popup never looks stuck.
-    if (startAdFreeHour() === null) {
-      setClickedSlots([]);
-      setCooldownUntil(0);
-    }
-  }, [clickedCount]);
-
-  // If the hour ends while this popup is open, the two clicked slots must come
-  // back so a new hour can be earned without closing the popup.
-  React.useEffect(() => {
-    if (isOpen && !active && clickedSlots.length >= ADS_NEEDED) {
-      setClickedSlots([]);
-      setCooldownUntil(0);
-    }
-  }, [isOpen, active, clickedSlots.length]);
 
   // The form is an iframe on Typeform's own site, so the browser posts its
   // events here rather than calling a function. Only a message from a
@@ -252,8 +171,6 @@ export function AdFreeButton() {
   }, [isOpen, formOpen]);
 
   const open = () => {
-    setClickedSlots([]);
-    setCooldownUntil(0);
     setNow(Date.now());
     setFormOpen(false);
     setFormUsed(adFreeFormUsed());
@@ -266,13 +183,6 @@ export function AdFreeButton() {
     setIsOpen(false);
     setFormOpen(false);
     setAdultConfirmed(false);
-  };
-
-  const openOffer = (index: number) => {
-    if (clickedSlots.includes(index) || Date.now() < cooldownUntil) return;
-    setClickedSlots((slots) => (slots.includes(index) ? slots : [...slots, index]));
-    setCooldownUntil(Date.now() + CLICK_COOLDOWN_MS);
-    setNow(Date.now());
   };
 
   // Read the reward with the ticker's clock so the header countdown moves.
@@ -401,8 +311,6 @@ export function AdFreeButton() {
                         type="button"
                         onClick={() => {
                           endAdFreeHour();
-                          setClickedSlots([]);
-                          setCooldownUntil(0);
                           setNow(Date.now());
                         }}
                         className="mt-3 w-full cursor-pointer rounded-full border border-white/[0.12] px-4 py-2 text-sm font-medium text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/[0.05] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
@@ -412,41 +320,38 @@ export function AdFreeButton() {
                     </section>
                   ) : (
                     <>
-                      <OfferCard
-                        icon={<Check aria-hidden="true" className="h-3.5 w-3.5" />}
-                        title="Watch 2 ads"
-                        reward="1 hour"
+                      {/* The site's own advertising spot. It is greyed out and
+                          takes no click until the spot opens. */}
+                      <section
+                        aria-labelledby="advertise-heading"
+                        className="flex h-full flex-col rounded-xl border border-white/[0.06] bg-white/[0.015] p-3.5"
                       >
-                        <p className="text-[11px] leading-relaxed text-zinc-400">
-                          Each one opens asianfilm.org in a new tab. Wait 5 seconds between the two
-                          clicks.
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-4 w-4 shrink-0 items-center justify-center text-zinc-500">
+                            <Megaphone aria-hidden="true" className="h-3.5 w-3.5" />
+                          </span>
+                          <h3
+                            id="advertise-heading"
+                            className="min-w-0 text-sm font-semibold leading-snug text-zinc-400"
+                          >
+                            Get your site advertised here
+                          </h3>
+                          <span className="ml-auto shrink-0 rounded-full border border-white/[0.08] px-2 py-0.5 text-[10px] font-semibold text-zinc-500">
+                            Coming soon
+                          </span>
+                        </div>
+                        <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
+                          Send {ADVERTISE_PRICE} on PayPal for a lifetime spot on this site and reach{" "}
+                          {MONTHLY_GAMERS} monthly active gamers.
                         </p>
-                        {freeHoursUsed ? (
-                          <ClosedNotice
-                            icon={<Hourglass aria-hidden="true" className="h-3.5 w-3.5" />}
-                            text={`All ${AD_FREE_DAILY_LIMIT} free hours are used today. They start again at midnight.`}
-                          />
-                        ) : (
-                          <>
-                            <p role="status" aria-live="polite" className="sr-only">
-                              {clickedCount === 1 && cooldownLeft === 0
-                                ? "The second ad is ready to open."
-                                : ""}
-                            </p>
-                            <div className="mt-2.5 grid grid-cols-2 gap-2">
-                              {Array.from({ length: ADS_NEEDED }, (_, index) => (
-                                <SponsorOfferCard
-                                  key={index}
-                                  index={index}
-                                  clicked={clickedSlots.includes(index)}
-                                  cooldownLeft={cooldownLeft}
-                                  onOpen={() => openOffer(index)}
-                                />
-                              ))}
-                            </div>
-                          </>
-                        )}
-                      </OfferCard>
+                        <button
+                          type="button"
+                          disabled
+                          className="mt-3 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-white/[0.08] px-3 py-2 text-xs font-semibold text-zinc-500"
+                        >
+                          Send {ADVERTISE_PRICE} on PayPal
+                        </button>
+                      </section>
 
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
                         <OfferCard
