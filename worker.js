@@ -298,7 +298,7 @@ export default {
       const proxied = await proxyGamePage(request, pathname);
       if (proxied) return proxied;
     }
-    if (pathname.startsWith("/api/proxy/og/") || pathname.startsWith("/api/proxy/ogc/") || pathname.startsWith("/api/proxy/gh/") || pathname.startsWith("/api/proxy/raw/") || pathname.startsWith("/api/proxy/jsd/") || pathname.startsWith("/api/proxy/skc/") || pathname.startsWith("/api/proxy/skb/") || pathname.startsWith("/api/proxy/gs/")) return proxyExternalGame(request, pathname);
+    if (pathname.startsWith("/api/proxy/og/") || pathname.startsWith("/api/proxy/ogc/") || pathname.startsWith("/api/proxy/gh/") || pathname.startsWith("/api/proxy/raw/") || pathname.startsWith("/api/proxy/jsd/") || pathname.startsWith("/api/proxy/skc/") || pathname.startsWith("/api/proxy/skb/") || pathname.startsWith("/api/proxy/gs/") || pathname.startsWith("/api/proxy/y8/")) return proxyExternalGame(request, pathname);
 
     // A removed API route must answer 404, not the SPA: a JSON client cannot
     // parse index.html.
