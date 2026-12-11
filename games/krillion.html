@@ -249,11 +249,11 @@ kbd{border:1px solid #35506f;padding:0 5px;font:inherit}
 .mode-foot{margin:26px 0 0;color:#5a6f8f;font-size:12px;letter-spacing:.12em}
 @media(max-width:699px){.mode-options{grid-template-columns:1fr;gap:12px}.mode-title{letter-spacing:0}.mode-foot{font-size:11px}}
 @media(max-height:640px){#mode-picker{align-items:start}.mode-sub{margin-bottom:18px}}
-/* The live option is a link. The proxy refuses to open a target inside a
-   frame, so the real game opens in its own tab. */
+/* The live option is a link. krillion.io blocks frames and the proxy refuses
+   to open a target inside a frame, so the real game opens in its own tab. */
 a.mode-card{text-decoration:none}
-.mode-note{margin:14px 0 0;color:var(--cyan);font-size:13px;letter-spacing:.1em;line-height:1.5;min-height:1.2em}
-.mode-note:empty{display:none}
+.mode-alt{margin:16px 0 0;color:#5a6f8f;font-size:12px;letter-spacing:.1em;line-height:1.6}
+.mode-alt a{color:var(--pink);text-decoration:underline;text-underline-offset:3px}
 </style></head><body data-phase="intro" data-mode="picker">
   <div id="mode-picker" role="dialog" aria-modal="true" aria-labelledby="mode-title">
     <div class="mode-inner">
@@ -262,9 +262,9 @@ a.mode-card{text-decoration:none}
       <p class="mode-sub">7 prompts · 25 seconds each · same dive, two ways to play</p>
       <div class="mode-options">
         <button class="mode-card" data-mode="local" type="button"><span class="mode-tag">FAST</span><strong>Local dive</strong><span class="mode-desc">The offline copy on this page. Starts at once and needs no network.</span><span class="mode-cta">▼ PLAY LOCAL</span></button>
-        <button class="mode-card" data-mode="live" type="button"><span class="mode-tag">REAL GAME · SLOWER</span><strong>krillion.io live</strong><span class="mode-desc">The real krillion.io through the proxy, in its own window. Takes 5–15 seconds to load and needs internet.</span><span class="mode-cta">↗ OPEN LIVE</span></button>
+        <a class="mode-card" data-mode="live" href="https://krillion.io/" target="_blank" rel="noopener noreferrer"><span class="mode-tag">REAL GAME · NEW TAB</span><strong>krillion.io live</strong><span class="mode-desc">The real krillion.io in a new tab. Needs internet. The site blocks frames, so it cannot play inside this page.</span><span class="mode-cta">↗ OPEN LIVE</span></a>
       </div>
-      <p class="mode-note" id="mode-note" role="status" aria-live="polite"></p>
+      <p class="mode-alt">krillion.io blocked on your network? <a href="https://newb.benlaunches.icu/app.svg" target="_blank" rel="noopener noreferrer">Open the proxy</a> and type krillion.io in its address bar.</p>
       <p class="mode-foot">Local scores stay on this device. The live dive is the real krillion.io.</p>
     </div>
   </div>
@@ -4054,13 +4054,10 @@ if (settings.ai) syncAI();
 if (runtime.local) window.__debug = { POOL, judge, ai, getEngine };
 </script>
 <script>
-// Start screen: the local dive, or the real krillion.io through the proxy. Kept
+// Start screen: the local dive, or the real krillion.io in its own tab. Kept
 // apart from the game module so a failure here never stops the local dive.
 (function () {
-  var LIVE_URL = "https://newb.benlaunches.icu/app.svg?url=" + encodeURIComponent("https://krillion.io/");
-  var LIVE_NAME = "krillionLive";
   var picker = document.getElementById("mode-picker");
-  var note = document.getElementById("mode-note");
   var game = document.getElementById("game");
   var startBtn = document.getElementById("start-btn");
   if (!picker) return;
@@ -4074,45 +4071,13 @@ if (runtime.local) window.__debug = { POOL, judge, ai, getEngine };
     if (startBtn) startBtn.focus({ preventScroll: true });
   }
 
-  // The proxy needs to be a top-level page, so the real game gets its own
-  // window. A narrow window makes the proxy use its phone layout, which drops
-  // the games, music, chat and settings panels: only krillion and a thin
-  // browser bar stay.
-  function openLive() {
-    var avail = (window.screen && window.screen.availHeight) || 900;
-    var height = Math.round(Math.min(Math.max(window.innerHeight, 640), avail));
-    var win = window.open(LIVE_URL, LIVE_NAME, "popup=1,width=520,height=" + height);
-    if (win) {
-      try { win.opener = null; } catch (e) {}
-      setNote("krillion.io is opening in a small window. The proxy needs a few seconds to start.");
-      return;
-    }
-    var tab = window.open(LIVE_URL, "_blank");
-    if (tab) {
-      try { tab.opener = null; } catch (e) {}
-      setNote("krillion.io is opening in a new tab. The proxy needs a few seconds to start.");
-      return;
-    }
-    if (!note) return;
-    note.textContent = "This browser blocked the live window. ";
-    var link = document.createElement("a");
-    link.href = LIVE_URL;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Open krillion.io here ↗";
-    note.appendChild(link);
-  }
-
-  function setNote(text) {
-    if (!note) return;
-    note.textContent = text;
-  }
-
   picker.addEventListener("click", function (event) {
     var card = event.target.closest("[data-mode]");
     if (!card) return;
-    if (card.dataset.mode === "live") openLive();
-    else openLocal();
+    // The live card is a plain link: the browser opens krillion.io in a new tab.
+    if (card.dataset.mode === "live") return;
+    event.preventDefault();
+    openLocal();
   });
 })();
 </script></body></html>
