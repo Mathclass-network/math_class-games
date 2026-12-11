@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.69";
+export const SITE_VERSION = "1.7.70";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.70",
+    date: "December 2026",
+    title: "A game page that fails to load says so, and tries again",
+    changes: [
+      "A game page that does not load no longer says you are offline when you are not. It says the page did not load, and it has a Try again button.",
+      "The site tries a failed page load three times before it gives up, so one dropped packet does not end your game on a phone or a school network.",
+      "The page reloads by itself when the connection comes back.",
+      "Offline game packs are saved into the folder the site reads, so a game you saved for offline play now opens without a connection.",
+    ],
+  },
   {
     version: "1.7.69",
     date: "December 2026",
