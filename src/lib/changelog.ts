@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.47";
+export const SITE_VERSION = "1.7.48";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.48",
+    date: "December 2026",
+    title: "Super Liquid Soccer loads from this site's own files",
+    changes: [
+      "Super Liquid Soccer now opens from a copy of the game in this site's files. The outside host it used was switched off, so the game did not start.",
+      "The page asks no outside host for a file and carries no publisher ad code, so a school filter has nothing to block.",
+      "The pitch, the teams and the 7-a-side matches all load from the same folder as the page, so the game starts in one click.",
+    ],
+  },
   {
     version: "1.7.47",
     date: "December 2026",

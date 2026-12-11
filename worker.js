@@ -25,7 +25,6 @@ const PROXY_ORIGINS = {
 // and the address no longer gives the title away.
 const GAME_ORIGINS = {
   sl: "https://slope.benlaunches.icu",
-  sls: "https://super.benlaunches.icu",
   bl: "https://bitlife.benlaunches.icu",
   sr: "https://html5.gamemonetize.co/9km7avlf26r9se5gam8028uq4p6drmx1",
 };

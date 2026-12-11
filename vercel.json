@@ -490,18 +490,6 @@
       "destination": "https://slope.benlaunches.icu/:path*"
     },
     {
-      "source": "/api/g/sls",
-      "destination": "https://super.benlaunches.icu/"
-    },
-    {
-      "source": "/api/g/sls/",
-      "destination": "https://super.benlaunches.icu/"
-    },
-    {
-      "source": "/api/g/sls/:path*",
-      "destination": "https://super.benlaunches.icu/:path*"
-    },
-    {
       "source": "/api/g/bl",
       "destination": "https://bitlife.benlaunches.icu/"
     },
