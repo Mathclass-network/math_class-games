@@ -20,6 +20,16 @@ const PROXY_ORIGINS = {
   y8: "https://storage.y8.com",
 };
 
+// Krunker's game files live on one client only. The mirror folder this site
+// imported holds no files of its own: its page is an <iframe> to browserfps.com,
+// so the browser still asked a third-party site and the frame never started.
+// This route asks that client for its game files and returns them from this
+// origin instead, so the game document and every file it loads come from here.
+const KRUNKER_ORIGIN = "https://browserfps.com";
+const KRUNKER_PATH = "/api/mp/krunker/";
+const KRUNKER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
+const FRAME_HEADERS = ["x-frame-options", "content-security-policy", "content-security-policy-report-only"];
+
 // Short names for the quality games that live off-site. The browser only ever
 // asks this origin, so a network that blocks the game's own host still plays it,
 // and the address no longer gives the title away.
@@ -176,6 +186,70 @@ function aliasedMathpapersPath(suffix) {
   return [alias, ...rest].join("/");
 }
 
+// The client's own page names its files relative to its folder, and a few from
+// its root, so both kinds are pointed at this site before the page is returned.
+function krunkerHtml(html) {
+  return html
+    .replace(/https?:\/\/(?:www\.)?browserfps\.com\//gi, KRUNKER_PATH)
+    .replace(/(["'])\/\/(?:www\.)?browserfps\.com\//gi, `$1${KRUNKER_PATH}`)
+    .replace(/(\b(?:src|href|action|poster|data-src)=["'])\/(?!\/|api\/)/gi, "$1/api/mp/krunker/")
+    .replace(/url\(\s*(["']?)\/(?!\/|api\/)/gi, "url($1/api/mp/krunker/");
+}
+
+async function proxyKrunker(request, suffix) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response(JSON.stringify({ ok: false, error: "Use GET or HEAD to load a game file." }), {
+      status: 405,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+  const rest = suffix.replace(/^\/+/, "");
+  if (rest.includes("..")) {
+    return new Response(JSON.stringify({ ok: false, error: "That game file is not available." }), {
+      status: 400,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+  const headers = new Headers({
+    Referer: `${KRUNKER_ORIGIN}/`,
+    "User-Agent": KRUNKER_UA,
+    Accept: request.headers.get("Accept") || "*/*",
+    "Accept-Encoding": "identity",
+  });
+  const range = request.headers.get("Range");
+  if (range) headers.set("Range", range);
+  const target = `${KRUNKER_ORIGIN}/${rest}${new URL(request.url).search}`;
+  const upstream = await fetch(new Request(target, { method: request.method, headers, redirect: "follow" }));
+  // A redirect off the client's own origin would put a third-party page back in
+  // front of the game, which is what this route exists to avoid.
+  if (new URL(upstream.url || target).origin !== new URL(KRUNKER_ORIGIN).origin) {
+    return new Response(JSON.stringify({ ok: false, error: "That game file is not available." }), {
+      status: 404,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+  const contentType = (upstream.headers.get("content-type") || "").toLowerCase();
+  const page = !rest || /\.html?$/i.test(rest) || contentType.startsWith("text/html");
+  const cacheControl = page
+    ? "public, max-age=300, s-maxage=60, stale-while-revalidate=600"
+    : "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400";
+  if (request.method === "GET" && upstream.ok && contentType.startsWith("text/html")) {
+    // Only the entry document is buffered; its scripts and textures stream.
+    const html = krunkerHtml(await upstream.text());
+    const pageHeaders = new Headers(upstream.headers);
+    pageHeaders.delete("content-length");
+    pageHeaders.delete("content-encoding");
+    pageHeaders.delete("etag");
+    for (const name of FRAME_HEADERS) pageHeaders.delete(name);
+    pageHeaders.set("Cache-Control", cacheControl);
+    return new Response(html, { status: 200, headers: pageHeaders });
+  }
+  const output = new Response(upstream.body, upstream);
+  for (const name of FRAME_HEADERS) output.headers.delete(name);
+  output.headers.set("Cache-Control", cacheControl);
+  return output;
+}
+
 async function proxyMathpapers(request, pathname, env) {
   const rawSuffix = safeExternalPath(pathname, "/api/mp/");
   const suffix = rawSuffix ? aliasedMathpapersPath(rawSuffix) : null;
@@ -318,6 +392,11 @@ export default {
         `/api/mp/1v1lol${pathname.slice("/1v1lol-unblocked".length)}`,
         env,
       );
+    }
+    // Krunker is the one /api/mp/ game whose files come from a client of their
+    // own rather than the mirror; see proxyKrunker.
+    if (pathname === "/api/mp/krunker" || pathname.startsWith("/api/mp/krunker/")) {
+      return proxyKrunker(request, pathname.slice("/api/mp/krunker".length));
     }
     if (pathname.startsWith("/api/mp/")) return proxyMathpapers(request, pathname, env);
     if (pathname.startsWith("/api/g/")) {

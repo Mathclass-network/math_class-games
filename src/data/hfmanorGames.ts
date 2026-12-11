@@ -1016,6 +1016,9 @@ export const HFMANOR_GAMES: GameItem[] = [
     tags: ["Arcade"],
   },
   {
+    // The mirror holds no Krunker files: its page is an <iframe> to
+    // browserfps.com, so the game never started. The Worker serves this client's
+    // own game files under the same path instead (see proxyKrunker).
     id: "hf-krunker",
     name: "Krunker",
     url: "/api/mp/krunker/index.html",
