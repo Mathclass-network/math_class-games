@@ -35,8 +35,8 @@ const GAME_ORIGINS = {
 const EXTERNAL_GAME_ALIASES = {
   ogc: { d: "/games/2025/unity4/dublix" },
 };
-// Style sheets whose font files are missing on the mirror; see proxyMathpapers.
-const FONT_STYLESHEETS = /\/assets\/css\/(AllerDisplay|CfCrackBold|impact)\.css$/i;
+// Font files the mirror may no longer hold; see proxyMathpapers.
+const FONT_FILE = /\/assets\/fonts\/[^/]+\.(?:woff2?|ttf|otf|eot|svg)$/i;
 const MATHPAPERS_ALIASES = {
   vx: "vex5",
   // The mirror folder is "1v1lol-unblocked". A school filter can block the
@@ -177,7 +177,7 @@ function aliasedMathpapersPath(suffix) {
   return [alias, ...rest].join("/");
 }
 
-async function proxyMathpapers(request, pathname) {
+async function proxyMathpapers(request, pathname, env) {
   const rawSuffix = safeExternalPath(pathname, "/api/mp/");
   const suffix = rawSuffix ? aliasedMathpapersPath(rawSuffix) : null;
   if (!suffix || (request.method !== "GET" && request.method !== "HEAD")) {
@@ -197,6 +197,30 @@ async function proxyMathpapers(request, pathname) {
   const range = request.headers.get("Range");
   if (range) headers.set("Range", range);
   const upstream = await fetch(new Request(target, { method: request.method, headers, redirect: "manual" }));
+  // The mirror answers a font it no longer holds with a redirect or a short
+  // "No Content" note. Moto X3M 2 and Spooky Land ask for three such font
+  // families, so the browser logged 404s and drew their text in a plain system
+  // font. A font file the mirror cannot serve is replaced with the site's own
+  // font, so every family still loads from this origin.
+  const fontSize = Number(upstream.headers.get("content-length") || "0");
+  const fontMissing = upstream.status >= 300 || (upstream.ok && fontSize > 0 && fontSize < 512);
+  if (request.method === "GET" && FONT_FILE.test(suffix) && fontMissing) {
+    const fallback = await env.ASSETS.fetch(
+      new Request(new URL("/fonts/AlloVariableFriendly.woff2", request.url), { method: "GET" }),
+    );
+    if (fallback.ok) {
+      try {
+        await upstream.body?.cancel();
+      } catch {}
+      return new Response(fallback.body, {
+        status: 200,
+        headers: {
+          "Content-Type": "font/woff2",
+          "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
+        },
+      });
+    }
+  }
   if (upstream.status >= 300 && upstream.status < 400) {
     return new Response(JSON.stringify({ ok: false, error: "That game file is not available." }), {
       status: 404,
@@ -232,22 +256,6 @@ async function proxyMathpapers(request, pathname) {
     headers.delete("content-encoding");
     headers.set("Cache-Control", cacheControl);
     return new Response(html, { status: upstream.status, headers });
-  }
-  // The mirror dropped the display fonts that the Moto X3M style sheets point
-  // at, so the browser asked for files that answer 404 (or a 108-byte
-  // placeholder) and the game text fell back to a plain system font. These
-  // style sheets are rewritten to the site's own font, so every family loads
-  // from this origin and no font request reaches the mirror.
-  if (request.method === "GET" && upstream.ok && contentType.startsWith("text/css") && FONT_STYLESHEETS.test(suffix)) {
-    const css = (await upstream.text()).replace(
-      /(@font-face\s*\{[^}]*?)src\s*:[^;}]*;?/gi,
-      '$1src: url("/fonts/AlloVariableFriendly.woff2") format("woff2");',
-    );
-    const headers = new Headers(upstream.headers);
-    headers.delete("content-length");
-    headers.delete("content-encoding");
-    headers.set("Cache-Control", cacheControl);
-    return new Response(css, { status: 200, headers });
   }
   const output = new Response(upstream.body, upstream);
   output.headers.set("Cache-Control", cacheControl);
@@ -309,9 +317,10 @@ export default {
       return proxyMathpapers(
         request,
         `/api/mp/1v1lol${pathname.slice("/1v1lol-unblocked".length)}`,
+        env,
       );
     }
-    if (pathname.startsWith("/api/mp/")) return proxyMathpapers(request, pathname);
+    if (pathname.startsWith("/api/mp/")) return proxyMathpapers(request, pathname, env);
     if (pathname.startsWith("/api/g/")) {
       const proxied = await proxyGamePage(request, pathname);
       if (proxied) return proxied;
