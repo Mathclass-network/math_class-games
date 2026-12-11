@@ -1,6 +1,8 @@
-// The sponsor's direct link. The resume popup opens it on every second
-// "Continue to <game>" click, and the ad-free reward offers the same link, so
-// the visitor stays in the hub while the offer opens in its own tab.
+import { AD_CODE_GAME_CLICK, AD_CODE_RESUME, showAdCode } from "@/lib/adScripts";
+
+// The sponsor's direct link. The Go ad free popup still uses it for its two
+// offer cards; the popunder ad codes run only on the resume click and on every
+// second game click (see src/lib/adScripts.ts).
 export const SPONSOR_OFFER_URL = "https://asiafilm.org/4/a4cde414575965d242593c10e8c5b999";
 
 const SPONSOR_OFFER_EVERY = 2;
@@ -10,7 +12,7 @@ const SPONSOR_CLICK_KEY = "polytrack_sponsor_continue_clicks";
 // clicks for the current page.
 let memoryClicks = 0;
 
-/** Counts one Continue click and says whether this one opens the offer. */
+/** Counts one game click and says whether this one runs the ad code. */
 export function consumeSponsorOfferClick(): boolean {
   let clicks = memoryClicks + 1;
   try {
@@ -25,36 +27,17 @@ export function consumeSponsorOfferClick(): boolean {
 }
 
 /**
- * Opens the sponsor offer in a background tab, leaving the visitor where they
- * were. The window is requested straight from the click so popup blockers
- * accept it, then focus is handed back to this tab so the game that is already
- * playing on screen is not replaced by the offer.
+ * Runs the resume popup's ad code. Call it straight from the click handler.
+ * The smart link opens instead when the popunder fails or opens no tab.
  */
-export function openSponsorOfferInBackground(): void {
-  const opened = window.open(SPONSOR_OFFER_URL, "_blank");
-  if (opened) {
-    // noopener in the features string would hide the handle, so drop the
-    // reference to this page by hand instead.
-    try {
-      opened.opener = null;
-    } catch {
-      // Some browsers refuse the assignment on a cross-origin handle.
-    }
-    try {
-      opened.blur();
-    } catch {
-      // Focus control is best effort.
-    }
-    window.focus();
-    return;
-  }
-  // A popup blocker refused the window; a plain link click still opens a tab.
-  const link = document.createElement("a");
-  link.href = SPONSOR_OFFER_URL;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.style.display = "none";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+export function showResumeAd(): void {
+  showAdCode(AD_CODE_RESUME, SPONSOR_OFFER_URL);
+}
+
+/**
+ * Runs the every second game click ad code. Call it from the click handler.
+ * The smart link opens instead when the popunder fails or opens no tab.
+ */
+export function showGameClickAd(): void {
+  showAdCode(AD_CODE_GAME_CLICK, SPONSOR_OFFER_URL);
 }

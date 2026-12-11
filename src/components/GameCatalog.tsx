@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost, Youtube, Server, Music, Images } from "lucide-react";
+import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost } from "lucide-react";
 import { loadBuggyGameIds, onBuggyGamesChange } from "@/lib/buggyGames";
 import { loadVerifiedGameIds, onVerifiedGamesChange } from "@/lib/verifiedGames";
 import { loadNotMobileGameIds, onNotMobileGamesChange } from "@/lib/notMobileGames";
@@ -20,7 +20,7 @@ import { loadGameCardLayout, onGameCardLayoutChange, type GameCardLayout } from 
 import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { GameCoverArt } from "./GameCoverArt";
 import { SponsoredLink } from "./SponsoredLink";
-import { consumeSponsorOfferClick, openSponsorOfferInBackground } from "@/lib/sponsorAd";
+import { consumeSponsorOfferClick, showGameClickAd, showResumeAd } from "@/lib/sponsorAd";
 import { isAdFreeActive, useAdFreeActive } from "@/lib/adFree";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
 import { useDialogFocus } from "@/lib/dialogFocus";
@@ -30,7 +30,6 @@ import { markFeedbackPromptSeen, recordGameFeedback, shouldPromptFeedback } from
 import { detectOffline, loadDownloadedPackIds, onDownloadedPacksChange } from "@/lib/gamePacks";
 import type { GameItem } from "@/data/gameItem";
 import { buildInGameReportUrl } from "@/lib/siteMeta";
-import { NETWORK_SITES } from "@/lib/networkSites";
 
 export type { GameItem } from "@/data/gameItem";
 
@@ -90,9 +89,8 @@ export const CATEGORY_FILTERS = [
   { id: "tools", label: "Tools" },
 ] as const;
 
-// The home catalog is a stack of genre shelves. Each shelf is two rows thick by
-// default and scrolls sideways as one gesture; Some Popular Games asks for four
-// rows so its hand-picked cards all sit on screen.
+// The home catalog is a stack of genre shelves. Each shelf is two rows thick and
+// scrolls sideways as one gesture.
 const SHELF_GAME_LIMIT = 24;
 // A shelf reserves room for its rows before it scrolls into view, so the page
 // does not jump when a tall shelf paints.
@@ -136,9 +134,9 @@ const GENRE_SHELVES = [
 // games with the same plays keep the order they have here.
 const QUALITY_GAME_IDS = [
   "game-minecraft-1-8-wasm",
-  "game-minecraft-1-8",
   "game-minecraft-1-12-2",
   "game-minecraft-beta",
+  "game-openfront",
   "game-yohoho",
   "hf-1v1lol",
   "game-paper-io-2",
@@ -692,133 +690,6 @@ function GameRail({
             </button>
           </>
         )}
-      </div>
-    </section>
-  );
-}
-
-// Tools that are on the board but not open yet. They show as greyed-out cards
-// with no link, so a visitor knows what is coming without a dead click.
-const UPCOMING_TOOLS: { id: string; label: string; blurb: string; icon: ToolUpcomingIcon }[] = [
-  {
-    id: "youtube",
-    label: "YT unblocked",
-    blurb: "Watch YouTube on a network that blocks it.",
-    icon: Youtube,
-  },
-  {
-    id: "vms",
-    label: "VMs",
-    blurb: "A virtual machine in the browser for classwork.",
-    icon: Server,
-  },
-  {
-    id: "music",
-    label: "Unblocked music",
-    blurb: "Play music on a network that blocks it.",
-    icon: Music,
-  },
-  {
-    id: "images",
-    label: "Unblocked images",
-    blurb: "Browse image sites a school filter blocks.",
-    icon: Images,
-  },
-];
-
-type ToolUpcomingIcon = React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-
-/** The network's other sites (games, movies, chat, proxy, AI) in one shelf. */
-function MathClassToolsSection() {
-  return (
-    <section aria-labelledby="catalog-tools-heading" className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <h3
-          id="catalog-tools-heading"
-          className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-zinc-200"
-        >
-          <Wrench aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-          <span className="truncate">Math class tools</span>
-        </h3>
-        <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
-          {NETWORK_SITES.length + UPCOMING_TOOLS.length}
-        </span>
-        <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
-      </div>
-
-      {/* One row that scrolls sideways: every card sits left and right of the
-          next one, never on a second line. */}
-      <div className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-2 sm:gap-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {NETWORK_SITES.map((site) => {
-          // A site with one address shows that address; mirrors keep their names.
-          const links = site.menu ?? [
-            { label: site.href.replace(/^https?:\/\//, "").replace(/\/$/, ""), href: site.href },
-          ];
-          return (
-            <article
-              key={site.id}
-              className="flex w-[15.5rem] shrink-0 snap-start flex-col gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.035] p-3 sm:w-[17rem]"
-            >
-              <div className="flex items-start gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-inset ring-white/10">
-                  <img
-                    src={site.logo}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                </span>
-                <div className="min-w-0">
-                  <h4 className="text-xs font-semibold leading-snug text-zinc-100">{site.label}</h4>
-                  <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{site.blurb}</p>
-                </div>
-              </div>
-              <div className="mt-auto flex flex-col gap-1">
-                {links.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={link.note ? `${link.label} (${link.note})` : link.label}
-                    aria-label={`${site.label}: ${link.label}`}
-                    className="group/link flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2 py-1.5 text-[11px] text-zinc-300 transition-colors hover:border-white/[0.18] hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-                  >
-                    <span className="truncate">{link.label}</span>
-                    <ExternalLink
-                      aria-hidden="true"
-                      className="h-3 w-3 shrink-0 opacity-50 transition-opacity group-hover/link:opacity-100"
-                    />
-                  </a>
-                ))}
-              </div>
-            </article>
-          );
-        })}
-
-        {UPCOMING_TOOLS.map((tool) => (
-          <article
-            key={tool.id}
-            aria-disabled="true"
-            className="flex w-[15.5rem] shrink-0 snap-start flex-col gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 opacity-55 sm:w-[17rem]"
-          >
-            <div className="flex items-start gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] text-zinc-400 ring-1 ring-inset ring-white/10">
-                <tool.icon aria-hidden={true} className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <h4 className="text-xs font-semibold leading-snug text-zinc-300">{tool.label}</h4>
-                <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{tool.blurb}</p>
-              </div>
-            </div>
-            <div className="mt-auto flex items-center justify-between gap-2 rounded-lg border border-dashed border-white/[0.1] px-2 py-1.5 text-[11px] text-zinc-500">
-              <span>Coming soon</span>
-              <Hourglass aria-hidden="true" className="h-3 w-3" />
-            </div>
-          </article>
-        ))}
       </div>
     </section>
   );
@@ -1716,11 +1587,21 @@ const GameCard = React.memo(function GameCard({
             </span>
           </span>
         )}
+
+        {/* The play count belongs on the art, like a play tally on a shelf
+            tag, so the row under the title stays one line high. */}
+        {plays > 0 && (
+          <span
+            className="pointer-events-none absolute bottom-2 left-2 z-20 inline-flex items-center gap-1 rounded-full bg-black/65 px-1.5 py-[3px] text-[10px] font-medium leading-none tabular-nums text-white backdrop-blur-sm"
+            title={`${plays.toLocaleString()} plays`}
+          >
+            <Play aria-hidden="true" className="h-2.5 w-2.5 fill-current" />
+            {formatPlays(plays)} plays
+          </span>
+        )}
       </div>
 
-      {/* A game with no plays keeps its card quiet: the plays line is left out
-          and the title takes the bottom padding instead. */}
-      <div className={`flex min-w-0 items-center gap-2 px-3 pt-2.5 ${plays > 0 || game.disabled ? "" : "pb-2.5"}`}>
+      <div className="flex min-w-0 items-center gap-2 px-3 py-2">
         <h4
           className="min-w-0 flex-1 truncate text-[14px] font-semibold leading-5 text-zinc-100"
           title={game.name}
@@ -1751,20 +1632,6 @@ const GameCard = React.memo(function GameCard({
         )}
       </div>
 
-      {(game.disabled || plays > 0) && (
-        <div className="flex min-w-0 items-center gap-1.5 px-3 pb-2.5 pt-1 text-[12px] leading-4 text-zinc-500">
-          <CategoryIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-          <span className="sr-only">{CATEGORY_NAMES[category]}</span>
-          {game.disabled ? (
-            <span className="truncate">Coming soon</span>
-          ) : (
-            <span className="truncate tabular-nums" title={`${plays.toLocaleString()} plays`}>
-              {formatPlays(plays)} plays
-            </span>
-          )}
-        </div>
-      )}
-
       {!game.disabled && (
         <a
           href={game.url}
@@ -1772,7 +1639,7 @@ const GameCard = React.memo(function GameCard({
           rel="noopener noreferrer"
           onClick={(event) => onPlay(game, event)}
           title={game.name}
-          aria-label={`Open ${game.name} ${opensInHub ? "in the hub" : "in a new tab"}`}
+          aria-label={`Open ${game.name}, ${CATEGORY_NAMES[category]}, ${opensInHub ? "in the hub" : "in a new tab"}`}
           className="game-card-link absolute inset-0 z-[15] rounded-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
         />
       )}
@@ -2202,7 +2069,7 @@ export function GameCatalog({
   }, [launcherGame, launcherLoaded, scheduleResumePopup]);
 
   const resumeToGame = React.useCallback(() => {
-    openSponsorOfferInBackground();
+    showResumeAd();
     setResumePopupOpen(false);
     if (launcherGame && launcherLoaded) scheduleResumePopup();
   }, [launcherGame, launcherLoaded, scheduleResumePopup]);
@@ -2257,9 +2124,8 @@ export function GameCatalog({
   };
 
   // Every card click, shuffle and notification launch goes through here. A
-  // playable game opens in the launcher at once. Every second launch also
-  // opens the sponsor's direct link in a background tab; that link is the only
-  // ad form the hub keeps.
+  // playable game opens in the launcher at once. Every second launch also runs
+  // the game click ad code, and that code opens the network's ad.
   const launchGame = (game: GameItem, event?: React.MouseEvent) => {
     // A playable game always opens in the launcher, so the anchor never gets
     // the chance to open a tab. Disabled cards keep their plain link.
@@ -2270,8 +2136,8 @@ export function GameCatalog({
     }
     event?.preventDefault();
     rememberCatalogScroll();
-    // The ad-free hour also keeps the sponsor tab closed.
-    if (!isAdFreeActive() && consumeSponsorOfferClick()) openSponsorOfferInBackground();
+    // The ad-free hour also keeps the sponsor ad closed.
+    if (!isAdFreeActive() && consumeSponsorOfferClick()) showGameClickAd();
     handleGameClick(game);
     openLauncher(game);
     return true;
@@ -2486,11 +2352,6 @@ export function GameCatalog({
     () => sortGames(playableGames),
     [playableGames, sortGames]
   );
-  const comingSoonGames = React.useMemo(
-    () => sortGames(filteredGames.filter((game) => game.disabled)),
-    [filteredGames, sortGames]
-  );
-
   const clearSearch = React.useCallback(() => {
     onSearchQueryChange("");
     document.getElementById("game-search")?.focus();
@@ -2965,16 +2826,37 @@ export function GameCatalog({
           )}
 
           {!isFiltered && qualityGames.length > 0 && (
-            <GameRail
-              id="quality"
-              title={CATEGORY_NAMES.quality}
-              icon={CATEGORY_ICONS.quality}
-              total={qualityGames.length}
-              games={qualityGames}
-              rows={4}
-              onSeeAll={() => seeAllCategory("quality")}
-              renderGame={(game) => renderGameCard(game, "rail")}
-            />
+            <section aria-labelledby="catalog-quality-heading" className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <h3
+                  id="catalog-quality-heading"
+                  className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-zinc-200"
+                >
+                  <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                  <span className="truncate">{CATEGORY_NAMES.quality}</span>
+                </h3>
+                <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
+                  {qualityGames.length}
+                </span>
+                <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
+                <button
+                  type="button"
+                  onClick={() => seeAllCategory("quality")}
+                  aria-label={`See all ${qualityGames.length} ${CATEGORY_NAMES.quality} games`}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  See all
+                  <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              {/* The hand-picked list reads down the page in tight rows, so it
+                  scrolls up and down with the catalog instead of sideways. */}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                {qualityGames.map((game) => (
+                  <React.Fragment key={game.id}>{renderGameCard(game, "rail")}</React.Fragment>
+                ))}
+              </div>
+            </section>
           )}
 
           {!isFiltered && freshReleases.length > 0 && (
@@ -2984,8 +2866,6 @@ export function GameCatalog({
               onLaunch={launchGame}
             />
           )}
-
-          {!isFiltered && <MathClassToolsSection />}
 
           {!isFiltered && <BroGamesSection games={playableGames} onLaunch={launchGame} />}
 
@@ -3067,23 +2947,6 @@ export function GameCatalog({
               {sortedPlayableGames.length > allGamesLimit && (
                 <div ref={allGamesSentinelRef} aria-hidden="true" className="h-px w-full" />
               )}
-            </section>
-          )}
-
-          {comingSoonGames.length > 0 && (
-            <section aria-labelledby="catalog-soon-heading" className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <h3 id="catalog-soon-heading" className="text-xs font-semibold text-zinc-200">
-                  Coming soon
-                </h3>
-                <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
-                <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
-                  {comingSoonGames.length}
-                </span>
-              </div>
-              <div className={cardLayout === "mosaic" ? MOSAIC_GRID_CLASS : CLASSIC_GRID_CLASS}>
-              {comingSoonGames.map((game) => renderGameCard(game))}
-              </div>
             </section>
           )}
 

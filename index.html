@@ -54,13 +54,7 @@
 
     <!-- Prebuilt Tailwind CSS (npm run build:css) -->
     <link rel="stylesheet" href="./dist/styles.css">
-<<<<<<< HEAD
-    <link rel="modulepreload" href="./dist/home.bundle-MGFJ4RAM.js">
-    <link rel="modulepreload" href="./dist/home.bundle-MGFJ4RAM.js">
-=======
-    <link rel="modulepreload" href="./dist/home.bundle-MGFJ4RAM.js">
-    <link rel="modulepreload" href="./dist/home.bundle-MGFJ4RAM.js">
->>>>>>> e5691ffb460cb4b18ffa6327edeeeafdb8a9aa0e
+    <link rel="modulepreload" href="./dist/home.bundle-YJM6UAZ7.js">
 
     <style>
       * {
@@ -221,6 +215,32 @@
         }
       }
 
+      /* Sponsor banner (160x300). It stays on screen on wide views, goes away
+         while a game fills the screen, and is left out on phones and tablets,
+         where it would cover the games. The Go ad free hour hides it too. */
+      .social-ad-bar {
+        display: none;
+      }
+
+      /* It sits at the bottom left, clear of the icon rail and of the chat
+         box, so it never covers the message field or the send button. */
+      @media (min-width: 900px) {
+        .social-ad-bar {
+          position: fixed;
+          left: 76px;
+          bottom: 12px;
+          z-index: 40;
+          display: block;
+          overflow: hidden;
+          line-height: 0;
+        }
+      }
+
+      html.game-running .social-ad-bar,
+      html.ad-free-hour .social-ad-bar {
+        display: none !important;
+      }
+
       /* Keep the in-feed native ad compact. */
       .catalog-native-ad img { max-height: 72px !important; width: auto !important; object-fit: cover; }
       .catalog-native-ad iframe { max-height: 120px !important; }
@@ -303,13 +323,7 @@
 
     <!-- Pre-compiled application bundle. It is an ES module so the settings
          and change log dialogs load as separate chunks on first use. -->
-<<<<<<< HEAD
-    <script type="module" src="./dist/home.bundle-MGFJ4RAM.js"></script>
-    <script type="module" src="./dist/home.bundle-MGFJ4RAM.js"></script>
-=======
-    <script type="module" src="./dist/home.bundle-MGFJ4RAM.js"></script>
-    <script type="module" src="./dist/home.bundle-MGFJ4RAM.js"></script>
->>>>>>> e5691ffb460cb4b18ffa6327edeeeafdb8a9aa0e
+    <script type="module" src="./dist/home.bundle-YJM6UAZ7.js"></script>
 
     <!-- No page-level click-handling ad scripts are loaded. The networks'
          clickunder and popunder units used to sit here: they opened a tab on
@@ -317,6 +331,24 @@
          blocked scrolling. In-feed ads come from the slots the app renders,
          and the push loader below only handles notifications; neither takes
          over page clicks. -->
+
+    <!-- Sponsor banner: a 160x300 frame from the ad network. The code sits
+         here, in the page itself, so it runs while the page loads and the
+         network can fill the frame. The Go ad free hour puts ad-free-hour on
+         <html> (see src/components/SocialAdBar.tsx), and a game on screen
+         adds game-running, so the CSS above hides the banner then. -->
+    <div class="social-ad-bar" aria-label="Sponsored">
+      <script>
+        atOptions = {
+          'key' : '51bb30230436c0258a9d66322ff6aeef',
+          'format' : 'iframe',
+          'height' : 300,
+          'width' : 160,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bauval.org/22/51bb30230436c0258a9d66322ff6aeef"></script>
+    </div>
 
     <!-- BidVertiser push ads. This loader only subscribes to notification
          ads; it never listens for page clicks. It reads its subscriber id

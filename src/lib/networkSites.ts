@@ -25,6 +25,7 @@ export const NETWORK_GROUPS: NetworkGroup[] = [
     shortLabel: "Unblocked",
     blurb: "Games, movies and chat on hosts a school filter lets through.",
     upcoming: [
+      { label: "YT unblocked", note: "Coming soon" },
       { label: "Unblocked music", note: "Coming soon" },
       { label: "Unblocked images", note: "Coming soon" },
     ],
@@ -105,6 +106,9 @@ export const NETWORK_SITES: NetworkSite[] = [
     menu: [
       { label: "browse.benlaunches.icu", href: "https://browse.benlaunches.icu", note: "v1 proxy" },
       { label: "studyorbit.benlaunches.icu", href: "https://studyorbit.benlaunches.icu", note: "v2 proxy" },
+      // The v3 proxy serves its own page as an SVG file, which some filters let
+      // through as an image.
+      { label: "newb.benlaunches.icu", href: "https://newb.benlaunches.icu/app.svg", note: "v3 proxy" },
       { label: "browse.mathclass.uk", href: "https://browse.mathclass.uk", note: "v1 proxy" },
     ],
   },

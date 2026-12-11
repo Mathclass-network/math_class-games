@@ -32,3 +32,8 @@
 
 /games/super-liquid-soccer/*.wasm
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# BitLife's Unity build (about 20 MB) is hosted under /games/bitlife/. The
+# files never change, so the browser keeps them for a week.
+/games/bitlife/Build/*.unityweb
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

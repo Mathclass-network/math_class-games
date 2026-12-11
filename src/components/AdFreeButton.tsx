@@ -1,6 +1,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import {
+  AlertTriangle,
   ArrowLeft,
   BadgeCheck,
   Check,
@@ -8,6 +9,7 @@ import {
   FileText,
   Gift,
   Hourglass,
+  Lock,
   Sparkles,
   X,
 } from "lucide-react";
@@ -15,8 +17,11 @@ import { Button } from "@/components/ui/button";
 import {
   AD_FREE_DAILY_LIMIT,
   AD_FREE_HOUR_MS,
+  adFreeFormUsed,
   adFreeHoursLeftToday,
   endAdFreeHour,
+  markAdFreeFormUsed,
+  onAdFreeChange,
   formatAdFreeLeft,
   remainingAdFreeMs,
   startAdFreeHour,
@@ -29,6 +34,7 @@ import { useDialogFocus } from "@/lib/dialogFocus";
 // one hour, or send $1 on PayPal for a permanent account. A browser may claim
 // three hours a day, and the count starts again at midnight. A 5 second wait
 // between the two sponsor clicks stops a double tap from claiming the hour.
+// These cards open a plain link, never the popunder ad code.
 const ADS_NEEDED = 2;
 const CLICK_COOLDOWN_MS = 5_000;
 
@@ -38,8 +44,14 @@ export const AD_FREE_OFFER_URL = "https://paypal.me/SawyerSchulz";
 
 // The form offer. The form runs in this popup as an iframe. Typeform sends a
 // "form-submit" message to this page when the visitor sends the form, and that
-// message starts the hour. The message carries only the form and response ids.
+// message starts the hour. Each browser may send it once: the first send locks
+// the card for good (see AD_FREE_FORM_DONE_KEY). The message carries only the form and response ids.
 export const AD_FREE_FORM_URL = "https://form.typeform.com/to/wDq3NpdT";
+
+// The 18+ offer. One click opens this sponsor page in a new tab and starts a
+// free hour. The visitor must tick the 18 or older box first, because the page
+// may show adult content.
+export const AD_FREE_ADULT_OFFER_URL = "https://auctionr.org/4/e7181de2c2ffd1f22c0051d8ac6538c4";
 const TYPEFORM_ORIGIN_SUFFIX = ".typeform.com";
 
 const PERKS = ["Ad free forever", "New game perks"];
@@ -121,9 +133,17 @@ export function AdFreeButton() {
   const clickedCount = clickedSlots.length;
   const cooldownLeft = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
   const active = useAdFreeActive();
+  // The form pays out once per browser. Once it is sent, the card locks and
+  // stays locked, even after a reload or in another tab.
+  const [formUsed, setFormUsed] = React.useState(adFreeFormUsed);
+  // The 18+ offer opens a sponsor page that may show adult content, so the
+  // visitor ticks this box before the button works.
+  const [adultConfirmed, setAdultConfirmed] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement>(null);
 
   useDialogFocus({ active: isOpen, onClose: () => setIsOpen(false), panelRef });
+
+  React.useEffect(() => onAdFreeChange(() => setFormUsed(adFreeFormUsed())), []);
 
   // One ticker runs the 5 second wait and the header countdown, so the chip
   // moves down by itself while the hour is running.
@@ -169,6 +189,14 @@ export function AdFreeButton() {
             : null;
       if (type !== "form-submit" || formClaimedRef.current) return;
       formClaimedRef.current = true;
+      // A browser that already sent the form gets no second hour.
+      if (adFreeFormUsed()) {
+        setFormUsed(true);
+        setFormOpen(false);
+        return;
+      }
+      markAdFreeFormUsed();
+      setFormUsed(true);
       const until = startAdFreeHour();
       setNow(Date.now());
       if (until === null) {
@@ -188,6 +216,8 @@ export function AdFreeButton() {
     setCooldownUntil(0);
     setNow(Date.now());
     setFormOpen(false);
+    setFormUsed(adFreeFormUsed());
+    setAdultConfirmed(false);
     formClaimedRef.current = false;
     setIsOpen(true);
   };
@@ -195,6 +225,7 @@ export function AdFreeButton() {
   const close = () => {
     setIsOpen(false);
     setFormOpen(false);
+    setAdultConfirmed(false);
   };
 
   const openOffer = (index: number) => {
@@ -221,8 +252,8 @@ export function AdFreeButton() {
           active
             ? `Ad free for ${formatAdFreeLeft(leftMs)} more`
             : freeHoursUsed
-              ? "Today's free hours are used. Go ad free for $1."
-              : "Go ad free for $1 or 1 hour free"
+              ? "Today's free hours are used."
+              : "Go ad free, 1 hour free"
         }
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -230,12 +261,10 @@ export function AdFreeButton() {
       >
         <Check aria-hidden="true" data-icon className="h-3.5 w-3.5 shrink-0" />
         <span>{active ? "Ad-free" : "Go ad free"}</span>
-        {active ? (
+        {active && (
           <span className="font-mono tabular-nums opacity-80" aria-live="off">
             {formatAdFreeLeft(leftMs)}
           </span>
-        ) : (
-          <span className="font-mono tabular-nums opacity-80">$1</span>
         )}
       </Button>
 
@@ -253,9 +282,9 @@ export function AdFreeButton() {
               aria-modal="true"
               aria-labelledby="ad-free-title"
               tabIndex={-1}
-              className={`relative w-full rounded-2xl border border-white/[0.09] bg-[#1c1c1c] p-4 text-zinc-100 shadow-[0_32px_64px_-32px_rgba(0,0,0,0.9)] outline-none animate-enter sm:p-5 ${formOpen ? "max-w-xl" : "max-w-md"}`}
+              className={`relative w-full rounded-2xl border border-white/[0.09] bg-[#1c1c1c] p-4 text-zinc-100 shadow-[0_32px_64px_-32px_rgba(0,0,0,0.9)] outline-none animate-enter sm:p-5 ${formOpen && !formUsed ? "max-w-xl" : "max-w-md"}`}
             >
-              {formOpen ? (
+              {formOpen && !formUsed ? (
                 <div className="flex items-start gap-2">
                   <button
                     type="button"
@@ -307,7 +336,7 @@ export function AdFreeButton() {
                 </div>
               )}
 
-              {formOpen ? (
+              {formOpen && !formUsed ? (
                 <div className="mt-3">
                   <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-white">
                     <iframe
@@ -408,9 +437,17 @@ export function AdFreeButton() {
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-                  Send the form and get 1 hour free. The form opens here.
+                  Send the form once and get 1 hour free. The form opens here.
                 </p>
-                {freeHoursUsed ? (
+                {formUsed ? (
+                  <p
+                    role="status"
+                    className="mt-3 flex items-start gap-2 rounded-lg border border-white/[0.08] bg-black/20 p-3 text-[11px] leading-relaxed text-zinc-400"
+                  >
+                    <Lock aria-hidden="true" className="mt-px h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                    <span>You already sent this form, so you can't fill it out anymore.</span>
+                  </p>
+                ) : freeHoursUsed ? (
                   <p className="mt-3 rounded-lg border border-white/[0.08] bg-black/20 p-3 text-[11px] leading-relaxed text-zinc-400">
                     Today's free hours are used. The form gives a free hour again at midnight.
                   </p>
@@ -428,6 +465,63 @@ export function AdFreeButton() {
                   </button>
                 )}
               </div>
+
+              {!active && (
+                <div className="mt-3 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-300" />
+                    <h3 className="text-sm font-semibold text-zinc-100">18+ offer</h3>
+                    <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                      <Hourglass aria-hidden="true" className="h-3 w-3" />
+                      1 hour
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-zinc-300">
+                    One click on this sponsor page gives you 1 hour ad free. The page may show adult
+                    content, so open it only if you are 18 or older.
+                  </p>
+                  {freeHoursUsed ? (
+                    <p className="mt-3 rounded-lg border border-white/[0.08] bg-black/20 p-3 text-[11px] leading-relaxed text-zinc-400">
+                      Today's free hours are used. This offer works again at midnight.
+                    </p>
+                  ) : (
+                    <>
+                      <label className="mt-3 flex cursor-pointer items-start gap-2 text-[11px] leading-relaxed text-zinc-200">
+                        <input
+                          type="checkbox"
+                          checked={adultConfirmed}
+                          onChange={(event) => setAdultConfirmed(event.target.checked)}
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 cursor-pointer accent-amber-400"
+                        />
+                        <span>I am 18 or older. I want to open this page.</span>
+                      </label>
+                      <a
+                        href={AD_FREE_ADULT_OFFER_URL}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        aria-disabled={!adultConfirmed || undefined}
+                        tabIndex={adultConfirmed ? 0 : -1}
+                        onClick={(event) => {
+                          if (!adultConfirmed) {
+                            event.preventDefault();
+                            return;
+                          }
+                          startAdFreeHour();
+                          setNow(Date.now());
+                        }}
+                        className={`mt-3 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                          adultConfirmed
+                            ? "cursor-pointer bg-white text-zinc-950 hover:bg-zinc-100 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                            : "cursor-not-allowed border border-white/[0.12] text-zinc-500"
+                        }`}
+                      >
+                        Open page and get 1 hour
+                        <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                      </a>
+                    </>
+                  )}
+                </div>
+              )}
 
               <div className="mt-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
                 <div className="flex flex-wrap items-center gap-2">

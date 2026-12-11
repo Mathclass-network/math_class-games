@@ -1,7 +1,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { BadgeCheck, X } from "lucide-react";
-import { startAdFreeHour } from "@/lib/adFree";
+import { adFreeFormUsed, markAdFreeFormUsed, startAdFreeHour } from "@/lib/adFree";
 import { useDialogFocus } from "@/lib/dialogFocus";
 
 // The feedback survey opens by itself on the visitor's second visit, then at
@@ -89,8 +89,10 @@ export function FeedbackSurveyPopup() {
             : null;
       if (type !== "form-submit" || claimedRef.current) return;
       claimedRef.current = true;
-      write(DONE_KEY, "true");
-      const until = startAdFreeHour();
+      // Same form as the ad-free popup: one free hour per browser, ever.
+      const alreadySent = adFreeFormUsed();
+      markAdFreeFormUsed();
+      const until = alreadySent ? null : startAdFreeHour();
       setLimitReached(until === null);
       setClaimed(true);
     };
