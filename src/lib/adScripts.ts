@@ -12,11 +12,8 @@ export const AD_CODE_RESUME: AdCode = {
   host: "abscloud.org",
 };
 
-// The 160x300 sponsor banner is not here: its code sits in index.html, so it
-// runs while the page loads. src/components/CatalogAdSlot.tsx then moves the
-// filled banner into the catalog grid. src/components/SocialAdBar.tsx only
-// marks <html> while a free ad free hour runs, and the CSS in index.html hides
-// the banner then.
+// The 160x300 sponsor banner is not here: it runs in its own frame in the
+// right-side rail of the catalog (src/components/CatalogAdSlot.tsx).
 
 // How long the code gets to open its own tab. The popunder opens after the
 // script has run, so this wait covers a slow network as well as a failure.

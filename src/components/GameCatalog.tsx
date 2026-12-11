@@ -2609,7 +2609,10 @@ export function GameCatalog({
           boxShadow: "inset 0 1px 4px rgba(0, 0, 0, 0.3)",
         }}
       >
-        <div className="flex flex-col gap-8">
+        {/* The sponsor banner gets a rail on the right of the games and stays
+            in view while they scroll. The ad free hour leaves it out. */}
+        <div className="flex items-start gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-8">
           {/* The top games carousel scrolls with the catalog, just below the filters. */}
           {!isFiltered && heroGames.length > 0 && (
             <section aria-labelledby="top-game-heading" className="flex flex-col gap-3">
@@ -2825,13 +2828,7 @@ export function GameCatalog({
               {/* The hand-picked list reads down the page in tight rows, so it
                   scrolls up and down with the catalog instead of sideways. */}
               <div className="grid grid-cols-2 items-start gap-2 sm:grid-cols-3 xl:grid-cols-4">
-                {qualityGames.map((game, index) => (
-                  <React.Fragment key={game.id}>
-                    {renderGameCard(game, "rail")}
-                    {/* The sponsor banner is one more card in this grid. */}
-                    {index === Math.min(3, qualityGames.length - 1) && <CatalogAdSlot />}
-                  </React.Fragment>
-                ))}
+                {qualityGames.map((game) => renderGameCard(game, "rail"))}
               </div>
             </section>
           )}
@@ -2982,6 +2979,8 @@ export function GameCatalog({
               </button>
             </div>
           )}
+        </div>
+        {!adFree && <CatalogAdSlot />}
         </div>
       </div>
 

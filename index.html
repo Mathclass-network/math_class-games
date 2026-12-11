@@ -54,7 +54,7 @@
 
     <!-- Prebuilt Tailwind CSS (npm run build:css) -->
     <link rel="stylesheet" href="./dist/styles.css">
-    <link rel="modulepreload" href="./dist/home.bundle-J5US6524.js">
+    <link rel="modulepreload" href="./dist/home.bundle-FESVBRFI.js">
 
     <style>
       * {
@@ -215,58 +215,29 @@
         }
       }
 
-      /* Sponsor banner (160x300). Its code sits in the page so the network
-         fills it while the page loads. The catalog grid then takes the banner
-         into one of its cards (src/components/CatalogAdSlot.tsx), where it
-         scrolls with the games. Until then it waits below the app: on wide
-         views it is in view at the bottom left, and on phones and tablets it
-         stays out of the way. The Go ad free hour hides it. */
-      .social-ad-bar {
-        display: none;
-      }
-
-      @media (min-width: 900px) {
-        .social-ad-bar {
-          position: fixed;
-          left: 76px;
-          bottom: 12px;
-          z-index: 40;
-          display: block;
-          overflow: hidden;
-          line-height: 0;
-        }
-      }
-
-      html.game-running .social-ad-bar,
-      html.ad-free-hour .social-ad-bar {
-        display: none !important;
-      }
-
-      /* In the catalog the banner is one more card, so it holds no position of
-         its own and scrolls away with the games. */
-      /* The 160px banner needs a wide enough cell, so phones leave the card
-         out, the way they left out the old banner. */
+      /* Sponsor banner (160x300). It runs in its own frame in a rail on the
+         right side of the game catalog (src/components/CatalogAdSlot.tsx)
+         and stays in view while the games scroll. Narrow catalogs leave the
+         rail out so the games keep their room. A game on screen hides it. */
       .catalog-ad-slot {
         display: none;
       }
 
-      @media (min-width: 640px) {
+      @media (min-width: 768px) {
         .catalog-ad-slot {
-          display: flex;
-          align-items: center;
-          justify-content: center;
+          position: sticky;
+          top: 0;
+          display: block;
+          flex: none;
+          width: 160px;
+          min-height: 300px;
+          overflow: hidden;
+          border-radius: 12px;
+          line-height: 0;
         }
       }
 
-      .catalog-ad-slot .social-ad-bar {
-        position: static !important;
-        display: block !important;
-        overflow: hidden;
-        line-height: 0;
-      }
-
-      /* Parked while the grid is away: it keeps its fill and asks for nothing. */
-      .social-ad-bar.social-ad-banner-parked {
+      html.game-running .catalog-ad-slot {
         display: none !important;
       }
 
@@ -352,7 +323,7 @@
 
     <!-- Pre-compiled application bundle. It is an ES module so the settings
          and change log dialogs load as separate chunks on first use. -->
-    <script type="module" src="./dist/home.bundle-J5US6524.js"></script>
+    <script type="module" src="./dist/home.bundle-FESVBRFI.js"></script>
 
     <!-- No page-level click-handling ad scripts are loaded. The networks'
          clickunder and popunder units used to sit here: they opened a tab on
@@ -360,26 +331,6 @@
          blocked scrolling. In-feed ads come from the slots the app renders,
          and the push loader below only handles notifications; neither takes
          over page clicks. -->
-
-    <!-- Sponsor banner: a 160x300 frame from the ad network. The code sits
-         here, in the page itself, so it runs while the page loads and the
-         network can fill the frame. The catalog grid then moves the filled
-         banner into one of its cards (src/components/CatalogAdSlot.tsx), so it
-         scrolls with the games. The Go ad free hour puts ad-free-hour on
-         <html> (see src/components/SocialAdBar.tsx), and a game on screen
-         adds game-running, so the CSS above hides the banner then. -->
-    <div class="social-ad-bar" aria-label="Sponsored">
-      <script>
-        atOptions = {
-          'key' : '51bb30230436c0258a9d66322ff6aeef',
-          'format' : 'iframe',
-          'height' : 300,
-          'width' : 160,
-          'params' : {}
-        };
-      </script>
-      <script data-cfasync="false" src="https://bauval.org/22/51bb30230436c0258a9d66322ff6aeef"></script>
-    </div>
 
     <!-- BidVertiser push ads. This loader only subscribes to notification
          ads; it never listens for page clicks. It reads its subscriber id
