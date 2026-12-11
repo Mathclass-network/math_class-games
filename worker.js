@@ -35,6 +35,8 @@ const GAME_ORIGINS = {
 const EXTERNAL_GAME_ALIASES = {
   ogc: { d: "/games/2025/unity4/dublix" },
 };
+// Style sheets whose font files are missing on the mirror; see proxyMathpapers.
+const FONT_STYLESHEETS = /\/assets\/css\/(AllerDisplay|CfCrackBold|impact)\.css$/i;
 const MATHPAPERS_ALIASES = {
   vx: "vex5",
   // The mirror folder is "1v1lol-unblocked". A school filter can block the
@@ -230,6 +232,22 @@ async function proxyMathpapers(request, pathname) {
     headers.delete("content-encoding");
     headers.set("Cache-Control", cacheControl);
     return new Response(html, { status: upstream.status, headers });
+  }
+  // The mirror dropped the display fonts that the Moto X3M style sheets point
+  // at, so the browser asked for files that answer 404 (or a 108-byte
+  // placeholder) and the game text fell back to a plain system font. These
+  // style sheets are rewritten to the site's own font, so every family loads
+  // from this origin and no font request reaches the mirror.
+  if (request.method === "GET" && upstream.ok && contentType.startsWith("text/css") && FONT_STYLESHEETS.test(suffix)) {
+    const css = (await upstream.text()).replace(
+      /(@font-face\s*\{[^}]*?)src\s*:[^;}]*;?/gi,
+      '$1src: url("/fonts/AlloVariableFriendly.woff2") format("woff2");',
+    );
+    const headers = new Headers(upstream.headers);
+    headers.delete("content-length");
+    headers.delete("content-encoding");
+    headers.set("Cache-Control", cacheControl);
+    return new Response(css, { status: 200, headers });
   }
   const output = new Response(upstream.body, upstream);
   output.headers.set("Cache-Control", cacheControl);
