@@ -54,7 +54,7 @@
 
     <!-- Prebuilt Tailwind CSS (npm run build:css) -->
     <link rel="stylesheet" href="./dist/styles.css">
-    <link rel="modulepreload" href="./dist/home.bundle-2X5DDU4C.js">
+    <link rel="modulepreload" href="./dist/home.bundle-SCHMAETV.js">
 
     <style>
       * {
@@ -278,9 +278,14 @@
         display: none !important;
       }
 
-      /* Keep the in-feed native ad compact. */
-      .catalog-native-ad img { max-height: 72px !important; width: auto !important; object-fit: cover; }
-      .catalog-native-ad iframe { max-height: 120px !important; }
+      /* The native sponsor card in the catalog (src/components/NativeAdCard.tsx).
+         The network paints its own banner inside this box, so keep the banner
+         inside the card and give it a game card's height. */
+      .native-ad-card__slot { min-height: 220px; max-height: 320px; overflow: hidden; }
+      .native-ad-card__slot > * { max-width: 100% !important; }
+      .native-ad-card__slot img { max-width: 100% !important; height: auto !important; }
+      .native-ad-card__slot iframe { max-width: 100% !important; }
+      html.game-running .native-ad-card { display: none !important; }
 
       /* Clean subtle scrollbars */
       ::-webkit-scrollbar {
@@ -360,7 +365,7 @@
 
     <!-- Pre-compiled application bundle. It is an ES module so the settings
          and change log dialogs load as separate chunks on first use. -->
-    <script type="module" src="./dist/home.bundle-2X5DDU4C.js"></script>
+    <script type="module" src="./dist/home.bundle-SCHMAETV.js"></script>
 
     <!-- No page-level click-handling ad scripts are loaded. The networks'
          clickunder and popunder units used to sit here: they opened a tab on

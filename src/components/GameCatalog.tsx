@@ -20,6 +20,7 @@ import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { GameCoverArt } from "./GameCoverArt";
 import { SponsoredLink } from "./SponsoredLink";
 import { CatalogAdSlot } from "./CatalogAdSlot";
+import { NativeAdCard } from "./NativeAdCard";
 import { consumeSponsorOfferClick, showGameClickAd, showResumeAd } from "@/lib/sponsorAd";
 import { isAdFreeActive, useAdFreeActive } from "@/lib/adFree";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
@@ -172,6 +173,9 @@ const QUALITY_GAME_IDS = [
   "game-geometry-dash",
 ] as const;
 const QUALITY_GAME_ID_SET: ReadonlySet<string> = new Set(QUALITY_GAME_IDS);
+// The native sponsor card sits after this many cards of the popular grid, so it
+// shows among the games instead of leading the shelf.
+const NATIVE_AD_AFTER_CARD = 6;
 
 // The Released this week shelf, newest first. Each game carries the day it went
 // live on the hub, and the shelf keeps this order instead of sorting by plays so
@@ -2825,7 +2829,11 @@ export function GameCatalog({
               {/* The hand-picked list reads down the page in tight rows, so it
                   scrolls up and down with the catalog instead of sideways. */}
               <div className="grid grid-cols-2 items-start gap-2 sm:grid-cols-3 xl:grid-cols-4">
-                {qualityGames.map((game) => renderGameCard(game, "rail"))}
+                {qualityGames.slice(0, NATIVE_AD_AFTER_CARD).map((game) => renderGameCard(game, "rail"))}
+                {!adFree && (
+                  <NativeAdCard className="col-span-2 self-stretch" />
+                )}
+                {qualityGames.slice(NATIVE_AD_AFTER_CARD).map((game) => renderGameCard(game, "rail"))}
               </div>
             </section>
           )}
