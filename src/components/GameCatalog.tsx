@@ -2609,10 +2609,7 @@ export function GameCatalog({
           boxShadow: "inset 0 1px 4px rgba(0, 0, 0, 0.3)",
         }}
       >
-        {/* The sponsor banner gets a rail on the right of the games and stays
-            in view while they scroll. The ad free hour leaves it out. */}
-        <div className="flex items-start gap-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-8">
+        <div className="flex flex-col gap-8">
           {/* The top games carousel scrolls with the catalog, just below the filters. */}
           {!isFiltered && heroGames.length > 0 && (
             <section aria-labelledby="top-game-heading" className="flex flex-col gap-3">
@@ -2980,9 +2977,11 @@ export function GameCatalog({
             </div>
           )}
         </div>
-        {!adFree && <CatalogAdSlot />}
-        </div>
       </div>
+
+      {/* The sponsor banner pops up now and then at the bottom left of the
+          screen, outside the catalog. The ad free hour leaves it out. */}
+      {!adFree && typeof document !== "undefined" && createPortal(<CatalogAdSlot />, document.body)}
 
       {launcherGame && typeof document !== "undefined"
         ? createPortal(

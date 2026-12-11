@@ -54,7 +54,7 @@
 
     <!-- Prebuilt Tailwind CSS (npm run build:css) -->
     <link rel="stylesheet" href="./dist/styles.css">
-    <link rel="modulepreload" href="./dist/home.bundle-FESVBRFI.js">
+    <link rel="modulepreload" href="./dist/home.bundle-4O6R3ZQ5.js">
 
     <style>
       * {
@@ -215,29 +215,65 @@
         }
       }
 
-      /* Sponsor banner (160x300). It runs in its own frame in a rail on the
-         right side of the game catalog (src/components/CatalogAdSlot.tsx)
-         and stays in view while the games scroll. Narrow catalogs leave the
-         rail out so the games keep their room. A game on screen hides it. */
-      .catalog-ad-slot {
-        display: none;
+      /* Sponsor banner (160x300). A small popup at the bottom left of the
+         screen that comes and goes on its own and has a close button
+         (src/components/CatalogAdSlot.tsx). A game on screen hides it. */
+      .sponsor-popup {
+        position: fixed;
+        left: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        z-index: 55;
+        width: 160px;
+        overflow: hidden;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: #18181b;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        opacity: 0;
+        transform: translateY(24px);
+        pointer-events: none;
+        transition: opacity 250ms ease, transform 250ms ease;
       }
 
-      @media (min-width: 768px) {
-        .catalog-ad-slot {
-          position: sticky;
-          top: 0;
-          display: block;
-          flex: none;
-          width: 160px;
-          min-height: 300px;
-          overflow: hidden;
-          border-radius: 12px;
-          line-height: 0;
-        }
+      .sponsor-popup[data-shown] {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
       }
 
-      html.game-running .catalog-ad-slot {
+      .sponsor-popup__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 4px 4px 10px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #a1a1aa;
+      }
+
+      .sponsor-popup__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        color: #e4e4e7;
+        background: rgba(255, 255, 255, 0.08);
+        transition: background 150ms ease;
+      }
+
+      .sponsor-popup__close:hover {
+        background: rgba(255, 255, 255, 0.18);
+      }
+
+      .sponsor-popup iframe {
+        line-height: 0;
+      }
+
+      html.game-running .sponsor-popup {
         display: none !important;
       }
 
@@ -323,7 +359,7 @@
 
     <!-- Pre-compiled application bundle. It is an ES module so the settings
          and change log dialogs load as separate chunks on first use. -->
-    <script type="module" src="./dist/home.bundle-FESVBRFI.js"></script>
+    <script type="module" src="./dist/home.bundle-4O6R3ZQ5.js"></script>
 
     <!-- No page-level click-handling ad scripts are loaded. The networks'
          clickunder and popunder units used to sit here: they opened a tab on

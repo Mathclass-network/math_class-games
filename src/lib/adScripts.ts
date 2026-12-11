@@ -13,7 +13,7 @@ export const AD_CODE_RESUME: AdCode = {
 };
 
 // The 160x300 sponsor banner is not here: it runs in its own frame in the
-// right-side rail of the catalog (src/components/CatalogAdSlot.tsx).
+// bottom-left popup (src/components/CatalogAdSlot.tsx).
 
 // How long the code gets to open its own tab. The popunder opens after the
 // script has run, so this wait covers a slow network as well as a failure.
