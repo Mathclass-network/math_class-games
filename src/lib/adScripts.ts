@@ -22,14 +22,54 @@ export const AD_CODE_GAME_CLICK: AdCode = {
 // runs while the page loads. src/components/SocialAdBar.tsx only marks <html>
 // while a free ad free hour runs, and the CSS in index.html hides the banner.
 
+// How long the code gets to open its own tab. The popunder opens after the
+// script has run, so this wait covers a slow network as well as a failure.
+const POPUNDER_WAIT_MS = 3000;
+
 // Each code stays in the page once. A later click swaps the old tag for a
 // fresh one, so the network runs the code again and shows another ad.
 const mounted = new Map<string, HTMLScriptElement>();
 
-/** Runs one ad code. Call it straight from a click handler. */
-export function showAdCode(code: AdCode): void {
+/** Opens a link in a new tab. A popup blocker may refuse it; then nothing opens. */
+function openInNewTab(url: string): void {
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+/**
+ * Runs one ad code. Call it straight from a click handler.
+ *
+ * The network's popunder opens a tab through window.open, so this watches that
+ * call. If the script fails, or the tab never opens, the fallback link (the
+ * smart link) takes its place.
+ */
+export function showAdCode(code: AdCode, fallbackUrl?: string): void {
   if (typeof document === "undefined") return;
   mounted.get(code.src)?.remove();
+
+  let opened = false;
+  const nativeOpen = window.open;
+  let timer = 0;
+
+  const wrapper = function (this: Window, ...args: Parameters<typeof window.open>) {
+    const result = nativeOpen.apply(this, args);
+    // A blocked popup returns null, so count only a tab that really opened.
+    if (result) opened = true;
+    return result;
+  } as typeof window.open;
+
+  const finish = () => {
+    window.clearTimeout(timer);
+    if (window.open === wrapper) window.open = nativeOpen;
+  };
+
+  const openFallback = () => {
+    if (opened || !fallbackUrl) return;
+    opened = true;
+    openInNewTab(fallbackUrl);
+  };
+
+  window.open = wrapper;
+
   const script = document.createElement("script");
   script.async = true;
   script.setAttribute("data-cfasync", "false");
@@ -38,7 +78,14 @@ export function showAdCode(code: AdCode): void {
   script.onerror = () => {
     script.remove();
     if (mounted.get(code.src) === script) mounted.delete(code.src);
+    finish();
+    openFallback();
   };
   document.body.appendChild(script);
   mounted.set(code.src, script);
+
+  timer = window.setTimeout(() => {
+    finish();
+    openFallback();
+  }, POPUNDER_WAIT_MS);
 }

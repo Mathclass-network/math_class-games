@@ -26,12 +26,18 @@ export function consumeSponsorOfferClick(): boolean {
   return clicks % SPONSOR_OFFER_EVERY === 0;
 }
 
-/** Runs the resume popup's ad code. Call it straight from the click handler. */
+/**
+ * Runs the resume popup's ad code. Call it straight from the click handler.
+ * The smart link opens instead when the popunder fails or opens no tab.
+ */
 export function showResumeAd(): void {
-  showAdCode(AD_CODE_RESUME);
+  showAdCode(AD_CODE_RESUME, SPONSOR_OFFER_URL);
 }
 
-/** Runs the every second game click ad code. Call it from the click handler. */
+/**
+ * Runs the every second game click ad code. Call it from the click handler.
+ * The smart link opens instead when the popunder fails or opens no tab.
+ */
 export function showGameClickAd(): void {
-  showAdCode(AD_CODE_GAME_CLICK);
+  showAdCode(AD_CODE_GAME_CLICK, SPONSOR_OFFER_URL);
 }
