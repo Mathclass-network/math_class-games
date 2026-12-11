@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost } from "lucide-react";
+import { Play, Gamepad2, CheckCircle2, Clock3, RotateCcw, X, Flame, Sparkles, Rocket, Check, Heart, Bug, BadgeCheck, Ban, Star, Smartphone, ArrowLeft, ExternalLink, EyeOff, AlertTriangle, ChevronLeft, ChevronRight, LayoutGrid, Zap, Car, Trophy, Puzzle, Coffee, Users, Crosshair, Swords, Hourglass, Wrench, Layers, Compass, Boxes, Footprints, Ghost } from "lucide-react";
 import { loadBuggyGameIds, onBuggyGamesChange } from "@/lib/buggyGames";
 import { loadVerifiedGameIds, onVerifiedGamesChange } from "@/lib/verifiedGames";
 import { loadNotMobileGameIds, onNotMobileGamesChange } from "@/lib/notMobileGames";
@@ -9,7 +9,6 @@ import { loadGameStats, recordGameClick, type GameStats } from "@/lib/hubApi";
 import {
   loadHiddenGames,
   onHiddenGamesChange,
-  hideGame,
   restoreGame,
   type HiddenGameEntry,
   type HiddenGameReason,
@@ -26,7 +25,6 @@ import { RANDOM_GAME_EVENT } from "./RandomGameButton";
 import { useDialogFocus } from "@/lib/dialogFocus";
 import { loadCatalog } from "@/lib/catalog";
 import { isProxiedFreetogameUrl, proxiedFreetogameUrl } from "@/lib/freetogame";
-import { markFeedbackPromptSeen, recordGameFeedback, shouldPromptFeedback } from "@/lib/gameFeedback";
 import { detectOffline, loadDownloadedPackIds, onDownloadedPacksChange } from "@/lib/gamePacks";
 import type { GameItem } from "@/data/gameItem";
 import { buildInGameReportUrl } from "@/lib/siteMeta";
@@ -1648,14 +1646,12 @@ const GameCard = React.memo(function GameCard({
 });
 
 export function GameCatalog({
-  onReportBug,
   bugReportOpen = false,
   searchQuery,
   onSearchQueryChange,
   selectedCategory,
   onSelectCategory,
 }: {
-  onReportBug?: (gameName?: string) => void;
   // While the report form is up it owns focus, not the game launcher.
   bugReportOpen?: boolean;
   // Search and the active filter live in the top nav and side nav, so they are
@@ -1704,8 +1700,6 @@ export function GameCatalog({
       if (resumeTimerRef.current) window.clearTimeout(resumeTimerRef.current);
     };
   }, []);
-  // Occasional one-tap "Did this work?" after a game has actually loaded.
-  const [feedbackPrompt, setFeedbackPrompt] = React.useState(false);
 
   const clearResumeTimer = React.useCallback(() => {
     if (resumeTimerRef.current) {
@@ -1979,14 +1973,13 @@ export function GameCatalog({
     setLauncherLoaded(false);
     setLauncherSlow(false);
     setLauncherIssue(null);
-    setFeedbackPrompt(false);
   }, []);
 
-  // A game that fails inside the launcher is remembered as hidden, so the same
-  // dead embed is not offered to the next visitor on this device.
+  // A game that fails inside the launcher shows a small notice for this
+  // session. It never hides the card: a blocked host or a slow frame on one
+  // device is no reason to take the game away from everyone else.
   const flagLauncherBroken = React.useCallback(
-    (game: GameItem, reason: HiddenGameReason, detail: string) => {
-      hideGame(game.id, reason, detail);
+    (_game: GameItem, reason: HiddenGameReason, detail: string) => {
       setLauncherIssue({ reason, detail });
     },
     [],
@@ -2018,7 +2011,6 @@ export function GameCatalog({
   );
 
   const dismissLauncher = React.useCallback(() => {
-    setFeedbackPrompt(false);
     setResumePopupOpen(false);
     clearResumeTimer();
     setLauncherClosing(true);
@@ -2031,15 +2023,6 @@ export function GameCatalog({
     }, 180);
   }, []);
 
-  // Ask only sometimes, only for games this device has not answered for, and
-  // never before the game has had a moment to render.
-  React.useEffect(() => {
-    if (!launcherGame || !launcherLoaded || launcherIssue) return;
-    if (!shouldPromptFeedback(launcherGame.id)) return;
-    const timer = window.setTimeout(() => setFeedbackPrompt(true), 1500);
-    return () => window.clearTimeout(timer);
-  }, [launcherGame, launcherLoaded, launcherIssue]);
-
   // Schedule the in-game "resume to game" popup on a 5-10 minute cadence. The
   // ad-free flag is a dependency so the popup comes back after the hour ends.
   const adFree = useAdFreeActive();
@@ -2050,18 +2033,6 @@ export function GameCatalog({
     scheduleResumePopup();
     return () => clearResumeTimer();
   }, [launcherGame, launcherLoaded, launcherNonce, adFree, clearResumeTimer, scheduleResumePopup]);
-
-  const answerFeedback = React.useCallback(
-    (answer: "worked" | "broken" | "dismissed") => {
-      if (!launcherGame) return;
-      recordGameFeedback(launcherGame.id, answer);
-      markFeedbackPromptSeen();
-      setFeedbackPrompt(false);
-      // A failure goes straight into the normal bug report, game name included.
-      if (answer === "broken") onReportBug?.(launcherGame.name);
-    },
-    [launcherGame, onReportBug],
-  );
 
   const dismissResumePopup = React.useCallback(() => {
     setResumePopupOpen(false);
@@ -3104,21 +3075,34 @@ export function GameCatalog({
 
               <div className="relative min-h-0 flex-1 bg-black">
                 {launcherIssue && (
-                  <div className="absolute inset-x-3 top-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-400/30 bg-[#1c1315]/95 px-3 py-2 text-[11px] text-zinc-200 shadow-lg">
+                  <div className="absolute inset-x-3 top-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/30 bg-[#1c1713]/95 px-3 py-2 text-[11px] text-zinc-200 shadow-lg">
                     <span className="flex min-w-0 items-center gap-1.5">
-                      <EyeOff aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-red-300" />
-                      <span>Hidden from the catalog — {launcherIssue.detail}.</span>
+                      <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+                      <span>The game may not have loaded here — {launcherIssue.detail}.</span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (launcherGame) restoreGame(launcherGame.id);
-                        setLauncherIssue(null);
-                      }}
-                      className="shrink-0 cursor-pointer rounded-full border border-white/15 px-2.5 py-1 font-semibold text-white transition-colors hover:bg-white/[0.1]"
-                    >
-                      Keep visible
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLauncherLoaded(false);
+                          setLauncherSlow(false);
+                          setLauncherIssue(null);
+                          launcherReloadedRef.current = false;
+                          setLauncherNonce((value) => value + 1);
+                        }}
+                        className="cursor-pointer rounded-full border border-white/15 px-2.5 py-1 font-semibold text-white transition-colors hover:bg-white/[0.1]"
+                      >
+                        Reload
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLauncherIssue(null)}
+                        aria-label="Dismiss this notice"
+                        className="cursor-pointer rounded-full p-1 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
+                      >
+                        <X aria-hidden="true" className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                 )}
                 {!launcherLoaded && (
@@ -3181,39 +3165,6 @@ export function GameCatalog({
                         Stay here
                       </button>
                     </div>
-                  </div>
-                )}
-                {feedbackPrompt && launcherLoaded && !launcherIssue && (
-                  <div
-                    role="status"
-                    className="absolute bottom-3 left-1/2 z-20 flex w-[min(94%,27rem)] -translate-x-1/2 items-center gap-2 rounded-xl border border-white/12 bg-[#171717]/95 px-3 py-2 text-zinc-200 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur"
-                  >
-                    <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-300" />
-                    <span className="min-w-0 flex-1 text-xs font-semibold leading-tight text-zinc-100">
-                      Did this work?
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => answerFeedback("worked")}
-                      className="shrink-0 cursor-pointer rounded-full bg-amber-400/20 px-3 py-1 text-[11px] font-semibold text-amber-200 transition-colors hover:bg-amber-400/30"
-                    >
-                      Yes
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => answerFeedback("broken")}
-                      className="shrink-0 cursor-pointer rounded-full bg-red-500/15 px-3 py-1 text-[11px] font-semibold text-red-200 transition-colors hover:bg-red-500/25"
-                    >
-                      No
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => answerFeedback("dismissed")}
-                      aria-label="Dismiss feedback prompt"
-                      className="shrink-0 cursor-pointer rounded-full p-1 text-zinc-500 transition-colors hover:bg-white/10 hover:text-zinc-200"
-                    >
-                      <X aria-hidden="true" className="h-3.5 w-3.5" />
-                    </button>
                   </div>
                 )}
                 {launcherSlow && !launcherLoaded && (

@@ -12,7 +12,6 @@ import { RANDOM_GAME_EVENT } from "./components/RandomGameButton";
 import { CommandPalette, type CommandPaletteItem } from "./components/CommandPalette";
 import { SiteLock } from "./components/SiteLock";
 import { BugReportModal } from "./components/BugReportModal";
-import { FeedbackSurveyPopup } from "./components/FeedbackSurveyPopup";
 import { SocialAdBar } from "./components/SocialAdBar";
 import {
   Bug,
@@ -878,7 +877,6 @@ export function App() {
           >
             <div id="games" className="flex-1 flex flex-col min-h-0">
               <GameCatalog
-                onReportBug={openBugReport}
                 bugReportOpen={bugModalOpen}
                 searchQuery={searchQuery}
                 onSearchQueryChange={setSearchQuery}
@@ -1015,8 +1013,6 @@ export function App() {
           <ChangelogModal isOpen={changelogOpen} onClose={() => setChangelogOpen(false)} />
         </React.Suspense>
       )}
-
-      <FeedbackSurveyPopup />
 
       <SocialAdBar />
 

@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.58";
+export const SITE_VERSION = "1.7.59";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.59",
+    date: "December 2026",
+    title: "No auto hiding, no did this work bar, and a cleaner ad free popup",
+    changes: [
+      "A game that fails to load in your browser no longer hides itself from the catalog. A small notice says the game may not have loaded, and the card stays.",
+      "The “Did this work?” bar at the bottom of a game is gone.",
+      "The ad free popup has one header, a list of offers that scrolls in the panel, and the two free offers side by side.",
+      "The feedback survey no longer opens by itself when the page loads. The same form is still inside the ad free popup.",
+    ],
+  },
   {
     version: "1.7.58",
     date: "December 2026",
