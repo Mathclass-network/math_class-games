@@ -25,29 +25,39 @@
 <div id="orientation"></div>
 
 <script>
-// The mirror no longer holds the three display fonts the game's own
-// stylesheets ask for, so every font request 404s. These rules use the site's
-// own font for the same family names. They are kept last in <head>, after the
-// game adds its font stylesheets, so the browser uses this copy instead.
+// The mirror no longer holds the three display fonts the game's style sheets
+// ask for, so each font request answers 404 and the game text falls back to a
+// system font. The game adds those sheets while it boots; they are switched
+// off as they arrive (the fetch still finishes, so its load event fires) and
+// the same family names are declared with the site's own font instead.
 (function () {
-  var src = 'src:url("/fonts/AlloVariableFriendly.woff2") format("woff2");font-weight:normal;font-style:normal';
-  var css = '@font-face{font-family:"Aller Display";' + src + '}' +
-            '@font-face{font-family:"CfCrackBold";' + src + '}' +
-            '@font-face{font-family:"Impact";' + src + '}';
-  var style = document.createElement("style");
-  style.id = "moto-fonts";
-  style.textContent = css;
-  function place() {
-    var head = document.head;
-    if (!head) return;
-    if (style.parentNode === head && head.lastElementChild === style) return;
-    head.appendChild(style);
+  var SHEET = /assets\/css\/(AllerDisplay|CfCrackBold|impact)\.css/i;
+  function mute(link) {
+    if (!SHEET.test(link.href || "")) return;
+    link.disabled = true;
+    link.media = "not all";
   }
-  place();
-  document.addEventListener("DOMContentLoaded", function () {
-    place();
-    if (window.MutationObserver) new MutationObserver(place).observe(document.head, { childList: true });
-  });
+  function apply() {
+    if (document.getElementById("moto-fonts")) return;
+    var style = document.createElement("style");
+    style.id = "moto-fonts";
+    style.textContent =
+      '@font-face{font-family:"Aller Display";src:url("/fonts/AlloVariableFriendly.woff2") format("woff2")}' +
+      '@font-face{font-family:"CfCrackBold";src:url("/fonts/AlloVariableFriendly.woff2") format("woff2")}' +
+      '@font-face{font-family:"Impact";src:url("/fonts/AlloVariableFriendly.woff2") format("woff2")}';
+    (document.head || document.documentElement).appendChild(style);
+  }
+  apply();
+  new MutationObserver(function (records) {
+    for (var i = 0; i < records.length; i++) {
+      var added = records[i].addedNodes;
+      for (var j = 0; j < added.length; j++) {
+        var node = added[j];
+        if (node.tagName === "LINK") mute(node);
+        else if (node.tagName === "STYLE") apply();
+      }
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 
