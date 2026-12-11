@@ -36,7 +36,7 @@ const EXTERNAL_GAME_ALIASES = {
   ogc: { d: "/games/2025/unity4/dublix" },
 };
 // Font files the mirror may no longer hold; see proxyMathpapers.
-const FONT_FILE = /\/assets\/fonts\/[^/]+\.(?:woff2?|ttf|otf|eot|svg)$/i;
+const FONT_FILE = /\/assets\/fonts\/.+\.(?:woff2?|ttf|otf|eot|svg)$/i;
 const MATHPAPERS_ALIASES = {
   vx: "vex5",
   // The mirror folder is "1v1lol-unblocked". A school filter can block the
