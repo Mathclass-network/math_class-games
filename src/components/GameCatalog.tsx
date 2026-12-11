@@ -1684,6 +1684,9 @@ export function GameCatalog({
   const [launcherSlow, setLauncherSlow] = React.useState(false);
   const launcherIframeRef = React.useRef<HTMLIFrameElement>(null);
   const [launcherIssue, setLauncherIssue] = React.useState<{ reason: HiddenGameReason; detail: string } | null>(null);
+  // Minecraft 1.8 asks how to play before it starts. The choice is shown first,
+  // and only then does the game open in the launcher.
+  const [launchChoiceGame, setLaunchChoiceGame] = React.useState<GameItem | null>(null);
   // The launcher fades out before it unmounts, so leaving a game does not snap.
   const [launcherClosing, setLauncherClosing] = React.useState(false);
   const launcherCloseTimerRef = React.useRef<number | null>(null);
@@ -2160,11 +2163,26 @@ export function GameCatalog({
     }
     event?.preventDefault();
     rememberCatalogScroll();
+    // Minecraft 1.8 asks first: play here, or open a new tab. The new tab copy
+    // is not ready yet, so the dialog shows it greyed out.
+    if (game.id === "game-minecraft-1-8") {
+      setLaunchChoiceGame(game);
+      return true;
+    }
     // The ad-free hour also keeps the sponsor ad closed.
     if (!isAdFreeActive() && consumeSponsorOfferClick()) showGameClickAd();
     handleGameClick(game);
     openLauncher(game);
     return true;
+  };
+
+  // "Play here" in the Minecraft choice opens the game exactly like any other
+  // card does, so the play is counted and the sponsor ad still runs.
+  const startChosenGame = (game: GameItem) => {
+    setLaunchChoiceGame(null);
+    if (!isAdFreeActive() && consumeSponsorOfferClick()) showGameClickAd();
+    handleGameClick(game);
+    openLauncher(game);
   };
 
   // Cards are memoized, so they get one handler that never changes identity and
@@ -2210,6 +2228,16 @@ export function GameCatalog({
       window.clearTimeout(slowTimer);
     };
   }, [launcherGame, launcherNonce]);
+
+  // The how-to-play choice closes with Escape, like the launcher does.
+  React.useEffect(() => {
+    if (!launchChoiceGame) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLaunchChoiceGame(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [launchChoiceGame]);
 
   // An ad tab can take the focus away while the game frame is still starting,
   // and the browser then leaves the frame on a blank page. Coming back to the
@@ -3045,6 +3073,89 @@ export function GameCatalog({
       {/* The sponsor banner pops up now and then at the bottom left of the
           screen, outside the catalog. The ad free hour leaves it out. */}
       {!adFree && typeof document !== "undefined" && createPortal(<CatalogAdSlot />, document.body)}
+
+      {/* Minecraft 1.8 asks first how to play. The in-page launcher is the way
+          in for now; the new-tab copy is not ready, so its card stays closed. */}
+      {launchChoiceGame && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 animate-enter"
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setLaunchChoiceGame(null);
+              }}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="launch-choice-title"
+                className="w-full max-w-md rounded-2xl border border-white/[0.09] bg-[#1c1c1c] p-4 text-zinc-100 shadow-[0_32px_64px_-32px_rgba(0,0,0,0.9)] animate-enter sm:p-5"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-300">
+                    <Boxes aria-hidden="true" className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h2
+                      id="launch-choice-title"
+                      className="text-base font-semibold leading-snug"
+                    >
+                      {launchChoiceGame.name}
+                    </h2>
+                    <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">
+                      Choose how to play.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLaunchChoiceGame(null)}
+                    aria-label="Close"
+                    className="-mr-1 -mt-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/[0.06] text-zinc-300 transition-colors hover:bg-white/[0.12] hover:text-white"
+                  >
+                    <X aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={() => startChosenGame(launchChoiceGame)}
+                    className="flex h-full cursor-pointer flex-col items-start gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.05] p-3 text-left transition-colors hover:border-white/25 hover:bg-white/[0.09] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    <span className="flex items-center gap-1.5 text-sm font-semibold text-zinc-100">
+                      <Play aria-hidden="true" className="h-3.5 w-3.5 text-emerald-300" />
+                      Play here
+                    </span>
+                    <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                      Laggy
+                    </span>
+                    <span className="text-[11px] leading-relaxed text-zinc-400">
+                      Runs in this page. It may be slow.
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled
+                    className="flex h-full cursor-not-allowed flex-col items-start gap-1.5 rounded-xl border border-white/[0.06] bg-white/[0.015] p-3 text-left"
+                  >
+                    <span className="flex items-center gap-1.5 text-sm font-semibold text-zinc-500">
+                      <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                      New tab (faster)
+                    </span>
+                    <span className="rounded-full border border-white/[0.08] px-2 py-0.5 text-[10px] font-semibold text-zinc-500">
+                      Coming soon
+                    </span>
+                    <span className="text-[11px] leading-relaxed text-zinc-500">
+                      Opens the game in a new tab.
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )
+        : null}
 
       {launcherGame && typeof document !== "undefined"
         ? createPortal(

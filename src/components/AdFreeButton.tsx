@@ -41,17 +41,19 @@ const MONTHLY_GAMERS = "50,000";
 // game perks, and PayPal sends the link after the payment.
 export const AD_FREE_OFFER_URL = "https://paypal.me/SawyerSchulz";
 
-// The form offer. The form runs in this popup as an iframe. Typeform sends a
-// "form-submit" message to this page when the visitor sends the form, and that
-// message starts the hour. Each browser may send it once: the first send locks
-// the card for good (see AD_FREE_FORM_DONE_KEY). The message carries only the form and response ids.
-export const AD_FREE_FORM_URL = "https://form.typeform.com/to/wDq3NpdT";
+// The form offer. The form runs in this popup as an iframe. Tally sends a
+// "Tally.FormSubmitted" message to this page when the visitor sends the form,
+// and that message starts the hour. Each browser may send it once: the first
+// send locks the card for good (see AD_FREE_FORM_DONE_KEY). The message carries
+// only the form and response ids.
+export const AD_FREE_FORM_URL = "https://tally.so/r/xVdpao";
 
 // The 18+ offer. One click opens this sponsor page in a new tab and starts a
 // free hour. The visitor must tick the 18 or older box first, because the page
 // may show adult content.
 export const AD_FREE_ADULT_OFFER_URL = "https://auctionr.org/4/e7181de2c2ffd1f22c0051d8ac6538c4";
-const TYPEFORM_ORIGIN_SUFFIX = ".typeform.com";
+const TALLY_ORIGIN = "https://tally.so";
+const TALLY_SUBMIT_EVENT = "Tally.FormSubmitted";
 
 const PERKS = ["Ad free forever", "New game perks"];
 
@@ -132,21 +134,22 @@ export function AdFreeButton() {
     return () => window.clearInterval(timer);
   }, [isOpen, active]);
 
-  // The form is an iframe on Typeform's own site, so the browser posts its
-  // events here rather than calling a function. Only a message from a
-  // typeform.com page counts, and only the submit event claims the hour.
+  // The form is an iframe on Tally's own site, so the browser posts its events
+  // here rather than calling a function. Only a message from tally.so counts,
+  // and only the submit event claims the hour. Tally sends it as an object with
+  // an event name, or as a JSON string that carries the same name.
   React.useEffect(() => {
     if (!isOpen || !formOpen) return;
     const onMessage = (event: MessageEvent) => {
-      if (!event.origin.endsWith(TYPEFORM_ORIGIN_SUFFIX)) return;
+      if (event.origin !== TALLY_ORIGIN) return;
       const data = event.data as unknown;
       const type =
         typeof data === "string"
           ? data
           : data && typeof data === "object"
-            ? (data as { type?: unknown }).type
+            ? (data as { event?: unknown }).event
             : null;
-      if (type !== "form-submit" || formClaimedRef.current) return;
+      if (typeof type !== "string" || !type.includes(TALLY_SUBMIT_EVENT) || formClaimedRef.current) return;
       formClaimedRef.current = true;
       // A browser that already sent the form gets no second hour.
       if (adFreeFormUsed()) {

@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.68";
+export const SITE_VERSION = "1.7.69";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.69",
+    date: "December 2026",
+    title: "Minecraft 1.8 asks how to play, and the ad free form moved to Tally",
+    changes: [
+      "Clicking Minecraft 1.8 (Eaglercraft) now shows two choices first: Play here, marked as laggy, and New tab (faster), greyed out until it is ready.",
+      "The ad free form now runs on Tally. Sending it still starts one free hour, once per browser.",
+    ],
+  },
   {
     version: "1.7.68",
     date: "December 2026",
