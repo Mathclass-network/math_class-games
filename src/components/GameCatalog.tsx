@@ -2831,7 +2831,7 @@ export function GameCatalog({
               <div className="grid grid-cols-2 items-start gap-2 sm:grid-cols-3 xl:grid-cols-4">
                 {qualityGames.slice(0, NATIVE_AD_AFTER_CARD).map((game) => renderGameCard(game, "rail"))}
                 {!adFree && (
-                  <NativeAdCard className="col-span-2 self-stretch" />
+                  <NativeAdCard className="self-stretch" />
                 )}
                 {qualityGames.slice(NATIVE_AD_AFTER_CARD).map((game) => renderGameCard(game, "rail"))}
               </div>
