@@ -12,6 +12,9 @@
 # Edit this file on GitHub and the chat picks up the new list on the next page
 # load after the site redeploys.
 
+
+sawyer
+Schulz
 nigger
 niggers
 niggerz
