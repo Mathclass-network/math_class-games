@@ -1683,6 +1683,8 @@ export function GameCatalog({
   const launcherCloseTimerRef = React.useRef<number | null>(null);
   // In-game "resume to game" popup: shows every 5-10 minutes while a game runs.
   const [resumePopupOpen, setResumePopupOpen] = React.useState(false);
+  // When the page was hidden, for the freeze recovery below.
+  const hiddenSinceRef = React.useRef(0);
   // While a game fills the screen, the catalog behind it (thousands of cards,
   // ads and the chat) is still laid out and painted on every frame the game
   // draws. Skipping its rendering frees that work and memory for the game; the
@@ -1693,6 +1695,51 @@ export function GameCatalog({
     root.classList.toggle("game-running", covering);
     return () => root.classList.remove("game-running");
   }, [launcherGame, launcherLoaded, launcherClosing]);
+  // A phone pauses a game when the visitor leaves the app. Some games stay paused
+  // when they come back, and the player has to reload the page. Once the hub is
+  // visible again, send the game frame a visible event and a focus, so its own
+  // pause code runs. This works for games served from this site (same origin).
+  React.useEffect(() => {
+    if (!launcherGame) return;
+    let timerIds: number[] = [];
+    const wakeFrame = () => {
+      const frame = launcherIframeRef.current;
+      if (!frame) return;
+      try {
+        const frameDocument = frame.contentDocument;
+        const frameWindow = frame.contentWindow;
+        if (!frameDocument || !frameWindow) return;
+        frameDocument.dispatchEvent(new Event("visibilitychange"));
+        frameWindow.dispatchEvent(new Event("focus"));
+        frameWindow.dispatchEvent(new Event("resize"));
+      } catch {
+        // Another site's game cannot be reached from here; its own page handles it.
+      }
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        hiddenSinceRef.current = Date.now();
+        return;
+      }
+      const hiddenFor = hiddenSinceRef.current ? Date.now() - hiddenSinceRef.current : 0;
+      hiddenSinceRef.current = 0;
+      // A quick look at a notification does not need a wake up.
+      if (hiddenFor < 1000) return;
+      wakeFrame();
+      timerIds.push(window.setTimeout(wakeFrame, 400), window.setTimeout(wakeFrame, 1500));
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pageshow", onVisibilityChange);
+    window.addEventListener("focus", onVisibilityChange);
+    return () => {
+      timerIds.forEach((id) => window.clearTimeout(id));
+      timerIds = [];
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pageshow", onVisibilityChange);
+      window.removeEventListener("focus", onVisibilityChange);
+    };
+  }, [launcherGame]);
+
   const resumeTimerRef = React.useRef<number | null>(null);
   React.useEffect(() => {
     return () => {

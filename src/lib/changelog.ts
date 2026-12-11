@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.59";
+export const SITE_VERSION = "1.7.60";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.60",
+    date: "December 2026",
+    title: "Games wake up again when you come back to Safari",
+    changes: [
+      "Leaving the Safari app during a game, then coming back, no longer freezes the game. You do not need to refresh the page.",
+      "The hub now tells the game it is visible again as soon as the page comes back, so the game continues where it stopped. This covers games served from this site, such as Retro Bowl.",
+    ],
+  },
   {
     version: "1.7.59",
     date: "December 2026",
