@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.54";
+export const SITE_VERSION = "1.7.57";
 
 export interface ChangelogEntry {
   version: string;
@@ -12,11 +12,39 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "1.7.54",
+    version: "1.7.57",
     date: "December 2026",
     title: "The sponsor link takes over when a popunder does not open",
     changes: [
       "The resume click and every second game click give the ad code 3 seconds to open its tab. If the code fails, or no tab opens, the sponsor link opens instead.",
+    ],
+  },
+  {
+    version: "1.7.56",
+    date: "December 2026",
+    title: "Territorial joins the catalogue",
+    changes: [
+      "The catalogue lists Territorial at /games/territorial.html, a map game where your border tiles grow troops and you spend them to take ground from your neighbours.",
+      "The game is one self-contained page, so it also downloads as an offline pack like the other games this site hosts.",
+    ],
+  },
+  {
+    version: "1.7.55",
+    date: "December 2026",
+    title: "Popular games scroll down the page, and Math class tools is gone",
+    changes: [
+      "Some Popular Games is now a grid that scrolls up and down with the page, in tight rows.",
+      "The Math class tools section is gone, along with its four Coming soon cards.",
+    ],
+  },
+  {
+    version: "1.7.54",
+    date: "December 2026",
+    title: "A tight popular shelf, play counts on the covers, and no Coming soon section",
+    changes: [
+      "Some Popular Games is now two tight rows that scroll left and right, with every hand-picked game loaded.",
+      "Each game card shows its play count on the cover instead of a line under the title, so the cards are shorter.",
+      "The Coming soon section is gone, and Minecraft 1.8 (Eaglercraft) left Some Popular Games.",
     ],
   },
   {

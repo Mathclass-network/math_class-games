@@ -594,6 +594,14 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Shooter", "Physics", "Arcade", "Skill", "Casual"]
   },
   {
+    id: "game-territorial",
+    name: "Territorial",
+    url: "/games/territorial.html",
+    description: "Claim land tile by tile: your border grows troops, and you spend them to take neutral ground and the land of rival nations until you hold the map.",
+    tags: ["Strategy", "Conquest", "io", "Map", "Singleplayer"],
+    mobile: true
+  },
+  {
     id: "game-openfront",
     name: "OpenFront",
     url: "/games/openfront/index.html",
