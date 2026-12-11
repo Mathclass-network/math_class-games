@@ -19,8 +19,10 @@ export const AD_CODE_GAME_CLICK: AdCode = {
 };
 
 // The 160x300 sponsor banner is not here: its code sits in index.html, so it
-// runs while the page loads. src/components/SocialAdBar.tsx only marks <html>
-// while a free ad free hour runs, and the CSS in index.html hides the banner.
+// runs while the page loads. src/components/CatalogAdSlot.tsx then moves the
+// filled banner into the catalog grid. src/components/SocialAdBar.tsx only
+// marks <html> while a free ad free hour runs, and the CSS in index.html hides
+// the banner then.
 
 // How long the code gets to open its own tab. The popunder opens after the
 // script has run, so this wait covers a slow network as well as a failure.
@@ -30,9 +32,14 @@ const POPUNDER_WAIT_MS = 3000;
 // fresh one, so the network runs the code again and shows another ad.
 const mounted = new Map<string, HTMLScriptElement>();
 
-/** Opens a link in a new tab. A popup blocker may refuse it; then nothing opens. */
-function openInNewTab(url: string): void {
-  window.open(url, "_blank", "noopener,noreferrer");
+/**
+ * Opens a link in a new tab. A popup blocker may refuse it, so the caller
+ * learns whether a tab really opened and can try again while the click is
+ * still fresh.
+ */
+function openInNewTab(url: string): boolean {
+  const tab = window.open(url, "_blank", "noopener,noreferrer");
+  return Boolean(tab);
 }
 
 /**
@@ -62,10 +69,11 @@ export function showAdCode(code: AdCode, fallbackUrl?: string): void {
     if (window.open === wrapper) window.open = nativeOpen;
   };
 
+  // The fallback runs while the click is still fresh, so a blocked tab can be
+  // tried again up to the timer. It opens once, and only when no tab opened.
   const openFallback = () => {
     if (opened || !fallbackUrl) return;
-    opened = true;
-    openInNewTab(fallbackUrl);
+    opened = openInNewTab(fallbackUrl);
   };
 
   window.open = wrapper;

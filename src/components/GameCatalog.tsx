@@ -19,6 +19,7 @@ import { loadGameCardLayout, onGameCardLayoutChange, type GameCardLayout } from 
 import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { GameCoverArt } from "./GameCoverArt";
 import { SponsoredLink } from "./SponsoredLink";
+import { CatalogAdSlot } from "./CatalogAdSlot";
 import { consumeSponsorOfferClick, showGameClickAd, showResumeAd } from "@/lib/sponsorAd";
 import { isAdFreeActive, useAdFreeActive } from "@/lib/adFree";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
@@ -2822,9 +2823,13 @@ export function GameCatalog({
               </div>
               {/* The hand-picked list reads down the page in tight rows, so it
                   scrolls up and down with the catalog instead of sideways. */}
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-                {qualityGames.map((game) => (
-                  <React.Fragment key={game.id}>{renderGameCard(game, "rail")}</React.Fragment>
+              <div className="grid grid-cols-2 items-start gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                {qualityGames.map((game, index) => (
+                  <React.Fragment key={game.id}>
+                    {renderGameCard(game, "rail")}
+                    {/* The sponsor banner is one more card in this grid. */}
+                    {index === Math.min(3, qualityGames.length - 1) && <CatalogAdSlot />}
+                  </React.Fragment>
                 ))}
               </div>
             </section>

@@ -54,7 +54,7 @@
 
     <!-- Prebuilt Tailwind CSS (npm run build:css) -->
     <link rel="stylesheet" href="./dist/styles.css">
-    <link rel="modulepreload" href="./dist/home.bundle-3IXT7MIS.js">
+    <link rel="modulepreload" href="./dist/home.bundle-O54USPGN.js">
 
     <style>
       * {
@@ -215,15 +215,16 @@
         }
       }
 
-      /* Sponsor banner (160x300). It stays on screen on wide views, goes away
-         while a game fills the screen, and is left out on phones and tablets,
-         where it would cover the games. The Go ad free hour hides it too. */
+      /* Sponsor banner (160x300). Its code sits in the page so the network
+         fills it while the page loads. The catalog grid then takes the banner
+         into one of its cards (src/components/CatalogAdSlot.tsx), where it
+         scrolls with the games. Until then it waits below the app: on wide
+         views it is in view at the bottom left, and on phones and tablets it
+         stays out of the way. The Go ad free hour hides it. */
       .social-ad-bar {
         display: none;
       }
 
-      /* It sits at the bottom left, clear of the icon rail and of the chat
-         box, so it never covers the message field or the send button. */
       @media (min-width: 900px) {
         .social-ad-bar {
           position: fixed;
@@ -238,6 +239,34 @@
 
       html.game-running .social-ad-bar,
       html.ad-free-hour .social-ad-bar {
+        display: none !important;
+      }
+
+      /* In the catalog the banner is one more card, so it holds no position of
+         its own and scrolls away with the games. */
+      /* The 160px banner needs a wide enough cell, so phones leave the card
+         out, the way they left out the old banner. */
+      .catalog-ad-slot {
+        display: none;
+      }
+
+      @media (min-width: 640px) {
+        .catalog-ad-slot {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+
+      .catalog-ad-slot .social-ad-bar {
+        position: static !important;
+        display: block !important;
+        overflow: hidden;
+        line-height: 0;
+      }
+
+      /* Parked while the grid is away: it keeps its fill and asks for nothing. */
+      .social-ad-bar.social-ad-banner-parked {
         display: none !important;
       }
 
@@ -323,7 +352,7 @@
 
     <!-- Pre-compiled application bundle. It is an ES module so the settings
          and change log dialogs load as separate chunks on first use. -->
-    <script type="module" src="./dist/home.bundle-3IXT7MIS.js"></script>
+    <script type="module" src="./dist/home.bundle-O54USPGN.js"></script>
 
     <!-- No page-level click-handling ad scripts are loaded. The networks'
          clickunder and popunder units used to sit here: they opened a tab on
@@ -334,7 +363,9 @@
 
     <!-- Sponsor banner: a 160x300 frame from the ad network. The code sits
          here, in the page itself, so it runs while the page loads and the
-         network can fill the frame. The Go ad free hour puts ad-free-hour on
+         network can fill the frame. The catalog grid then moves the filled
+         banner into one of its cards (src/components/CatalogAdSlot.tsx), so it
+         scrolls with the games. The Go ad free hour puts ad-free-hour on
          <html> (see src/components/SocialAdBar.tsx), and a game on screen
          adds game-running, so the CSS above hides the banner then. -->
     <div class="social-ad-bar" aria-label="Sponsored">
