@@ -23,6 +23,33 @@
 <div id="content"></div>
 <div id="orientation"></div>
 
+<script>
+// The mirror no longer holds the three display fonts the game's own
+// stylesheets ask for, so every font request 404s. These rules use the site's
+// own font for the same family names. They are kept last in <head>, after the
+// game adds its font stylesheets, so the browser uses this copy instead.
+(function () {
+  var src = 'src:url("/fonts/AlloVariableFriendly.woff2") format("woff2");font-weight:normal;font-style:normal';
+  var css = '@font-face{font-family:"Aller Display";' + src + '}' +
+            '@font-face{font-family:"CfCrackBold";' + src + '}' +
+            '@font-face{font-family:"Impact";' + src + '}';
+  var style = document.createElement("style");
+  style.id = "moto-fonts";
+  style.textContent = css;
+  function place() {
+    var head = document.head;
+    if (!head) return;
+    if (style.parentNode === head && head.lastElementChild === style) return;
+    head.appendChild(style);
+  }
+  place();
+  document.addEventListener("DOMContentLoaded", function () {
+    place();
+    if (window.MutationObserver) new MutationObserver(place).observe(document.head, { childList: true });
+  });
+})();
+</script>
+
 <script src="assets/lib/nape.min.js"></script>
 <script src="motox3m.min.js"></script>
 <!-- The engine bundles Phaser, so its plugins load after it. -->
