@@ -227,7 +227,48 @@ body[data-phase="done"] .mascot{z-index:15}
 #ai-bar::-webkit-progress-bar{background:#0c1a2e}#ai-bar::-webkit-progress-value{background:var(--cyan)}#ai-bar::-moz-progress-bar{background:var(--cyan)}
 .ai-detail{font-size:13px;line-height:1.3;word-break:break-word;margin:4px 0 0}
 kbd{border:1px solid #35506f;padding:0 5px;font:inherit}
-</style></head><body data-phase="intro"><main id="game" aria-label="krillion daily trivia game"><canvas id="ocean" aria-label="Animated pixel ocean, depth increases downward"></canvas><div class="vignette" aria-hidden="true"></div><div class="danger-glow" aria-hidden="true"></div><div class="crt" aria-hidden="true"></div><div class="flash" aria-hidden="true"></div>
+/* Start screen: two ways to play. */
+#mode-picker{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:26px 20px;overflow:auto;background:radial-gradient(ellipse at 50% -20%,#0d2138,#050a14 60%)}
+#mode-picker[hidden]{display:none}
+.mode-inner{width:min(780px,100%);text-align:center}
+.mode-inner .open-label{color:#3c92ae;font-size:12px;letter-spacing:.45em;margin-bottom:14px}
+.mode-title{font-weight:400;font-size:clamp(30px,6.4vw,56px);letter-spacing:.05em;margin:0 0 12px;text-shadow:-3px 2px #ff5d8f,3px -2px #4de3ffb3}
+.mode-sub{margin:0 0 28px;color:var(--muted);font-size:15px;letter-spacing:.14em;line-height:1.5}
+.mode-options{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left}
+.mode-card{display:flex;flex-direction:column;gap:10px;background:#0b182bee;border:3px solid #21374f;padding:20px 22px;color:var(--foam);text-align:center;box-shadow:0 5px 0 #02070d;transition:border-color .15s,box-shadow .15s,translate .15s}
+.mode-card:hover{border-color:var(--cyan);box-shadow:0 5px 0 #02070d,0 0 26px #4de3ff3d}
+.mode-card:active{translate:0 2px}
+.mode-card[data-mode="live"]{border-color:#3a2136}
+.mode-card[data-mode="live"]:hover{border-color:var(--pink);box-shadow:0 5px 0 #02070d,0 0 26px #ff5d8f3d}
+.mode-tag{align-self:flex-start;background:#10243c;color:var(--muted);font-size:11px;letter-spacing:.24em;padding:4px 8px;border:1px solid #29415e}
+.mode-card[data-mode="local"] .mode-tag{background:#0f2c3a;color:var(--cyan);border-color:#2a5568}
+.mode-card strong{font-size:clamp(22px,2.6vw,28px);font-weight:400;letter-spacing:.04em}
+.mode-desc{color:var(--muted);font-size:15px;letter-spacing:.04em;line-height:1.5;flex:1}
+.mode-cta{margin-top:6px;color:var(--cyan);font-size:17px;letter-spacing:.16em}
+.mode-card[data-mode="live"] .mode-cta{color:var(--pink)}
+.mode-foot{margin:26px 0 0;color:#5a6f8f;font-size:12px;letter-spacing:.12em}
+@media(max-width:699px){.mode-options{grid-template-columns:1fr;gap:12px}.mode-title{letter-spacing:0}.mode-foot{font-size:11px}}
+@media(max-height:640px){#mode-picker{align-items:start}.mode-sub{margin-bottom:18px}}
+/* The live option is a link. The proxy refuses to open a target inside a
+   frame, so the real game opens in its own tab. */
+a.mode-card{text-decoration:none}
+.mode-note{margin:14px 0 0;color:var(--cyan);font-size:13px;letter-spacing:.1em;line-height:1.5;min-height:1.2em}
+.mode-note:empty{display:none}
+</style></head><body data-phase="intro" data-mode="picker">
+  <div id="mode-picker" role="dialog" aria-modal="true" aria-labelledby="mode-title">
+    <div class="mode-inner">
+      <span class="open-label">KRILLION · THE DAILY DIVE</span>
+      <h1 id="mode-title" class="mode-title">CHOOSE YOUR DIVE</h1>
+      <p class="mode-sub">7 prompts · 25 seconds each · same dive, two ways to play</p>
+      <div class="mode-options">
+        <button class="mode-card" data-mode="local" type="button"><span class="mode-tag">FAST</span><strong>Local dive</strong><span class="mode-desc">The offline copy on this page. Starts at once and needs no network.</span><span class="mode-cta">▼ PLAY LOCAL</span></button>
+        <button class="mode-card" data-mode="live" type="button"><span class="mode-tag">REAL GAME · SLOWER</span><strong>krillion.io live</strong><span class="mode-desc">The real krillion.io through the proxy, in its own window. Takes 5–15 seconds to load and needs internet.</span><span class="mode-cta">↗ OPEN LIVE</span></button>
+      </div>
+      <p class="mode-note" id="mode-note" role="status" aria-live="polite"></p>
+      <p class="mode-foot">Local scores stay on this device. The live dive is the real krillion.io.</p>
+    </div>
+  </div>
+<main id="game" aria-label="krillion daily trivia game"><canvas id="ocean" aria-label="Animated pixel ocean, depth increases downward"></canvas><div class="vignette" aria-hidden="true"></div><div class="danger-glow" aria-hidden="true"></div><div class="crt" aria-hidden="true"></div><div class="flash" aria-hidden="true"></div>
   <button id="menu-btn" class="square menu-btn" aria-label="Open menu" aria-haspopup="dialog">☰</button>
   <div class="utility"><button class="square" id="mute-btn" aria-label="Turn sound off" aria-pressed="false">◀Ⅰ</button><button class="square" id="settings-btn" aria-label="Open settings" aria-haspopup="dialog">⚙</button><button class="square" id="wardrobe-btn" aria-label="Open wardrobe" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M6 2h2v2h4V2h2v2h2v2h2v4h-4v8H6v-8H2V6h2V4h2z"/></svg></button></div>
   <header class="hero" id="hero"><h1 aria-label="Krillion Game — krillion"><span class="open-label">KRILLION · OPEN SOURCE</span><span class="hero-word"><span style="--letter:4">K</span><span style="--letter:5">R</span><span style="--letter:6">I</span><span style="--letter:7">L</span><span style="--letter:8">L</span><span style="--letter:9">I</span><span style="--letter:10">O</span><span style="--letter:11">N</span></span></h1><p class="tagline">THE DAILY DIVE</p><p class="subline">7 prompts · 25 seconds each · rarer answers sink deeper</p></header>
@@ -4011,4 +4052,67 @@ document.addEventListener("click", (e) => {
 });
 if (settings.ai) syncAI();
 if (runtime.local) window.__debug = { POOL, judge, ai, getEngine };
+</script>
+<script>
+// Start screen: the local dive, or the real krillion.io through the proxy. Kept
+// apart from the game module so a failure here never stops the local dive.
+(function () {
+  var LIVE_URL = "https://newb.benlaunches.icu/app.svg?url=" + encodeURIComponent("https://krillion.io/");
+  var LIVE_NAME = "krillionLive";
+  var picker = document.getElementById("mode-picker");
+  var note = document.getElementById("mode-note");
+  var game = document.getElementById("game");
+  var startBtn = document.getElementById("start-btn");
+  if (!picker) return;
+
+  if (game) game.inert = true;
+
+  function openLocal() {
+    picker.hidden = true;
+    document.body.dataset.mode = "local";
+    if (game) game.inert = false;
+    if (startBtn) startBtn.focus({ preventScroll: true });
+  }
+
+  // The proxy needs to be a top-level page, so the real game gets its own
+  // window. A narrow window makes the proxy use its phone layout, which drops
+  // the games, music, chat and settings panels: only krillion and a thin
+  // browser bar stay.
+  function openLive() {
+    var avail = (window.screen && window.screen.availHeight) || 900;
+    var height = Math.round(Math.min(Math.max(window.innerHeight, 640), avail));
+    var win = window.open(LIVE_URL, LIVE_NAME, "popup=1,width=520,height=" + height);
+    if (win) {
+      try { win.opener = null; } catch (e) {}
+      setNote("krillion.io is opening in a small window. The proxy needs a few seconds to start.");
+      return;
+    }
+    var tab = window.open(LIVE_URL, "_blank");
+    if (tab) {
+      try { tab.opener = null; } catch (e) {}
+      setNote("krillion.io is opening in a new tab. The proxy needs a few seconds to start.");
+      return;
+    }
+    if (!note) return;
+    note.textContent = "This browser blocked the live window. ";
+    var link = document.createElement("a");
+    link.href = LIVE_URL;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open krillion.io here ↗";
+    note.appendChild(link);
+  }
+
+  function setNote(text) {
+    if (!note) return;
+    note.textContent = text;
+  }
+
+  picker.addEventListener("click", function (event) {
+    var card = event.target.closest("[data-mode]");
+    if (!card) return;
+    if (card.dataset.mode === "live") openLive();
+    else openLocal();
+  });
+})();
 </script></body></html>
