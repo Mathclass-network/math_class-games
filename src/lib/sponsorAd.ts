@@ -1,8 +1,8 @@
-import { AD_CODE_GAME_CLICK, AD_CODE_RESUME, showAdCode } from "@/lib/adScripts";
+import { AD_CODE_RESUME, showAdCode } from "@/lib/adScripts";
 
-// The sponsor's direct link. The Go ad free popup still uses it for its two
-// offer cards; the popunder ad codes run only on the resume click and on every
-// second game click (see src/lib/adScripts.ts).
+// The sponsor's smart link. It opens in a new tab on every second game click,
+// and the Go ad free popup uses it for its two offer cards. The resume popup
+// still runs its popunder ad code (see src/lib/adScripts.ts).
 export const SPONSOR_OFFER_URL = "https://asiafilm.org/4/a4cde414575965d242593c10e8c5b999";
 
 const SPONSOR_OFFER_EVERY = 2;
@@ -35,9 +35,10 @@ export function showResumeAd(): void {
 }
 
 /**
- * Runs the every second game click ad code. Call it from the click handler.
- * The smart link opens instead when the popunder fails or opens no tab.
+ * Opens the smart link in a new tab on every second game click. Call it
+ * straight from the click handler so the popup blocker sees the user's click.
  */
 export function showGameClickAd(): void {
-  showAdCode(AD_CODE_GAME_CLICK, SPONSOR_OFFER_URL);
+  if (typeof window === "undefined") return;
+  window.open(SPONSOR_OFFER_URL, "_blank", "noopener,noreferrer");
 }

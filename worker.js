@@ -20,6 +20,7 @@ const PROXY_ORIGINS = {
   y8: "https://storage.y8.com",
 };
 
+
 // Short names for the quality games that live off-site. The browser only ever
 // asks this origin, so a network that blocks the game's own host still plays it,
 // and the address no longer gives the title away.
@@ -157,7 +158,14 @@ async function proxyExternalGame(request, pathname) {
   // drops it too, so both fetch paths look like a direct visit to the CDN.
   const dropHeaders = network === "skc" || network === "skb" ? ["referer"] : [];
   const target = `${PROXY_ORIGINS[network]}${aliasedExternalPath(network, match[2])}${new URL(request.url).search}`;
-  return fetch(forwardedRequest(request, target, {}, dropHeaders));
+  const upstream = await fetch(forwardedRequest(request, target, {}, dropHeaders));
+  // fetch hands back a decoded body, so the CDN's content-encoding and
+  // content-length no longer describe it. A browser that trusts them fails to
+  // decode the file, which is how a proxied script arrives and never runs.
+  const headers = new Headers(upstream.headers);
+  headers.delete("content-encoding");
+  headers.delete("content-length");
+  return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers });
 }
 
 async function proxyGamePage(request, pathname) {

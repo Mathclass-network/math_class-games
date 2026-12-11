@@ -19,6 +19,8 @@ import { loadGameCardLayout, onGameCardLayoutChange, type GameCardLayout } from 
 import { loadGameOfTheDayId, onGameOfTheDayChange } from "@/lib/gameOfTheDay";
 import { GameCoverArt } from "./GameCoverArt";
 import { SponsoredLink } from "./SponsoredLink";
+import { CatalogAdSlot } from "./CatalogAdSlot";
+import { NativeAdCard } from "./NativeAdCard";
 import { consumeSponsorOfferClick, showGameClickAd, showResumeAd } from "@/lib/sponsorAd";
 import { isAdFreeActive, useAdFreeActive } from "@/lib/adFree";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
@@ -135,6 +137,7 @@ const QUALITY_GAME_IDS = [
   "game-minecraft-1-12-2",
   "game-minecraft-beta",
   "game-openfront",
+  "hf-krunker",
   "game-yohoho",
   "hf-1v1lol",
   "game-paper-io-2",
@@ -170,6 +173,9 @@ const QUALITY_GAME_IDS = [
   "game-geometry-dash",
 ] as const;
 const QUALITY_GAME_ID_SET: ReadonlySet<string> = new Set(QUALITY_GAME_IDS);
+// The native sponsor card sits after this many cards of the popular grid, so it
+// shows among the games instead of leading the shelf.
+const NATIVE_AD_AFTER_CARD = 6;
 
 // The Released this week shelf, newest first. Each game carries the day it went
 // live on the hub, and the shelf keeps this order instead of sorting by plays so
@@ -2142,8 +2148,8 @@ export function GameCatalog({
   };
 
   // Every card click, shuffle and notification launch goes through here. A
-  // playable game opens in the launcher at once. Every second launch also runs
-  // the game click ad code, and that code opens the network's ad.
+  // playable game opens in the launcher at once. Every second launch also opens
+  // the sponsor's smart link in a new tab.
   const launchGame = (game: GameItem, event?: React.MouseEvent) => {
     // A playable game always opens in the launcher, so the anchor never gets
     // the chance to open a tab. Disabled cards keep their plain link.
@@ -2869,10 +2875,12 @@ export function GameCatalog({
               </div>
               {/* The hand-picked list reads down the page in tight rows, so it
                   scrolls up and down with the catalog instead of sideways. */}
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-                {qualityGames.map((game) => (
-                  <React.Fragment key={game.id}>{renderGameCard(game, "rail")}</React.Fragment>
-                ))}
+              <div className="grid grid-cols-2 items-start gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                {qualityGames.slice(0, NATIVE_AD_AFTER_CARD).map((game) => renderGameCard(game, "rail"))}
+                {!adFree && (
+                  <NativeAdCard className="self-stretch" />
+                )}
+                {qualityGames.slice(NATIVE_AD_AFTER_CARD).map((game) => renderGameCard(game, "rail"))}
               </div>
             </section>
           )}
@@ -2954,7 +2962,15 @@ export function GameCatalog({
                 </span>
               </div>
               <div className={cardLayout === "mosaic" ? MOSAIC_GRID_CLASS : CLASSIC_GRID_CLASS}>
-              {sortedPlayableGames.slice(0, allGamesLimit).map((game, index) => (
+              {sortedPlayableGames.slice(0, Math.min(NATIVE_AD_AFTER_CARD, allGamesLimit)).map((game) => (
+                <React.Fragment key={game.id}>
+                  {renderGameCard(game)}
+                </React.Fragment>
+              ))}
+              {/* The second sponsor card. It runs in its own frame, because the
+                  network's container id can appear only once in the page. */}
+              {!adFree && <NativeAdCard framed className="self-stretch" />}
+              {sortedPlayableGames.slice(NATIVE_AD_AFTER_CARD, allGamesLimit).map((game) => (
                 <React.Fragment key={game.id}>
                   {renderGameCard(game)}
                 </React.Fragment>
@@ -3025,6 +3041,10 @@ export function GameCatalog({
           )}
         </div>
       </div>
+
+      {/* The sponsor banner pops up now and then at the bottom left of the
+          screen, outside the catalog. The ad free hour leaves it out. */}
+      {!adFree && typeof document !== "undefined" && createPortal(<CatalogAdSlot />, document.body)}
 
       {launcherGame && typeof document !== "undefined"
         ? createPortal(

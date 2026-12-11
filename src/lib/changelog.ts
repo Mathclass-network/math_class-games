@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.60";
+export const SITE_VERSION = "1.7.68";
 
 export interface ChangelogEntry {
   version: string;
@@ -12,12 +12,91 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "1.7.60",
+    version: "1.7.68",
     date: "December 2026",
     title: "Games wake up again when you come back to Safari",
     changes: [
       "Leaving the Safari app during a game, then coming back, no longer freezes the game. You do not need to refresh the page.",
       "The hub now tells the game it is visible again as soon as the page comes back, so the game continues where it stopped. This covers games served from this site, such as Retro Bowl.",
+    ],
+  },
+  {
+    version: "1.7.67",
+    date: "December 2026",
+    title: "The sponsor popup waits, a second sponsor card, and an ad spot for sale",
+    changes: [
+      "The bottom left sponsor popup now waits 15 seconds after the page opens, and it comes back every 5 minutes instead of every 75 seconds.",
+      "A second sponsor card now sits in the All games grid, built like the game cards around it.",
+      "The Go ad free popup has a new greyed out card: Get your site advertised here, $15 on PayPal for a lifetime spot and 50,000 monthly active gamers.",
+      "The Watch 2 ads offer is gone from the Go ad free popup.",
+    ],
+  },
+  {
+    version: "1.7.66",
+    date: "December 2026",
+    title: "The sponsor card is the same size as a game card",
+    changes: [
+      "The sponsor card now takes one place in the grid, at the same width and height as the game cards around it.",
+      "Its banner area keeps the 16:10 shape of a game cover, so the shelf stays in even rows.",
+    ],
+  },
+  {
+    version: "1.7.65",
+    date: "December 2026",
+    title: "A sponsor card sits between the popular games",
+    changes: [
+      "A native sponsor banner now sits in the Some Popular Games grid and looks like a game card, with a Sponsored label.",
+      "The card loads the network's own banner inside the catalog, so it scrolls with the games and takes one card's place.",
+      "If the banner stays empty, the card goes away and the grid closes the gap. An ad free hour and a running game leave it out.",
+    ],
+  },
+  {
+    version: "1.7.64",
+    date: "December 2026",
+    title: "The sponsor popup takes turns between two banner sizes",
+    changes: [
+      "A second sponsor banner, the 300x250 rectangle, now shares the bottom left popup.",
+      "Each time the popup opens it shows one banner, then the other on its next turn, so the two never stack.",
+      "An ad free hour still hides the popup.",
+    ],
+  },
+  {
+    version: "1.7.63",
+    date: "December 2026",
+    title: "The sponsor banner is a small popup at the bottom left",
+    changes: [
+      "The sponsor banner no longer takes room in the game catalog.",
+      "It pops up at the bottom left of the screen every so often and slides away on its own.",
+      "Tap the X to close it until its next turn.",
+    ],
+  },
+  {
+    version: "1.7.62",
+    date: "December 2026",
+    title: "The sponsor banner loads on the right of the catalog",
+    changes: [
+      "The 160x300 sponsor banner now sits on the right side of the game catalog and stays in view while you scroll.",
+      "It loads in place, so the empty gap in the game grid is gone.",
+      "If the banner stays empty, its space folds away after a few seconds.",
+    ],
+  },
+  {
+    version: "1.7.61",
+    date: "December 2026",
+    title: "Every second game click opens the sponsor link",
+    changes: [
+      "Every second game you open also opens the sponsor's link in a new tab, in place of the old popunder code.",
+      "An active ad free hour still keeps it closed.",
+    ],
+  },
+  {
+    version: "1.7.60",
+    date: "December 2026",
+    title: "The sponsor banner sits in the catalog instead of following the page",
+    changes: [
+      "The 160x300 sponsor banner is now one card in the catalog grid. It scrolls away with the games instead of staying at the bottom left of the screen.",
+      "If the ad network leaves the banner empty, the card takes no room and the grid stays as it was.",
+      "If a popunder is blocked, the sponsor link opens instead, and it tries again while the click is still fresh.",
     ],
   },
   {

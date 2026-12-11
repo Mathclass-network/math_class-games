@@ -1,6 +1,6 @@
 // The sponsor ad codes. Each code is a script tag: the browser runs it and the
-// network opens its own popunder. Only two places on this site run a code: the
-// in-game resume popup and every second game click. Nothing else opens an ad.
+// network opens its own popunder. Only the in-game resume popup runs a code.
+// Every second game click opens the smart link instead (src/lib/sponsorAd.ts).
 export interface AdCode {
   src: string;
   host: string;
@@ -12,15 +12,8 @@ export const AD_CODE_RESUME: AdCode = {
   host: "abscloud.org",
 };
 
-// Runs on every second game click that opens the game frame.
-export const AD_CODE_GAME_CLICK: AdCode = {
-  src: "https://bauval.org/14/95ce4385853182000bb3e6e0e37d17e6",
-  host: "bauval.org",
-};
-
-// The 160x300 sponsor banner is not here: its code sits in index.html, so it
-// runs while the page loads. src/components/SocialAdBar.tsx only marks <html>
-// while a free ad free hour runs, and the CSS in index.html hides the banner.
+// The 160x300 sponsor banner is not here: it runs in its own frame in the
+// bottom-left popup (src/components/CatalogAdSlot.tsx).
 
 // How long the code gets to open its own tab. The popunder opens after the
 // script has run, so this wait covers a slow network as well as a failure.
@@ -30,9 +23,14 @@ const POPUNDER_WAIT_MS = 3000;
 // fresh one, so the network runs the code again and shows another ad.
 const mounted = new Map<string, HTMLScriptElement>();
 
-/** Opens a link in a new tab. A popup blocker may refuse it; then nothing opens. */
-function openInNewTab(url: string): void {
-  window.open(url, "_blank", "noopener,noreferrer");
+/**
+ * Opens a link in a new tab. A popup blocker may refuse it, so the caller
+ * learns whether a tab really opened and can try again while the click is
+ * still fresh.
+ */
+function openInNewTab(url: string): boolean {
+  const tab = window.open(url, "_blank", "noopener,noreferrer");
+  return Boolean(tab);
 }
 
 /**
@@ -62,10 +60,11 @@ export function showAdCode(code: AdCode, fallbackUrl?: string): void {
     if (window.open === wrapper) window.open = nativeOpen;
   };
 
+  // The fallback runs while the click is still fresh, so a blocked tab can be
+  // tried again up to the timer. It opens once, and only when no tab opened.
   const openFallback = () => {
     if (opened || !fallbackUrl) return;
-    opened = true;
-    openInNewTab(fallbackUrl);
+    opened = openInNewTab(fallbackUrl);
   };
 
   window.open = wrapper;
