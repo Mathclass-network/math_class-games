@@ -40,6 +40,7 @@ Live: https://poly2.benlaunches.icu (the mirror this repo deploys to) and https:
 ## Games and catalog
 
 - Every game has a stable string id and a feed entry with name, url, description and tags. The build sets `cover: true` when `covers/<id>.webp` exists.
+- Every new game also goes into the home page "Released this week" shelf in the same commit. Add `{ id: "<game-id>", date: "YYYY-MM-DD" }` at the top of `FRESH_RELEASES` in `src/components/GameCatalog.tsx`, using the day the game goes live. That array is hand-kept and newest first, so the top line is the newest game. The id must match the feed entry exactly, or the shelf silently drops it.
 - Self-hosted games use `games/<name>.html` and a local url. External games keep their feed url; some load through `/api/g` or `/api/proxy`.
 - Several feed hosts answer a bot check or an error page to the scanner but load in a real browser. Check a flagged game by hand before you retire it.
 - Do not add a broken game to fill a shelf. A game that cannot load is worse than no card.
@@ -77,7 +78,7 @@ The order is fixed and intentional: hero carousel, Recently played (once there i
 
 - Top 10 today counts plays in the last 24 hours and uses a fire mark. It falls back to the all-time leaders with a trophy when the hub counted nothing today. Do not show an empty shelf.
 - Some Popular Games is a hand-picked list in `QUALITY_GAME_IDS` in `src/components/GameCatalog.tsx`, shown as a grid (2 columns on phones, 3 on tablets, 4 on wide screens) that scrolls up and down with the page, not sideways. Games are ordered by plays, with the curated order as the tie-break.
-- Released this week reads from `FRESH_RELEASES` and keeps the newest first, so a new game is never buried.
+- Released this week reads from `FRESH_RELEASES` in `src/components/GameCatalog.tsx`: a hand-kept list of `{ id, date }` pairs, newest first, with no automatic date filter. The shelf and its card dates come from that list, and the same set drives the "Released this week" nav item and the See all grid. A game that is not in the list never shows on the shelf, so add every new game there at the top (see "Games and catalog"). An entry only renders if its id also matches a playable feed game.
 - Do not bring back the Math class tools section, "Coming soon" cards or the footer.
 - Show a play count only when it is above zero.
 - The side navigation holds Home, Recently played, Favorites, Trending, Released this week, the genres, Editor's picks, chat and Report a bug. `Hidden` is a catalog filter, not a nav item. Do not add back the Verified, Mobile only, Turnstile or "Run blocked check" filters. They were removed on purpose.
