@@ -44,6 +44,15 @@
     streamingAssetsUrl: BASE + "/StreamingAssets"
   };
 
+  // A phone reports a pixel ratio of 2 or 3. Unity would then draw three times
+  // as many pixels across as the screen shows, which is the main reason the
+  // game stutters there. Draw at 1x on touch screens; desktop keeps its own
+  // ratio. The picture is a little softer and the frame rate is much steadier.
+  var touchScreen = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+    Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 820;
+  config.matchWebGLToCanvasSize = true;
+  if (touchScreen) config.devicePixelRatio = 1;
+
   var canvas = document.querySelector("#unity-canvas");
   var loading = document.querySelector("#loading");
   var bar = document.querySelector("#bar > i");

@@ -42,7 +42,16 @@
   function swap(u) {
     if (typeof u !== 'string' || u.indexOf('data:') === 0) return u;
     var k = key(u);
-    return Object.prototype.hasOwnProperty.call(ASSETS, k) ? ASSETS[k] : u;
+    if (Object.prototype.hasOwnProperty.call(ASSETS, k)) return ASSETS[k];
+    // This page lives at /games/<name>.html, so the game asks for
+    // /games/assets/... while the map is keyed from the game's own folder.
+    // Match the tail that starts at assets/ so every file still loads.
+    var i = k.indexOf('assets/');
+    if (i > 0) {
+      var t = k.slice(i);
+      if (Object.prototype.hasOwnProperty.call(ASSETS, t)) return ASSETS[t];
+    }
+    return u;
   }
   function patchSrc(proto) {
     var d = Object.getOwnPropertyDescriptor(proto, 'src');
