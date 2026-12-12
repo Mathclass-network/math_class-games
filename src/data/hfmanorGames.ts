@@ -927,9 +927,9 @@ export const HFMANOR_GAMES: GameItem[] = [
   {
     id: "hf-idle-breakout",
     name: "Idle Breakout",
-    url: "/api/mp/idle-breakout/index.html",
-    description: "An idle game that keeps ticking along while you play in the browser.",
-    tags: ["Casual","Idle","Clicker"],
+    url: "/games/idle-breakout.html",
+    description: "Smash a wall of bricks, then spend your coins on more balls and stronger upgrades while the game keeps breaking them for you.",
+    tags: ["Casual","Idle","Clicker","Breakout","Arcade"],
   },
   {
     id: "hf-idle-shark",

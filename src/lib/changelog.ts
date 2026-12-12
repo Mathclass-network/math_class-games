@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.72";
+export const SITE_VERSION = "1.7.73";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,14 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.73",
+    date: "December 2026",
+    title: "Idle Breakout joins the hub and leads the new releases",
+    changes: [
+      "Idle Breakout is on the site, on the Some Popular Games shelf and at the top of Released this week with today's date.",
+    ],
+  },
   {
     version: "1.7.72",
     date: "December 2026",
