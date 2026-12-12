@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.70";
+export const SITE_VERSION = "1.7.71";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.71",
+    date: "December 2026",
+    title: "The character menu fits an iPad, and two classics join the popular shelf",
+    changes: [
+      "YoHoHo.io shows the Characters button again, and its character and pet menu scrolls, so the upgrade button and the close button stay on screen on an iPad.",
+      "Age of War and Bloons Tower Defense are on the Some Popular Games shelf.",
+    ],
+  },
   {
     version: "1.7.70",
     date: "December 2026",

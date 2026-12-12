@@ -157,6 +157,8 @@ const QUALITY_GAME_IDS = [
   "game-moto-x3m",
   "game-monster-track",
   "game-duck-life-5",
+  "game-age-of-war",
+  "hf-bloons-tower-defense",
   "game-super-liquid-soccer",
   "og-dublix",
   "game-ovo",
