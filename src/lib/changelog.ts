@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.75";
+export const SITE_VERSION = "1.7.76";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.76",
+    date: "December 2026",
+    title: "Five Nights at Epstein's loads on an iPad, and joins the popular shelf",
+    changes: [
+      "Five Nights at Epstein's no longer stops its loading bar at 70 percent. An iPad holds back its sound files until you tap the page, so the bar waited forever. Each sound now counts as loaded after three seconds at most.",
+      "Five Nights at Epstein's is on the Some Popular Games shelf.",
+    ],
+  },
   {
     version: "1.7.75",
     date: "December 2026",

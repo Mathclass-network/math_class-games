@@ -155,6 +155,7 @@ const QUALITY_GAME_IDS = [
   "game-drive-mad",
   "game-krillion",
   "hf-idle-breakout",
+  "game-five-nights-at-epstein",
   "game-moto-x3m",
   "game-monster-track",
   "game-duck-life-5",

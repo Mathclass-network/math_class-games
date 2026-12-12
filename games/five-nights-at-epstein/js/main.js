@@ -185,21 +185,28 @@ async function preloadGameAssets() {
         });
     });
     
-    // 预加载音频（不阻塞，快速加载）
+    // 预加载音频。iPad 和 iPhone 在没有点击前面不会触发 canplaythrough，
+    // 有的网络也一直等不到，loader 于是停在 70%（26 张图 / 37 个文件）。
+    // 现在 canplay、loadeddata 也算加载完成，并且每个声音最多等 3 秒。
     const audioPromises = soundPaths.map(path => {
         return new Promise((resolve) => {
             const audio = new Audio();
-            audio.addEventListener('canplaythrough', () => {
+            let settled = false;
+            const finish = (failed) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                if (failed) console.warn(`Failed to load audio: ${path}`);
                 loadedAssets++;
                 updatePreloadProgress((loadedAssets / totalAssets) * 100);
                 resolve();
-            }, { once: true });
-            audio.addEventListener('error', () => {
-                console.warn(`Failed to load audio: ${path}`);
-                loadedAssets++;
-                updatePreloadProgress((loadedAssets / totalAssets) * 100);
-                resolve();
-            }, { once: true });
+            };
+            const timer = setTimeout(() => finish(false), 3000);
+            audio.addEventListener('canplaythrough', () => finish(false), { once: true });
+            audio.addEventListener('canplay', () => finish(false), { once: true });
+            audio.addEventListener('loadeddata', () => finish(false), { once: true });
+            audio.addEventListener('error', () => finish(true), { once: true });
+            audio.preload = 'auto';
             audio.src = basePath + path;
             audio.load();
         });
