@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.76";
+export const SITE_VERSION = "1.7.77";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.77",
+    date: "December 2026",
+    title: "Games that ask you to type keep the iPad keyboard open",
+    changes: [
+      "When a game puts its text box at the bottom of the screen, the iPad keyboard covered it, the browser scrolled the page, and the keyboard closed. The box now moves up by the height of the keyboard, so it stays in sight and the keyboard stays open.",
+      "The lift covers every game the hub runs from this site, such as Krillion. The page goes back to normal as soon as you tap away from the box.",
+    ],
+  },
   {
     version: "1.7.76",
     date: "December 2026",

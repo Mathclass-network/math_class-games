@@ -25,6 +25,7 @@ import { consumeSponsorOfferClick, showGameClickAd, showResumeAd } from "@/lib/s
 import { isAdFreeActive, useAdFreeActive } from "@/lib/adFree";
 import { RANDOM_GAME_EVENT } from "./RandomGameButton";
 import { useDialogFocus } from "@/lib/dialogFocus";
+import { keepGameKeyboardOpen } from "@/lib/gameKeyboard";
 import { loadCatalog } from "@/lib/catalog";
 import { isProxiedFreetogameUrl, proxiedFreetogameUrl } from "@/lib/freetogame";
 import { detectOffline, loadDownloadedPackIds, onDownloadedPacksChange } from "@/lib/gamePacks";
@@ -3386,6 +3387,10 @@ export function GameCatalog({
                   title={launcherGame.name}
                   onLoad={() => {
                     setLauncherLoaded(true);
+                    // Games that ask for typing pin the text box to the bottom
+                    // of the screen. On an iPad the keyboard would cover it and
+                    // then close, so lift the box while the keyboard is up.
+                    keepGameKeyboardOpen(launcherIframeRef.current);
                     if (launcherGame) inspectLauncherFrame(launcherGame);
                   }}
                   onError={() => {
