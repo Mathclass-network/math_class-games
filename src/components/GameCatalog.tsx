@@ -185,6 +185,7 @@ const NATIVE_AD_AFTER_CARD = 6;
 // live on the hub, and the shelf keeps this order instead of sorting by plays so
 // a brand-new game is never buried at the end.
 const FRESH_RELEASES = [
+  { id: "game-five-nights-at-epstein", date: "2026-12-12" },
   { id: "hf-idle-breakout", date: "2026-12-12" },
   { id: "game-football-bros", date: "2026-12-10" },
   { id: "game-baseball-bros", date: "2026-12-10" },

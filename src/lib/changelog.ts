@@ -18,6 +18,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       "Survival Race draws one pixel for each screen pixel on a phone or tablet, instead of two or three. The picture is a little softer and the frame rate is steadier.",
       "Idle Breakout loads its own art, sound and texture files again, so the game shows the bricks after its short loading screen instead of a black screen.",
+      "Five Nights at Epstein's is on the Released this week shelf with its launch date.",
     ],
   },
   {
