@@ -695,6 +695,12 @@
 "height": 302,
 "srcset": "/covers/game-fireboy-and-watergirl-128.webp 128w, /covers/game-fireboy-and-watergirl-256.webp 256w, /covers/game-fireboy-and-watergirl.webp 512w"
 },
+"game-five-nights-at-epstein": {
+"src": "/covers/game-five-nights-at-epstein.webp",
+"width": 512,
+"height": 512,
+"srcset": "/covers/game-five-nights-at-epstein-128.webp 128w, /covers/game-five-nights-at-epstein-256.webp 256w, /covers/game-five-nights-at-epstein.webp 512w"
+},
 "game-flappy-bird": {
 "src": "/covers/game-flappy-bird.webp",
 "width": 512,

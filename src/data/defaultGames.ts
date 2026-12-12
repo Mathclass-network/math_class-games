@@ -511,6 +511,13 @@ export const DEFAULT_GAMES: GameItem[] = [
     tags: ["Word", "Daily", "Quiz", "Trivia", "Casual"]
   },
   {
+    id: "game-five-nights-at-epstein",
+    name: "Five Nights at Epstein's",
+    url: "/games/five-nights-at-epstein/index.html",
+    description: "Watch the cameras, lure the night's visitor away with sound and keep the power on until 6 AM in this fan-made horror game.",
+    tags: ["Horror", "Survival", "Point and Click", "Strategy"]
+  },
+  {
     id: "game-ducklings",
 
     name: "Ducklings.io",

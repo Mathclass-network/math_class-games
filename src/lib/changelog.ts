@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.73";
+export const SITE_VERSION = "1.7.74";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,14 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.74",
+    date: "December 2026",
+    title: "Five Nights at Epstein's is on the site",
+    changes: [
+      "Five Nights at Epstein's plays from the hub now, with its own camera, sound and jumpscare files, so it needs no outside link.",
+    ],
+  },
   {
     version: "1.7.73",
     date: "December 2026",
