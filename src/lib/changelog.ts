@@ -1,7 +1,7 @@
 // Single source of truth for the site version and its user-facing change log.
 // Bump SITE_VERSION and add a new entry at the top for every major update.
 
-export const SITE_VERSION = "1.7.71";
+export const SITE_VERSION = "1.7.72";
 
 export interface ChangelogEntry {
   version: string;
@@ -11,6 +11,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.7.72",
+    date: "December 2026",
+    title: "A Duck Life row, the Impossible Quiz on the popular shelf, and Cut the Rope loads again",
+    changes: [
+      "A Duck Life collection sits below the Moto X3M row, with all five games from the first one to Treasure Hunt.",
+      "The Impossible Quiz is on the Some Popular Games shelf.",
+      "The Resume to game popup now comes back every 20 minutes while a game runs, instead of every 5 to 10 minutes.",
+      "Cut the Rope and Cut the Rope Holiday load on a narrow screen again. The game asked for a picture size the mirror no longer keeps, and it looked stuck on its loader.",
+    ],
+  },
   {
     version: "1.7.71",
     date: "December 2026",

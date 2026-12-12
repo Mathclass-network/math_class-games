@@ -203,7 +203,7 @@ async function proxyMathpapers(request, pathname, env) {
   });
   const range = request.headers.get("Range");
   if (range) headers.set("Range", range);
-  const upstream = await fetch(new Request(target, { method: request.method, headers, redirect: "manual" }));
+  let upstream = await fetch(new Request(target, { method: request.method, headers, redirect: "manual" }));
   // The mirror answers a font it no longer holds with a redirect or a short
   // "No Content" note. Moto X3M 2 and Spooky Land ask for three such font
   // families, so the browser logged 404s and drew their text in a plain system
@@ -226,6 +226,24 @@ async function proxyMathpapers(request, pathname, env) {
           "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
         },
       });
+    }
+  }
+  // Cut the Rope picks its UI size from the window width. The mirror keeps only
+  // the 1024 set, so a narrow window asked for /images/768/... and every file
+  // came back as the mirror's redirect. The game counted a short load and sat on
+  // its own loader, and the menu had no buttons. A size the mirror does not keep
+  // now asks for the same file from the 1024 set instead.
+  const imageSizeDir = /\/images\/(\d{3,4})\//.exec(suffix);
+  if (request.method === "GET" && imageSizeDir && imageSizeDir[1] !== "1024" && !upstream.ok) {
+    const sizedTarget = target.replace(/\/images\/\d{3,4}\//, "/images/1024/");
+    const sizedFallback = await fetch(
+      new Request(sizedTarget, { method: "GET", headers, redirect: "manual" }),
+    );
+    if (sizedFallback.ok) {
+      try {
+        await upstream.body?.cancel();
+      } catch {}
+      upstream = sizedFallback;
     }
   }
   if (upstream.status >= 300 && upstream.status < 400) {

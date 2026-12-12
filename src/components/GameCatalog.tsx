@@ -157,6 +157,7 @@ const QUALITY_GAME_IDS = [
   "game-moto-x3m",
   "game-monster-track",
   "game-duck-life-5",
+  "game-impossible-quiz",
   "game-age-of-war",
   "hf-bloons-tower-defense",
   "game-super-liquid-soccer",
@@ -818,75 +819,130 @@ function BroGamesSection({
   );
 }
 
+// Game series that get a row of their own. Each entry names a game the hub
+// already has, so a row only shows the cards that can really launch.
+type CollectionEntry = { id: string; name: string; blurb: string };
+type GameCollection = {
+  headingId: string;
+  title: string;
+  hint: string;
+  icon: React.ReactNode;
+  entries: readonly CollectionEntry[];
+};
+
 // The Moto X3M series from Code This Lab. The hub hosts all five games, so each
 // card opens the copy it already keeps, in the same launcher as every other card.
-const MOTO_X3M_GAMES = [
-  {
-    id: "game-moto-x3m",
-    name: "Moto X3M",
-    blurb: "The first game: time every jump over saw blades and bombs.",
-  },
-  {
-    id: "hf-moto-x3m-2",
-    name: "Moto X3M 2",
-    blurb: "Season 2 adds new bikes, loops and harder tracks.",
-  },
-  {
-    id: "game-moto-x3m-3",
-    name: "Moto X3M 3",
-    blurb: "Season 3: 22 tracks of saw blades, ramps and timed flips.",
-  },
-  {
-    id: "hf-moto-x3m-winter",
-    name: "Moto X3M Winter",
-    blurb: "Snowy tracks, ice ramps and slippery landings.",
-  },
-  {
-    id: "hf-moto-x3m-pool",
-    name: "Moto X3M Pool Party",
-    blurb: "The summer edition: flips and dives over water.",
-  },
-  {
-    id: "hf-moto-x3m-spooky",
-    name: "Moto X3M Spooky Land",
-    blurb: "The Halloween edition, with pumpkins and haunted ramps.",
-  },
-] as const;
+const MOTO_X3M_COLLECTION: GameCollection = {
+  headingId: "catalog-moto-x3m-heading",
+  title: "Moto X3M collection",
+  hint: "Every X3M game on this site",
+  icon: <Car aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />,
+  entries: [
+    {
+      id: "game-moto-x3m",
+      name: "Moto X3M",
+      blurb: "The first game: time every jump over saw blades and bombs.",
+    },
+    {
+      id: "hf-moto-x3m-2",
+      name: "Moto X3M 2",
+      blurb: "Season 2 adds new bikes, loops and harder tracks.",
+    },
+    {
+      id: "game-moto-x3m-3",
+      name: "Moto X3M 3",
+      blurb: "Season 3: 22 tracks of saw blades, ramps and timed flips.",
+    },
+    {
+      id: "hf-moto-x3m-winter",
+      name: "Moto X3M Winter",
+      blurb: "Snowy tracks, ice ramps and slippery landings.",
+    },
+    {
+      id: "hf-moto-x3m-pool",
+      name: "Moto X3M Pool Party",
+      blurb: "The summer edition: flips and dives over water.",
+    },
+    {
+      id: "hf-moto-x3m-spooky",
+      name: "Moto X3M Spooky Land",
+      blurb: "The Halloween edition, with pumpkins and haunted ramps.",
+    },
+  ],
+};
 
-/** Every Moto X3M game on the hub, in one row that scrolls sideways on small screens. */
-function MotoX3MSection({
+// The Duck Life series, from the first training game to Treasure Hunt. Ducklife 4
+// only lives on the mirror, and the row opens it in the same launcher.
+const DUCK_LIFE_COLLECTION: GameCollection = {
+  headingId: "catalog-duck-life-heading",
+  title: "Duck Life collection",
+  hint: "Every Duck Life game on this site",
+  icon: <Gamepad2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />,
+  entries: [
+    {
+      id: "game-duck-life",
+      name: "Duck Life",
+      blurb: "The first game: train a duck to run, swim and fly, then win the farm.",
+    },
+    {
+      id: "game-duck-life-2",
+      name: "Duck Life 2: World Champion",
+      blurb: "World trophies, harder tracks and more training.",
+    },
+    {
+      id: "game-duck-life-3",
+      name: "Duck Life 3: Evolution",
+      blurb: "Pick a breed and evolve a champion.",
+    },
+    {
+      id: "hf-ducklife4",
+      name: "Ducklife 4",
+      blurb: "The fourth game: new races, new training and a bigger island.",
+    },
+    {
+      id: "game-duck-life-5",
+      name: "Duck Life 5: Treasure Hunt",
+      blurb: "Sail for treasure, train the crew and race the rivals.",
+    },
+  ],
+};
+
+/** One game series, in a row that scrolls sideways on small screens. */
+function GameCollectionSection({
+  collection,
   games,
   onLaunch,
 }: {
+  collection: GameCollection;
   games: GameItem[];
   onLaunch: (game: GameItem, event: React.MouseEvent) => void;
 }) {
   const cards = React.useMemo(() => {
     const byId = new Map(games.map((game) => [game.id, game]));
-    return MOTO_X3M_GAMES.flatMap((entry) => {
+    return collection.entries.flatMap((entry) => {
       const game = byId.get(entry.id);
       return game ? [{ entry, game }] : [];
     });
-  }, [games]);
+  }, [collection, games]);
 
   if (cards.length === 0) return null;
 
   return (
-    <section aria-labelledby="catalog-moto-x3m-heading" className="flex flex-col gap-3">
+    <section aria-labelledby={collection.headingId} className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <h3
-          id="catalog-moto-x3m-heading"
+          id={collection.headingId}
           className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-zinc-200"
         >
-          <Car aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-          <span className="truncate">Moto X3M collection</span>
+          {collection.icon}
+          <span className="truncate">{collection.title}</span>
         </h3>
         <span className="rounded-full bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
           {cards.length}
         </span>
         <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
         <span className="hidden shrink-0 text-[11px] text-zinc-500 sm:inline">
-          Every X3M game on this site
+          {collection.hint}
         </span>
       </div>
 
@@ -1692,7 +1748,7 @@ export function GameCatalog({
   // The launcher fades out before it unmounts, so leaving a game does not snap.
   const [launcherClosing, setLauncherClosing] = React.useState(false);
   const launcherCloseTimerRef = React.useRef<number | null>(null);
-  // In-game "resume to game" popup: shows every 5-10 minutes while a game runs.
+  // In-game "resume to game" popup: shows every 20 minutes while a game runs.
   const [resumePopupOpen, setResumePopupOpen] = React.useState(false);
   // When the page was hidden, for the freeze recovery below.
   const hiddenSinceRef = React.useRef(0);
@@ -1770,7 +1826,7 @@ export function GameCatalog({
     clearResumeTimer();
     // The Go ad free hour turns the in-game resume popup off too.
     if (isAdFreeActive()) return;
-    const delay = (5 + Math.random() * 5) * 60 * 1000;
+    const delay = 20 * 60 * 1000;
     resumeTimerRef.current = window.setTimeout(() => {
       if (isAdFreeActive()) return;
       setResumePopupOpen(true);
@@ -2081,7 +2137,7 @@ export function GameCatalog({
     }, 180);
   }, []);
 
-  // Schedule the in-game "resume to game" popup on a 5-10 minute cadence. The
+  // Schedule the in-game "resume to game" popup every 20 minutes. The
   // ad-free flag is a dependency so the popup comes back after the hour ends.
   const adFree = useAdFreeActive();
   React.useEffect(() => {
@@ -2925,12 +2981,24 @@ export function GameCatalog({
 
           {!isFiltered && <BroGamesSection games={playableGames} onLaunch={launchGame} />}
 
-          {/* The Moto X3M row sits right above Driving. When Driving has too few
-              games for a shelf of its own, the row leads the genre shelves. */}
+          {/* The Moto X3M and Duck Life rows sit right above Driving, and the Duck
+              Life row follows the Moto X3M one. When Driving has too few games for
+              a shelf of its own, the rows lead the genre shelves. */}
           {!isFiltered &&
             genreShelves.length > 0 &&
             !genreShelves.some((shelf) => shelf.id === "driving") && (
-              <MotoX3MSection games={playableGames} onLaunch={launchGame} />
+              <>
+                <GameCollectionSection
+                  collection={MOTO_X3M_COLLECTION}
+                  games={playableGames}
+                  onLaunch={launchGame}
+                />
+                <GameCollectionSection
+                  collection={DUCK_LIFE_COLLECTION}
+                  games={playableGames}
+                  onLaunch={launchGame}
+                />
+              </>
             )}
 
           {!isFiltered && genreShelves.length > 0 && (
@@ -2938,7 +3006,18 @@ export function GameCatalog({
               {genreShelves.map((shelf, index) => (
                 <React.Fragment key={shelf.id}>
                   {shelf.id === "driving" && (
-                    <MotoX3MSection games={playableGames} onLaunch={launchGame} />
+                    <>
+                      <GameCollectionSection
+                        collection={MOTO_X3M_COLLECTION}
+                        games={playableGames}
+                        onLaunch={launchGame}
+                      />
+                      <GameCollectionSection
+                        collection={DUCK_LIFE_COLLECTION}
+                        games={playableGames}
+                        onLaunch={launchGame}
+                      />
+                    </>
                   )}
                   <GameRail
                     id={shelf.id}
